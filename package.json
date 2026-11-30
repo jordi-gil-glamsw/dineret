@@ -52,7 +52,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "node --test \"src/**/*.test.ts\"",
-    "deploy:web": "expo export --platform web && npx eas-cli@latest deploy --prod",
+    "export:web": "node scripts/export-web.mjs",
+    "deploy:web": "npm run export:web && npx eas-cli@latest deploy --prod",
     "typecheck": "tsc --noEmit"
   },
   "private": true

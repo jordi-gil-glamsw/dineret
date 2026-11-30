@@ -7,6 +7,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { ReminderManager } from '@/features/reminders/ReminderManager';
+import { RootErrorBoundary } from '@/features/updates/RootErrorBoundary';
+import { useWebUpdateCheck } from '@/features/updates/webUpdates';
 import { useOnboarded } from '@/store/store';
 import { SyncManager } from '@/sync/SyncManager';
 import { colors, fonts } from '@/theme/tokens';
@@ -15,6 +17,9 @@ SplashScreen.preventAutoHideAsync();
 
 /** The stack's base screen. Without it, a cold start could fall back to /compte. */
 export const unstable_settings = { anchor: '(tabs)' };
+
+/** Web only: reloads into a newer deploy when an old tab fails to load a route. Undefined on native. */
+export const ErrorBoundary = RootErrorBoundary;
 
 const theme: Theme = {
   ...DarkTheme,
@@ -57,6 +62,7 @@ export default function RootLayout() {
   });
   const onboarded = useOnboarded();
   const isClient = useIsClient();
+  useWebUpdateCheck();
   const ready = (fontsLoaded || fontError !== null) && isClient;
 
   useEffect(() => {
