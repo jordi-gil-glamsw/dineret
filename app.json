@@ -64,6 +64,12 @@
         "projectId": "150d0fed-7308-4a10-9bb4-223e131e9f60"
       }
     },
-    "owner": "jordi-gil"
+    "owner": "jordi-gil",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/150d0fed-7308-4a10-9bb4-223e131e9f60"
+    }
   }
 }
