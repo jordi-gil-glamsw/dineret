@@ -8,6 +8,7 @@ import {
   applyRemote,
   clearPushed,
   collectPush,
+  dropMissingReceipts,
   emptyRecords,
   emptySyncMeta,
   expenseToRow,
@@ -100,6 +101,33 @@ describe('adoptUser', () => {
     const d = adoptUser(data({ contacts: [laia], sync: { ...emptySyncMeta, userId: 'u1' } }), 'u2');
     assert.equal(d.contacts.length, 0);
     assert.equal(d.sync.userId, 'u2');
+  });
+});
+
+describe('dropMissingReceipts', () => {
+  it('unlinks lost photos and queues the movements again', () => {
+    const d = dropMissingReceipts(data({ movements: [{ ...debt, receipt: 'r.jpg' }, payment] }), ['r.jpg']);
+    assert.equal(d.movements[0].receipt, undefined);
+    assert.equal('receipt' in d.movements[0], false);
+    assert.equal(d.movements[1], payment);
+    assert.deepEqual(d.sync.pending.movements, ['m1']);
+  });
+
+  it('leaves the data alone when nothing references them', () => {
+    const before = data({ movements: [debt] });
+    assert.equal(dropMissingReceipts(before, ['x.jpg']), before);
+  });
+});
+
+describe('clearPushed after a reload from storage', () => {
+  it('treats an equal copy as unchanged and a different one as edited', () => {
+    const d = adoptUser(data({ contacts: [laia], movements: [debt] }), 'u1');
+    const batch = collectPush(d);
+    const reloaded = JSON.parse(JSON.stringify(d)) as LocalData;
+    reloaded.movements[0] = { ...reloaded.movements[0], concept: 'Dinar' };
+    const after = clearPushed(reloaded, batch);
+    assert.deepEqual(after.sync.pending.contacts, []);
+    assert.deepEqual(after.sync.pending.movements, ['m1']);
   });
 });
 

@@ -10,18 +10,23 @@ const SIGNED_URL_SECONDS = 60 * 60;
 
 const path = (userId: string, name: string) => `${userId}/${name}`;
 
-/** Uploads photos that are still on this device; ones that are gone are skipped. */
-export async function uploadReceipts(userId: string, names: string[]): Promise<void> {
-  if (!supabase) return;
+/** Uploads photos that are still on this device. Returns the ones that are gone (nothing to upload). */
+export async function uploadReceipts(userId: string, names: string[]): Promise<string[]> {
+  const missing: string[] = [];
+  if (!supabase) return missing;
   for (const name of names) {
     const bytes = await readReceiptBytes(name);
-    if (!bytes) continue; // no longer on this device (e.g. web reload): nothing to upload
+    if (!bytes) {
+      missing.push(name);
+      continue;
+    }
     const { error } = await supabase.storage.from(BUCKET).upload(path(userId, name), bytes, {
       contentType: 'image/jpeg',
       upsert: true,
     });
     if (error) throw error;
   }
+  return missing;
 }
 
 export async function removeReceipts(userId: string, names: string[]): Promise<void> {

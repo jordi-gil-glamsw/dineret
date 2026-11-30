@@ -11,6 +11,7 @@ import {
   clearPushed,
   collectPush,
   contactToRow,
+  dropMissingReceipts,
   expenseToRow,
   groupToRow,
   movementToRow,
@@ -115,9 +116,14 @@ async function syncOnce(): Promise<void> {
     updateLocalData((d) => (d.sync.userId === userId ? step(d) : d));
 
   // 1. Push
-  const batch = collectPush(readLocalData());
+  let batch = collectPush(readLocalData());
   // Photos first, so other devices never see a movement whose photo isn't there yet.
-  await uploadReceipts(userId, batch.receipts.upload);
+  const missing = await uploadReceipts(userId, batch.receipts.upload);
+  if (missing.length > 0) {
+    // Lost before reaching the account: push the movements without them.
+    forThisUser((d) => dropMissingReceipts(d, missing));
+    batch = { ...batch, movements: collectPush(readLocalData()).movements };
+  }
   const withReceipt = features.receiptPhotos;
   await upsert('contacts', batch.contacts.map(contactToRow));
   await upsert('groups', batch.groups.map(groupToRow));

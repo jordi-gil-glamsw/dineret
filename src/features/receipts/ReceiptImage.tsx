@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { signedReceiptUrl } from '@/sync/receiptStorage';
 import { colors } from '@/theme/tokens';
 
-import { localReceiptUri } from './receipts';
+import { findLocalReceiptUri, localReceiptUri } from './receipts';
 
 /** Where to load a photo from: the device copy, or a temporary link to the account copy. */
 export function useReceiptUri(name: string | undefined): { uri: string | null; loading: boolean } {
@@ -17,7 +17,10 @@ export function useReceiptUri(name: string | undefined): { uri: string | null; l
   useEffect(() => {
     if (!name || local) return;
     let cancelled = false;
-    signedReceiptUrl(name).then(
+    // Web keeps photos in IndexedDB, which can only be read asynchronously.
+    findLocalReceiptUri(name)
+      .then((found) => found ?? signedReceiptUrl(name))
+      .then(
       (uri) => {
         if (!cancelled) setRemote({ name, uri });
       },

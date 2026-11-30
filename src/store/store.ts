@@ -16,7 +16,9 @@ import {
   type SyncMeta,
 } from '@/sync/merge';
 
-import { loadRaw, saveRaw } from './persist';
+import { notify } from '@/lib/dialogs';
+
+import { loadRaw, saveRaw, sharedAcrossTabs, watchRaw } from './persist';
 import { buildSampleData } from './sample';
 
 /**
@@ -58,12 +60,20 @@ const initialState: AppState = {
 };
 
 let state: AppState | null = null;
+/** The stored JSON `state` was read from or written as, to notice other tabs' writes. */
+let lastRaw: string | null = null;
+let warnedSaveFailed = false;
 const listeners = new Set<() => void>();
 
 function load(): AppState {
   // Dades desades abans del canvi de nom (l'app es deia DebtMate): es llegeixen un cop i
   // la primera escriptura ja les deixa sota la clau nova.
   const raw = loadRaw(STORAGE_KEY) ?? loadRaw(LEGACY_STORAGE_KEY);
+  lastRaw = raw;
+  return parse(raw);
+}
+
+function parse(raw: string | null): AppState {
   if (!raw) return initialState;
   try {
     const parsed = JSON.parse(raw) as Partial<AppState>;
@@ -83,12 +93,43 @@ function getState(): AppState {
   return state;
 }
 
+/**
+ * Web: another tab may have written since this one last read. Adopts its version so that a
+ * write here never overwrites the other tab's changes. True when the state changed.
+ */
+function refreshFromStorage(): boolean {
+  if (!sharedAcrossTabs || state === null) return false;
+  const raw = loadRaw(STORAGE_KEY);
+  if (raw === null || raw === lastRaw) return false;
+  lastRaw = raw;
+  state = parse(raw);
+  return true;
+}
+
+// Keep this tab's screens up to date with what other tabs write.
+watchRaw(STORAGE_KEY, () => {
+  if (refreshFromStorage()) listeners.forEach((l) => l());
+});
+
 function setState(update: (s: AppState) => AppState): void {
+  const refreshed = refreshFromStorage();
   const current = getState();
   const next = update(current);
-  if (next === current) return;
+  if (next === current) {
+    if (refreshed) listeners.forEach((l) => l());
+    return;
+  }
   state = next;
-  saveRaw(STORAGE_KEY, JSON.stringify(next));
+  const raw = JSON.stringify(next);
+  // On failure lastRaw keeps matching what's stored, so it isn't mistaken for another tab's write.
+  if (saveRaw(STORAGE_KEY, raw)) lastRaw = raw;
+  else if (!warnedSaveFailed) {
+    warnedSaveFailed = true;
+    notify(
+      'No s’han pogut desar les dades',
+      'Aquest dispositiu no deixa guardar més dades (pot ser el mode privat o que l’espai és ple). Els canvis d’ara es perdran en tancar l’app si no tens un compte per sincronitzar-los.',
+    );
+  }
   listeners.forEach((l) => l());
 }
 

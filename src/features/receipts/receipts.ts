@@ -57,6 +57,11 @@ export async function readReceiptBytes(name: string): Promise<ArrayBuffer | null
   return file.exists ? file.arrayBuffer() : null;
 }
 
+/** Same as localReceiptUri (the web version may need to load the photo first). */
+export async function findLocalReceiptUri(name: string): Promise<string | null> {
+  return localReceiptUri(name);
+}
+
 export function deleteLocalReceipt(name: string): void {
   const file = new File(receiptsDir(), name);
   if (file.exists) file.delete();

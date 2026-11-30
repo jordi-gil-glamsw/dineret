@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
@@ -196,9 +196,13 @@ function AccountCard() {
         <AppText variant="bodyStrong">Jo</AppText>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <AppText variant="bodyStrong">Dades en aquest dispositiu</AppText>
+        <AppText variant="bodyStrong">{Platform.OS === 'web' ? 'Dades en aquest navegador' : 'Dades en aquest dispositiu'}</AppText>
         <AppText variant="small" color={cloudEnabled ? colors.accent : colors.textMuted}>
-          {cloudEnabled ? 'Inicia sessió per sincronitzar-les' : 'Sense compte: no se sincronitzen'}
+          {cloudEnabled
+            ? Platform.OS === 'web'
+              ? 'El navegador les pot esborrar. Inicia sessió per no perdre-les'
+              : 'Inicia sessió per sincronitzar-les'
+            : 'Sense compte: no se sincronitzen'}
         </AppText>
       </View>
       {cloudEnabled ? <Icon name="chevronRight" size={14} color={colors.textMuted} /> : null}

@@ -353,10 +353,37 @@ export function collectPush(data: LocalData): PushBatch {
   };
 }
 
-/** Ids from the batch whose record is still the very same object (not edited meanwhile). */
+/**
+ * Ids from the batch whose record wasn't edited meanwhile. Compared by content, not only by
+ * reference: on web the state may have been re-read from storage (another tab wrote).
+ */
 function unchanged<T extends { id: Id }>(now: T[], sent: T[]): Id[] {
   const byId = new Map(now.map((r) => [r.id, r]));
-  return sent.filter((r) => byId.get(r.id) === r).map((r) => r.id);
+  return sent
+    .filter((r) => {
+      const current = byId.get(r.id);
+      return current === r || (current !== undefined && JSON.stringify(current) === JSON.stringify(r));
+    })
+    .map((r) => r.id);
+}
+
+/**
+ * Photos that can't be uploaded because the device lost them: the movements stop pointing
+ * to them (and get pushed again), so no device shows a photo that will never exist.
+ */
+export function dropMissingReceipts(data: LocalData, names: string[]): LocalData {
+  if (names.length === 0) return data;
+  const gone = new Set(names);
+  const ids: Id[] = [];
+  const movements = data.movements.map((m) => {
+    if (!m.receipt || !gone.has(m.receipt)) return m;
+    ids.push(m.id);
+    const next = { ...m };
+    delete next.receipt;
+    return next;
+  });
+  if (ids.length === 0) return data;
+  return { ...data, movements, sync: markChanged(data.sync, 'movements', ids) };
 }
 
 /** After a successful push: clear what was sent, unless it changed again meanwhile. */
