@@ -3,12 +3,14 @@ import { TabList, Tabs, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'ex
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppLogo } from '@/components/AppLogo';
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
 import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { safeBottom } from '@/lib/safeArea';
 import { useOnboarded } from '@/store/store';
-import { colors, fonts, radius, space } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, space } from '@/theme/tokens';
 
 /**
  * Web tab layout (iOS/Android use NativeTabs in _layout.tsx).
@@ -27,7 +29,9 @@ const TABS: { name: string; href: '/' | '/persones' | '/grups' | '/activitat' | 
 type ItemProps = Omit<TabTriggerSlotProps, 'ref'> & { label: string; icon: IconName; compact?: boolean };
 
 function NavItem({ label, icon, compact, isFocused, ...pressable }: ItemProps) {
-  const color = isFocused ? (compact ? colors.accent : colors.text) : colors.textMuted;
+  const colors = useColors();
+  const styles = useStyles();
+  const color = isFocused ? colors.text : colors.textMuted;
   return (
     <Pressable
       {...pressable}
@@ -38,10 +42,16 @@ function NavItem({ label, icon, compact, isFocused, ...pressable }: ItemProps) {
         const hovered = (state as { hovered?: boolean }).hovered;
         return [
           compact ? styles.bottomItem : styles.sideItem,
-          !compact && (isFocused || hovered) && { backgroundColor: isFocused ? colors.surfaceRaised : colors.surface },
+          !compact && (isFocused || hovered) && { backgroundColor: isFocused ? colors.surfaceMuted : colors.surface },
         ];
       }}>
-      <Icon name={icon} size={compact ? 22 : 20} color={color} />
+      {compact ? (
+        <View style={[styles.pill, isFocused && { backgroundColor: colors.accent }]}>
+          <Icon name={icon} size={22} color={isFocused ? colors.onAccent : color} />
+        </View>
+      ) : (
+        <Icon name={icon} size={20} color={color} />
+      )}
       <AppText variant={compact ? 'small' : 'bodyStrong'} color={color}>
         {label}
       </AppText>
@@ -53,6 +63,7 @@ export default function WebTabsLayout() {
   const desktop = useIsDesktop();
   const insets = useSafeAreaInsets();
   const onboarded = useOnboarded();
+  const styles = useStyles();
   if (!onboarded) return <Redirect href="/benvinguda" />;
 
   const triggers = (compact: boolean) =>
@@ -66,7 +77,10 @@ export default function WebTabsLayout() {
     <Tabs style={[styles.root, desktop && styles.row]}>
       {desktop ? (
         <View style={styles.sidebar} accessibilityRole="tablist">
-          <AppText style={styles.brand}>ovia</AppText>
+          <View style={styles.brandRow}>
+            <AppLogo size={30} />
+            <AppText style={styles.brand}>ovia</AppText>
+          </View>
           <View style={styles.sideItems}>{triggers(false)}</View>
         </View>
       ) : null}
@@ -91,7 +105,7 @@ export default function WebTabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   row: { flexDirection: 'row' },
   main: { flex: 1, minWidth: 0 },
@@ -102,9 +116,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xl,
     gap: 28,
     borderRightWidth: 1,
-    borderRightColor: colors.surfaceRaised,
+    borderRightColor: colors.border,
   },
-  brand: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.text, paddingLeft: space.md },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2, paddingLeft: space.md },
+  brand: { fontFamily: fonts.displayBold, fontSize: 26, letterSpacing: -0.5, color: colors.text },
   sideItems: { gap: space.xs },
   sideItem: {
     height: 44,
@@ -120,5 +135,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
-  bottomItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: space.sm },
-});
+  bottomItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: space.sm },
+  pill: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+}));

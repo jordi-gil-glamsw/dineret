@@ -1,10 +1,10 @@
 import * as Linking from 'expo-linking';
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { createSessionFromUrl } from '@/features/account/oauth';
-import { colors } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
 
 /** Gives up waiting for the link after this long and just goes home. */
 const TIMEOUT_MS = 4000;
@@ -16,6 +16,8 @@ const TIMEOUT_MS = 4000;
  */
 export default function AuthCallback() {
   const url = Linking.useURL();
+  const colors = useColors();
+  const styles = useStyles();
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -37,11 +39,11 @@ export default function AuthCallback() {
   if (done) return <Redirect href="/" />;
   return (
     <View style={styles.root}>
-      <ActivityIndicator color={colors.accent} />
+      <ActivityIndicator color={colors.accentText} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
-});
+}));

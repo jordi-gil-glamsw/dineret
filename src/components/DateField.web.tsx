@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 
 import { formatFieldDate } from '@/domain/dates';
-import { colors, fonts, radius } from '@/theme/tokens';
+import { useColors, useScheme } from '@/theme/theme';
+import { fonts, radius } from '@/theme/tokens';
 
 import type { DateFieldProps } from './DateField';
 
@@ -14,6 +15,8 @@ type PickerInput = HTMLInputElement & { showPicker?: () => void };
  */
 export function DateField({ value, onChange, minimum, maximum, accessibilityLabel }: DateFieldProps) {
   const input = useRef<PickerInput>(null);
+  const colors = useColors();
+  const scheme = useScheme();
 
   const open = () => {
     const el = input.current;
@@ -66,7 +69,7 @@ export function DateField({ value, onChange, minimum, maximum, accessibilityLabe
           border: 'none',
           padding: 0,
           pointerEvents: 'none',
-          colorScheme: 'dark',
+          colorScheme: scheme,
         }}
       />
     </span>

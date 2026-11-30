@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { colors, radius, space, touchTarget } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { radius, space, touchTarget } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 
@@ -12,6 +13,8 @@ type Props = {
 
 /** Selectable pill (filters, payment method, quick amounts). */
 export function Chip({ label, selected, onPress }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -30,7 +33,7 @@ export function Chip({ label, selected, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   chip: {
     minHeight: touchTarget - 4,
     paddingHorizontal: space.lg,
@@ -38,6 +41,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
   },
-  idle: { borderColor: colors.border, backgroundColor: 'transparent' },
+  idle: { borderColor: colors.border, backgroundColor: colors.surface },
   selected: { borderColor: colors.text, backgroundColor: colors.text },
-});
+}));

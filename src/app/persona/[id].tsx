@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
@@ -8,7 +8,7 @@ import { ProgressBar } from '@/components/BalanceBar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { MovementRow, openMovement } from '@/components/MovementRow';
-import { EmptyState, Screen, SectionHeader } from '@/components/Screen';
+import { EmptyState, ListGroup, Screen, SectionHeader } from '@/components/Screen';
 import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { balanceOf, settlementProgress, sortNewestFirst } from '@/domain/balances';
 import { formatShortDate, todayISO } from '@/domain/dates';
@@ -17,7 +17,8 @@ import { upcomingDueDates } from '@/domain/reminders';
 import type { Movement } from '@/domain/types';
 import { confirm, shareText } from '@/lib/dialogs';
 import { deleteContact, deleteMovement, useContact, useMovements } from '@/store/store';
-import { balanceColor, colors, radius, space } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
 
 function buildShareMessage(name: string, balance: number, movements: Movement[]): string {
   const firstName = name.split(' ')[0];
@@ -39,6 +40,8 @@ export default function PersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const contact = useContact(id);
   const allMovements = useMovements();
+  const colors = useColors();
+  const styles = useStyles();
 
   const movements = useMemo(() => allMovements.filter((m) => m.contactId === id), [allMovements, id]);
   const balance = useMemo(() => balanceOf(allMovements, id), [allMovements, id]);
@@ -85,7 +88,7 @@ export default function PersonScreen() {
               hitSlop={8}
               // Native headers add their own margin; the web header does not.
               style={Platform.OS === 'web' ? { paddingHorizontal: space.lg } : undefined}>
-              <AppText variant="bodyStrong" color={colors.accent}>
+              <AppText variant="bodyStrong" color={colors.accentText}>
                 Edita
               </AppText>
             </Pressable>
@@ -95,24 +98,27 @@ export default function PersonScreen() {
 
       <WalletSwitcher />
 
-      <View style={styles.card}>
-        <View style={styles.cardHead}>
+      {/* Hero card: inverts the mode (ink on paper, paper on ink). */}
+      <View style={styles.hero}>
+        <View style={styles.heroHead}>
           <Avatar name={contact.name} size={48} />
-          <AppText variant="captionStrong" color={balanceColor(balance)}>
+          <AppText variant="captionStrong" color={colors.heroMuted}>
             {label}
           </AppText>
         </View>
-        <AppText variant="amountLarge" style={{ fontSize: 46, lineHeight: 52 }}>
+        <AppText
+          variant="hero"
+          color={balance > 0 ? colors.heroOwedToMe : balance < 0 ? colors.heroIOwe : colors.heroText}>
           {formatMoney(balance, { sign: 'never' })}
         </AppText>
         {progress ? (
           <View style={{ gap: space.sm }}>
-            <ProgressBar ratio={progress.ratio} />
+            <ProgressBar ratio={progress.ratio} onHero />
             <View style={styles.progressLabels}>
-              <AppText variant="small" color={colors.textMuted}>
+              <AppText variant="small" color={colors.heroMuted}>
                 Retornat {formatMoney(progress.returned)}
               </AppText>
-              <AppText variant="small" color={colors.textMuted}>
+              <AppText variant="small" color={colors.heroMuted}>
                 Total {formatMoney(progress.total)}
               </AppText>
             </View>
@@ -120,8 +126,8 @@ export default function PersonScreen() {
         ) : null}
         {nextDue ? (
           <View style={styles.due}>
-            <Icon name="calendar" size={16} color={colors.textMuted} />
-            <AppText variant="small" color={colors.textMuted}>
+            <Icon name="calendar" size={16} color={colors.heroMuted} />
+            <AppText variant="small" color={colors.heroMuted}>
               Data límit acordada: {formatShortDate(nextDue)}
             </AppText>
           </View>
@@ -161,15 +167,17 @@ export default function PersonScreen() {
         <EmptyState title="Sense moviments" message="Afegeix el primer deute amb aquesta persona." />
       ) : (
         <View>
-          {sortNewestFirst(movements).map((m) => (
-            <MovementRow
-              key={m.id}
-              movement={m}
-              onPress={() => openMovement(m)}
-              // Debts from a group expense are deleted from the expense itself.
-              onLongPress={m.expenseId ? undefined : () => onDeleteMovement(m)}
-            />
-          ))}
+          <ListGroup>
+            {sortNewestFirst(movements).map((m) => (
+              <MovementRow
+                key={m.id}
+                movement={m}
+                onPress={() => openMovement(m)}
+                // Debts from a group expense are deleted from the expense itself.
+                onLongPress={m.expenseId ? undefined : () => onDeleteMovement(m)}
+              />
+            ))}
+          </ListGroup>
           <AppText variant="small" color={colors.textFaint} style={{ marginTop: space.sm }}>
             Toca un moviment per editar-lo. Mantén-lo premut per esborrar-lo.
           </AppText>
@@ -181,18 +189,16 @@ export default function PersonScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    padding: space.xl,
+const useStyles = makeStyles((colors) => ({
+  hero: {
+    padding: space.xl + 2,
     borderRadius: radius.xxl,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.hero,
     gap: 14,
   },
-  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heroHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   progressLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   due: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   actions: { flexDirection: 'row', gap: space.sm },
   action: { flex: 1, paddingHorizontal: space.xs },
-});
+}));

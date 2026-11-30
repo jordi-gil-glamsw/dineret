@@ -5,10 +5,11 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { PersonRow } from '@/components/PersonRow';
-import { EmptyState, Screen } from '@/components/Screen';
+import { EmptyState, ListGroup, Screen } from '@/components/Screen';
 import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { useContactsWithBalance } from '@/store/store';
-import { colors, fonts, radius, space, touchTarget } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, space, touchTarget } from '@/theme/tokens';
 
 type Filter = 'all' | 'owed' | 'owe' | 'settled';
 
@@ -27,6 +28,8 @@ export default function PeopleScreen() {
   const people = useContactsWithBalance();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const colors = useColors();
+  const styles = useStyles();
 
   const visible = useMemo(() => {
     const q = normalize(query.trim());
@@ -84,17 +87,17 @@ export default function PeopleScreen() {
           }
         />
       ) : (
-        <View style={styles.list}>
+        <ListGroup>
           {visible.map((p) => (
             <PersonRow key={p.id} id={p.id} name={p.name} balance={p.balance} />
           ))}
-        </View>
+        </ListGroup>
       )}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   addButton: {
     width: touchTarget,
     height: touchTarget,
@@ -110,9 +113,10 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     paddingHorizontal: space.md,
   },
   searchInput: { flex: 1, color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 15, paddingVertical: 10 },
   filters: { gap: space.sm },
-  list: { gap: space.sm },
-});
+}));

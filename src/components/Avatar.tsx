@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { avatarTint, useColors } from '@/theme/theme';
 
 import { AppText } from './AppText';
 
@@ -11,17 +11,22 @@ export function initials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+/** Initials on a soft tint picked from the name, so each person keeps their colour. */
+export function Avatar({ name, size = 42 }: { name: string; size?: number }) {
+  const colors = useColors();
+  const [bg, fg] = avatarTint(name, colors);
   return (
     <View
-      style={[styles.box, { width: size, height: size, borderRadius: size * 0.3 }]}
+      style={[styles.box, { width: size, height: size, borderRadius: size * 0.33, backgroundColor: bg }]}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden>
-      <AppText variant={size >= 48 ? 'bodyStrong' : 'captionStrong'}>{initials(name)}</AppText>
+      <AppText variant={size >= 48 ? 'bodyStrong' : 'captionStrong'} color={fg}>
+        {initials(name)}
+      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
+  box: { alignItems: 'center', justifyContent: 'center' },
 });

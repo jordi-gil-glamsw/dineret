@@ -10,13 +10,15 @@ import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { Icon } from '@/components/Icon';
 import { MovementRow, openMovement } from '@/components/MovementRow';
 import { balanceLabel } from '@/components/PersonRow';
+import { ListGroup } from '@/components/Screen';
 import { settlementProgress, sortNewestFirst } from '@/domain/balances';
 import { formatShortDate, todayISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { upcomingDueDates } from '@/domain/reminders';
 import type { Movement } from '@/domain/types';
 import { useContactsWithBalance, useMovements, useTotals } from '@/store/store';
-import { balanceColor, colors, fonts, radius, space } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { balanceColor, fonts, radius, space } from '@/theme/tokens';
 
 /** Accent- and case-insensitive search ("marti" finds "Martí"). */
 const normalize = (s: string) =>
@@ -39,6 +41,8 @@ export function DesktopHome() {
   const movements = useMovements();
   const { p: selectedParam } = useLocalSearchParams<{ p?: string }>();
   const [query, setQuery] = useState('');
+  const colors = useColors();
+  const styles = useStyles();
   const today = todayISO();
 
   const byContact = useMemo(() => {
@@ -94,29 +98,34 @@ export function DesktopHome() {
         <WalletSwitcher />
       </View>
 
-      <View style={styles.cards}>
-        <View style={[styles.card, styles.cardWide]}>
-          <AppText variant="caption" color={colors.textMuted}>
+      {/* Hero card: inverts the mode (ink on paper, paper on ink), like the mobile home. */}
+      <View style={styles.hero}>
+        <View style={styles.heroNet}>
+          <AppText variant="captionStrong" color={colors.heroMuted}>
             Balanç net
           </AppText>
-          <AppText variant="amountLarge">{formatMoney(totals.net, { sign: 'always' })}</AppText>
-          <BalanceBar owedToMe={totals.owedToMe} iOwe={totals.iOwe} height={8} />
+          <AppText variant="hero" color={colors.heroText}>
+            {formatMoney(totals.net, { sign: 'always' })}
+          </AppText>
+          <BalanceBar owedToMe={totals.owedToMe} iOwe={totals.iOwe} height={8} onHero />
         </View>
-        <View style={styles.card}>
-          <AppText variant="caption" color={colors.textMuted}>
-            Em deuen · {totals.peopleOwingMe} {totals.peopleOwingMe === 1 ? 'persona' : 'persones'}
-          </AppText>
-          <AppText variant="amountLarge" color={colors.owedToMe}>
-            {formatMoney(totals.owedToMe)}
-          </AppText>
-        </View>
-        <View style={styles.card}>
-          <AppText variant="caption" color={colors.textMuted}>
-            Dec · {totals.peopleIOwe} {totals.peopleIOwe === 1 ? 'persona' : 'persones'}
-          </AppText>
-          <AppText variant="amountLarge" color={colors.iOwe}>
-            {formatMoney(totals.iOwe)}
-          </AppText>
+        <View style={styles.heroSplit}>
+          <View style={styles.heroSplitItem}>
+            <AppText variant="caption" color={colors.heroMuted}>
+              Em deuen · {totals.peopleOwingMe} {totals.peopleOwingMe === 1 ? 'persona' : 'persones'}
+            </AppText>
+            <AppText variant="amountLarge" color={colors.heroOwedToMe}>
+              {formatMoney(totals.owedToMe)}
+            </AppText>
+          </View>
+          <View style={styles.heroSplitItem}>
+            <AppText variant="caption" color={colors.heroMuted}>
+              Dec · {totals.peopleIOwe} {totals.peopleIOwe === 1 ? 'persona' : 'persones'}
+            </AppText>
+            <AppText variant="amountLarge" color={colors.heroIOwe}>
+              {formatMoney(totals.iOwe)}
+            </AppText>
+          </View>
         </View>
       </View>
 
@@ -175,6 +184,8 @@ function PersonTableRow({ person, last, due, selected, onPress }: {
   selected: boolean;
   onPress: () => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -184,7 +195,7 @@ function PersonTableRow({ person, last, due, selected, onPress }: {
       style={(state) => [
         styles.tr,
         styles.row,
-        (selected || hoverable(state)) && { backgroundColor: selected ? colors.surfaceRaised : colors.surfaceMuted + '55' },
+        (selected || hoverable(state)) && { backgroundColor: selected ? colors.surfaceMuted : colors.surfaceMuted + '80' },
       ]}>
       <View style={[styles.colName, styles.nameCell]}>
         <Avatar name={person.name} size={32} />
@@ -198,7 +209,7 @@ function PersonTableRow({ person, last, due, selected, onPress }: {
       <AppText variant="body" color={due ? colors.text : colors.textMuted} style={styles.colDue}>
         {due ? formatShortDate(due) : '—'}
       </AppText>
-      <AppText variant="amount" color={balanceColor(person.balance)} style={styles.colAmount}>
+      <AppText variant="amount" color={balanceColor(person.balance, colors)} style={styles.colAmount}>
         {person.balance === 0 ? 'al dia' : formatMoney(person.balance, { sign: 'always' })}
       </AppText>
     </Pressable>
@@ -210,6 +221,8 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
   const due = upcomingDueDates(movements, person.id, person.balance, today)[0];
   const firstName = person.name.split(' ')[0];
   const theyOwe = person.balance > 0;
+  const colors = useColors();
+  const styles = useStyles();
 
   return (
     <View style={[styles.panel, styles.detail]} accessibilityLabel={`Detall de ${person.name}`}>
@@ -220,7 +233,7 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
             {person.name}
           </AppText>
           <Link href={{ pathname: '/persona/[id]', params: { id: person.id } }}>
-            <AppText variant="captionStrong" color={colors.accent}>
+            <AppText variant="captionStrong" color={colors.accentText}>
               Obre la fitxa
             </AppText>
           </Link>
@@ -231,7 +244,7 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
         <AppText variant="caption" color={colors.textMuted}>
           {person.balance === 0 ? 'Esteu al dia' : theyOwe ? 'Et deu' : 'Li deus'}
         </AppText>
-        <AppText variant="amountLarge" color={balanceColor(person.balance)}>
+        <AppText variant="amountLarge" color={balanceColor(person.balance, colors)}>
           {formatMoney(Math.abs(person.balance))}
         </AppText>
       </View>
@@ -252,17 +265,17 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
         </View>
       ) : null}
 
-      <View>
-        {movements.slice(0, 8).map((m) => (
-          <MovementRow
-            key={m.id}
-            movement={m}
-            onPress={() => openMovement(m)}
-          />
-        ))}
+      <View style={{ gap: space.md }}>
+        {movements.length > 0 ? (
+          <ListGroup>
+            {movements.slice(0, 8).map((m) => (
+              <MovementRow key={m.id} movement={m} onPress={() => openMovement(m)} />
+            ))}
+          </ListGroup>
+        ) : null}
         {movements.length > 8 ? (
           <Link href={{ pathname: '/persona/[id]', params: { id: person.id } }}>
-            <AppText variant="captionStrong" color={colors.accent}>
+            <AppText variant="captionStrong" color={colors.accentText}>
               Veure els {movements.length} moviments
             </AppText>
           </Link>
@@ -289,6 +302,8 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
 }
 
 function EmptyTable() {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.empty}>
       <AppText variant="heading">Encara no hi ha ningú</AppText>
@@ -299,7 +314,7 @@ function EmptyTable() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   walletSwitcher: { maxWidth: 420 },
   scroll: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 40, paddingTop: 28, paddingBottom: 40, gap: space.xxl, maxWidth: 1400, width: '100%', alignSelf: 'center' },
@@ -311,6 +326,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.md - 2,
     backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
@@ -318,16 +335,30 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, minWidth: 0, color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 15, height: '100%' },
   toolbarActions: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
-  cards: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
-  card: { flexGrow: 1, flexBasis: 220, padding: space.xl, borderRadius: radius.xl, backgroundColor: colors.surface, gap: space.sm },
-  cardWide: { flexGrow: 1.4 },
+  hero: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    gap: space.xxl,
+    padding: space.xxl,
+    borderRadius: radius.xxl,
+    backgroundColor: colors.hero,
+  },
+  heroNet: { flexGrow: 1.4, flexBasis: 320, gap: space.md },
+  heroSplit: { flexGrow: 1, flexBasis: 320, flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
+  heroSplitItem: { flexGrow: 1, flexBasis: 140, gap: space.xs },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xl, alignItems: 'flex-start' },
-  panel: { borderRadius: radius.xl, backgroundColor: colors.surface },
+  panel: {
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
   tablePanel: { flexGrow: 3, flexBasis: 480, minWidth: 0, paddingVertical: space.sm },
   panelTitle: { marginHorizontal: space.xl, marginTop: space.md, marginBottom: space.sm },
   tr: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl },
   thead: { paddingVertical: 10 },
-  row: { paddingVertical: space.md, borderTopWidth: 1, borderTopColor: colors.surfaceRaised },
+  row: { paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   colName: { flex: 3, minWidth: 0 },
   nameCell: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   colLast: { flex: 3, minWidth: 0 },
@@ -338,4 +369,4 @@ const styles = StyleSheet.create({
   detailHeader: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   progressLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   empty: { alignItems: 'center', gap: space.sm, paddingVertical: 48, paddingHorizontal: space.xl },
-});
+}));

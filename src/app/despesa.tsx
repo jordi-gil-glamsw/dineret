@@ -19,7 +19,8 @@ import type { GroupExpense, Wallet } from '@/domain/types';
 import { defaultWallet, walletField, walletOf } from '@/domain/wallets';
 import { confirm, shareText } from '@/lib/dialogs';
 import { addExpense, deleteExpense, updateExpense, useContacts, useExpense, useGroup, useWalletView } from '@/store/store';
-import { colors, fonts, radius, sheetMaxWidth, space, touchTarget } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, sheetMaxWidth, space, touchTarget } from '@/theme/tokens';
 
 type Split = 'equal' | 'exact';
 
@@ -37,6 +38,8 @@ export default function ExpenseSheet() {
   const group = useGroup(existing?.groupId ?? params.grup);
   const contacts = useContacts();
   const view = useWalletView();
+  const colors = useColors();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const today = todayISO();
 
@@ -313,7 +316,7 @@ export default function ExpenseSheet() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
   amountBox: { alignItems: 'center', gap: space.xs },
@@ -340,8 +343,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.xs,
   },
-  payerSelected: { borderColor: colors.accent, borderWidth: 2 },
-  list: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
+  payerSelected: { borderColor: colors.accentText, borderWidth: 2 },
+  list: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
   member: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingRight: space.lg, minHeight: touchTarget + 8 },
   memberToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.lg, minHeight: touchTarget + 8 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
@@ -372,5 +381,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     fontVariant: ['tabular-nums'],
   },
-  summary: { gap: space.xs, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.surface },
-});
+  summary: {
+    gap: space.xs,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+}));

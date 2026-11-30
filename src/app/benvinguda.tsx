@@ -1,27 +1,32 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppLogo } from '@/components/AppLogo';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { cloudEnabled } from '@/features/account/session';
 import { safeBottom } from '@/lib/safeArea';
 import { completeOnboarding, loadSampleData } from '@/store/store';
-import { colors, space } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { space } from '@/theme/tokens';
 
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const styles = useStyles();
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + space.xl, paddingBottom: safeBottom(insets.bottom, space.xl) }]}>
-      <AppText variant="title" style={styles.brand}>
-        ovia
-      </AppText>
+      <View style={styles.brand}>
+        <AppLogo size={30} />
+        <AppText variant="title">ovia</AppText>
+      </View>
 
       <View style={styles.hero}>
         <AppText variant="hero" accessibilityRole="header">
           Qui et deu què.{'\n'}
-          <AppText variant="hero" color={colors.accent}>
+          <AppText variant="hero" color={colors.iOwe}>
             I què deus tu.
           </AppText>
         </AppText>
@@ -53,11 +58,11 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: space.xxl, alignItems: 'center' },
-  brand: { alignSelf: 'stretch', maxWidth: 520, width: '100%' },
+  brand: { alignSelf: 'stretch', maxWidth: 520, width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.sm + 2 },
   hero: { flex: 1, justifyContent: 'center', gap: space.xl, width: '100%', maxWidth: 520 },
   lead: { fontSize: 16, lineHeight: 24 },
   actions: { gap: space.sm, width: '100%', maxWidth: 520 },
   note: { textAlign: 'center', marginTop: space.sm },
-});
+}));

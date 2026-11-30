@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -19,7 +19,8 @@ import type { Wallet } from '@/domain/types';
 import { defaultWallet, walletField } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
 import { addContact, addMovement, useContactsWithBalance, useWalletView } from '@/store/store';
-import { colors, fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
 
 type Direction = 'owed' | 'owe';
 
@@ -28,6 +29,8 @@ export default function NewMovementSheet() {
   const insets = useSafeAreaInsets();
   const people = useContactsWithBalance();
   const view = useWalletView();
+  const colors = useColors();
+  const styles = useStyles();
 
   const [direction, setDirection] = useState<Direction>(params.direction === 'owe' ? 'owe' : 'owed');
   const [amountText, setAmountText] = useState('');
@@ -124,7 +127,7 @@ export default function NewMovementSheet() {
             accessibilityLabel="Nova persona"
             accessibilityState={{ selected: creatingNew }}
             style={[styles.personTile, styles.newTile, creatingNew && styles.personSelected]}>
-            <Icon name="personAdd" size={20} color={creatingNew ? colors.accent : colors.textMuted} />
+            <Icon name="personAdd" size={20} color={creatingNew ? colors.accentText : colors.textMuted} />
             <AppText variant="small" color={colors.textMuted}>
               Nova
             </AppText>
@@ -175,7 +178,7 @@ export default function NewMovementSheet() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   // Centered column on wide (web) windows; full width on phones.
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
@@ -203,5 +206,5 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   newTile: { borderStyle: 'dashed', backgroundColor: 'transparent' },
-  personSelected: { borderColor: colors.accent, borderWidth: 2 },
-});
+  personSelected: { borderColor: colors.accentText, borderWidth: 2 },
+}));

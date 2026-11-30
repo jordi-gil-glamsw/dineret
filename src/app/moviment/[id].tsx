@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -19,7 +19,8 @@ import { walletField, walletOf } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
 import { confirm } from '@/lib/dialogs';
 import { deleteMovement, updateMovement, useContact, useMovement } from '@/store/store';
-import { colors, fonts, space, sheetMaxWidth } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, space, sheetMaxWidth } from '@/theme/tokens';
 
 const METHODS = Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[];
 
@@ -29,6 +30,8 @@ export default function EditMovementSheet() {
   const movement = useMovement(id);
   const contact = useContact(movement?.contactId);
   const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const styles = useStyles();
 
   if (!movement || !contact) {
     return (
@@ -46,6 +49,8 @@ export default function EditMovementSheet() {
 
 function EditForm({ movement, contact }: { movement: Movement; contact: Contact }) {
   const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const styles = useStyles();
   const isDebt = movement.kind === 'debt';
   const today = todayISO();
 
@@ -93,7 +98,7 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
     }
   };
 
-  const amountColor = !isDebt ? colors.accent : direction === 'owed' ? colors.owedToMe : colors.iOwe;
+  const amountColor = !isDebt ? colors.text : direction === 'owed' ? colors.owedToMe : colors.iOwe;
 
   return (
     <ScrollView
@@ -183,7 +188,7 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   // Centered column on wide (web) windows; full width on phones.
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
@@ -199,4 +204,4 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   methods: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-});
+}));

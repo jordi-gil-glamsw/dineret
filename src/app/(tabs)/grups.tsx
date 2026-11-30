@@ -11,13 +11,16 @@ import { groupBalances, groupNet } from '@/domain/groups';
 import { formatMoney } from '@/domain/money';
 import type { Group } from '@/domain/types';
 import { useContacts, useExpenses, useGroups, useMovements } from '@/store/store';
-import { balanceColor, colors, radius, space, touchTarget } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { balanceColor, radius, space, touchTarget } from '@/theme/tokens';
 
 function plural(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
 function GroupRow({ group, expenseCount, net }: { group: Group; expenseCount: number; net: number }) {
+  const colors = useColors();
+  const styles = useStyles();
   const people = group.memberIds.length + 1; // + me
   return (
     <Pressable
@@ -26,7 +29,7 @@ function GroupRow({ group, expenseCount, net }: { group: Group; expenseCount: nu
       accessibilityLabel={`${group.name}, ${plural(people, 'persona', 'persones')}`}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.75 }]}>
       <View style={styles.icon}>
-        <Icon name="group" size={20} color={colors.accent} />
+        <Icon name="group" size={20} color={colors.accentText} />
       </View>
       <View style={styles.middle}>
         <AppText variant="bodyStrong" numberOfLines={1}>
@@ -37,7 +40,7 @@ function GroupRow({ group, expenseCount, net }: { group: Group; expenseCount: nu
         </AppText>
       </View>
       <View style={styles.right}>
-        <AppText variant="amount" color={balanceColor(net)}>
+        <AppText variant="amount" color={balanceColor(net, colors)}>
           {formatMoney(net, { sign: 'always', currency: false })}
         </AppText>
         <AppText variant="small" color={colors.textMuted}>
@@ -53,6 +56,8 @@ export default function GroupsScreen() {
   const expenses = useExpenses();
   const contacts = useContacts();
   const movements = useMovements();
+  const colors = useColors();
+  const styles = useStyles();
 
   const rows = useMemo(() => {
     const ids = new Set(contacts.map((c) => c.id));
@@ -99,7 +104,7 @@ export default function GroupsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   addButton: {
     width: touchTarget,
     height: touchTarget,
@@ -116,7 +121,9 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
     paddingHorizontal: 14,
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
   icon: {
     width: 40,
@@ -128,4 +135,4 @@ const styles = StyleSheet.create({
   },
   middle: { flex: 1, gap: 2 },
   right: { alignItems: 'flex-end', gap: 1 },
-});
+}));

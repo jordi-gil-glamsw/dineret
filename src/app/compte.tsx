@@ -13,7 +13,8 @@ import { GoogleButton } from '@/features/account/GoogleButton';
 import { AuthCancelled, authErrorMessage, sendEmailCode, verifyEmailCode } from '@/features/account/auth';
 import { signInWithGoogle } from '@/features/account/oauth';
 import { completeOnboarding, readState } from '@/store/store';
-import { colors, fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
 
 type Step = 'choose' | 'email' | 'code';
 
@@ -22,6 +23,8 @@ const isCode = (s: string) => /^\d{6,10}$/.test(s.trim());
 
 /** Sign in / create account sheet: Google or email with a one-time code. */
 export default function AccountSheet() {
+  const colors = useColors();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('choose');
   const [email, setEmail] = useState('');
@@ -172,7 +175,7 @@ export default function AccountSheet() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   // Centered column on wide (web) windows; full width on phones.
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
@@ -198,4 +201,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     fontVariant: ['tabular-nums'],
   },
-});
+}));

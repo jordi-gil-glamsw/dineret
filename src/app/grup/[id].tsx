@@ -1,13 +1,13 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { MovementRow } from '@/components/MovementRow';
-import { EmptyState, Screen, SectionHeader } from '@/components/Screen';
+import { EmptyState, ListGroup, Screen, SectionHeader } from '@/components/Screen';
 import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { sortNewestFirst } from '@/domain/balances';
 import { formatShortDate } from '@/domain/dates';
@@ -16,9 +16,12 @@ import { formatMoney } from '@/domain/money';
 import type { GroupExpense } from '@/domain/types';
 import { shareText } from '@/lib/dialogs';
 import { useBalances, useContacts, useExpenses, useGroup, useMovements } from '@/store/store';
-import { balanceColor, colors, radius, space } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { balanceColor, radius, space } from '@/theme/tokens';
 
 function ExpenseRow({ expense, payerName, net }: { expense: GroupExpense; payerName: string; net: number }) {
+  const colors = useColors();
+  const styles = useStyles();
   const people = expense.participantIds.length + (expense.includesMe ? 1 : 0);
   return (
     <Pressable
@@ -38,7 +41,7 @@ function ExpenseRow({ expense, payerName, net }: { expense: GroupExpense; payerN
           {expense.split === 'exact' ? ' · per imports' : ''}
         </AppText>
       </View>
-      <AppText variant="amount" color={balanceColor(net)}>
+      <AppText variant="amount" color={balanceColor(net, colors)}>
         {formatMoney(net, { sign: 'always', currency: false })}
       </AppText>
     </Pressable>
@@ -48,6 +51,8 @@ function ExpenseRow({ expense, payerName, net }: { expense: GroupExpense; payerN
 type Member = { id: string; name: string; total: number; fromGroup: number };
 
 function MemberRow({ member, groupId }: { member: Member; groupId: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   const { id, name, total, fromGroup } = member;
   const label = fromGroup > 0 ? 'et deu' : fromGroup < 0 ? 'li deus' : 'al dia';
   // Two sibling pressables (not nested): the row opens the person, the pill settles.
@@ -69,7 +74,7 @@ function MemberRow({ member, groupId }: { member: Member; groupId: string }) {
         </View>
       </Pressable>
       <View style={styles.memberRight}>
-        <AppText variant="amount" color={balanceColor(fromGroup)}>
+        <AppText variant="amount" color={balanceColor(fromGroup, colors)}>
           {fromGroup === 0 ? '0,00' : formatMoney(fromGroup, { sign: 'always', currency: false })}
         </AppText>
         {fromGroup !== 0 ? (
@@ -101,6 +106,8 @@ export default function GroupScreen() {
   const allExpenses = useExpenses();
   const movements = useMovements();
   const balances = useBalances();
+  const colors = useColors();
+  const styles = useStyles();
 
   const names = useMemo(() => new Map(contacts.map((c) => [c.id, c.name])), [contacts]);
   const exists = useMemo(() => (cid: string) => names.has(cid), [names]);
@@ -154,7 +161,7 @@ export default function GroupScreen() {
               accessibilityLabel={`Edita ${group.name}`}
               hitSlop={8}
               style={Platform.OS === 'web' ? { paddingHorizontal: space.lg } : undefined}>
-              <AppText variant="bodyStrong" color={colors.accent}>
+              <AppText variant="bodyStrong" color={colors.accentText}>
                 Edita
               </AppText>
             </Pressable>
@@ -164,25 +171,32 @@ export default function GroupScreen() {
 
       <WalletSwitcher />
 
+      {/* Hero card: inverts the mode, like the home's net balance. */}
       <View style={styles.card}>
-        <AppText variant="captionStrong" color={balanceColor(stats.net)}>
+        <AppText
+          variant="captionStrong"
+          color={stats.net > 0 ? colors.heroOwedToMe : stats.net < 0 ? colors.heroIOwe : colors.heroMuted}>
           {stats.net > 0 ? 'Del grup, et deuen' : stats.net < 0 ? 'Del grup, deus' : 'Grup quadrat'}
         </AppText>
-        <AppText variant="amountLarge" style={{ fontSize: 46, lineHeight: 52 }}>
+        <AppText variant="amountLarge" color={colors.heroText} style={{ fontSize: 46, lineHeight: 52 }}>
           {formatMoney(stats.net, { sign: 'never' })}
         </AppText>
         <View style={styles.stats}>
           <View style={styles.stat}>
-            <AppText variant="small" color={colors.textMuted}>
+            <AppText variant="small" color={colors.heroMuted}>
               Total gastat
             </AppText>
-            <AppText variant="bodyStrong">{formatMoney(stats.total)}</AppText>
+            <AppText variant="bodyStrong" color={colors.heroText}>
+              {formatMoney(stats.total)}
+            </AppText>
           </View>
           <View style={styles.stat}>
-            <AppText variant="small" color={colors.textMuted}>
+            <AppText variant="small" color={colors.heroMuted}>
               La teva part
             </AppText>
-            <AppText variant="bodyStrong">{formatMoney(stats.mine)}</AppText>
+            <AppText variant="bodyStrong" color={colors.heroText}>
+              {formatMoney(stats.mine)}
+            </AppText>
           </View>
         </View>
       </View>
@@ -198,11 +212,13 @@ export default function GroupScreen() {
       </View>
 
       <SectionHeader title="Persones" />
-      <View style={styles.people}>
-        {members.map((m) => (
-          <MemberRow key={m.id} member={m} groupId={group.id} />
-        ))}
-      </View>
+      {members.length > 0 ? (
+        <ListGroup>
+          {members.map((m) => (
+            <MemberRow key={m.id} member={m} groupId={group.id} />
+          ))}
+        </ListGroup>
+      ) : null}
       <AppText variant="small" color={colors.textFaint}>
         L’import és el que queda pendent d’aquest grup. «Liquida» registra el pagament i també baixa el saldo total de la persona.
       </AppText>
@@ -211,17 +227,17 @@ export default function GroupScreen() {
       {expenses.length === 0 ? (
         <EmptyState title="Sense despeses" message="Apunta el primer dinar o compra compartida i es repartirà entre els que hi éreu." />
       ) : (
-        <View>
+        <ListGroup>
           {expenses.map((e) => (
             <ExpenseRow key={e.id} expense={e} payerName={payerName(e)} net={myNetEffect(e, exists)} />
           ))}
-        </View>
+        </ListGroup>
       )}
 
       {payments.length > 0 ? (
         <>
           <SectionHeader title="Pagaments del grup" />
-          <View>
+          <ListGroup>
             {sortNewestFirst(payments).map((m) => (
               <MovementRow
                 key={m.id}
@@ -230,44 +246,34 @@ export default function GroupScreen() {
                 onPress={() => router.push({ pathname: '/moviment/[id]', params: { id: m.id } })}
               />
             ))}
-          </View>
+          </ListGroup>
         </>
       ) : null}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     padding: space.xl,
     borderRadius: radius.xxl,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.hero,
     gap: space.sm,
   },
   stats: { flexDirection: 'row', gap: space.lg, marginTop: space.sm },
   stat: { flex: 1, gap: 2 },
   actions: { flexDirection: 'row', gap: space.sm },
-  expense: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10 },
+  expense: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   expenseIcon: {
     width: 36,
     height: 36,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  people: { gap: space.sm },
-  member: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    paddingRight: 14,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-  },
-  memberMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingLeft: 14 },
+  member: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  memberMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   memberRight: { alignItems: 'flex-end', gap: 4 },
   settle: {
     flexDirection: 'row',
@@ -278,4 +284,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.accent,
   },
-});
+}));

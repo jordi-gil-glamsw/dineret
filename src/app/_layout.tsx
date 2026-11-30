@@ -1,17 +1,20 @@
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
-import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque';
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useSyncExternalStore } from 'react';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { Appearance, Platform } from 'react-native';
 
 import { ReminderManager } from '@/features/reminders/ReminderManager';
 import { RootErrorBoundary } from '@/features/updates/RootErrorBoundary';
 import { useWebUpdateCheck } from '@/features/updates/webUpdates';
-import { useOnboarded } from '@/store/store';
+import { useOnboarded, useSettings } from '@/store/store';
 import { SyncManager } from '@/sync/SyncManager';
-import { colors, fonts } from '@/theme/tokens';
+import { useColors, useScheme } from '@/theme/theme';
+import { fonts, type ColorScheme, type Palette } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,25 +24,42 @@ export const unstable_settings = { anchor: '(tabs)' };
 /** Web only: reloads into a newer deploy when an old tab fails to load a route. Undefined on native. */
 export const ErrorBoundary = RootErrorBoundary;
 
-const theme: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: colors.accent,
-    background: colors.bg,
-    card: colors.bg,
-    text: colors.text,
-    border: colors.border,
-  },
-};
+function navigationTheme(scheme: ColorScheme, colors: Palette): Theme {
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.accentText,
+      background: colors.bg,
+      card: colors.bg,
+      text: colors.text,
+      border: colors.border,
+    },
+  };
+}
 
-const sheetOptions = {
-  presentation: 'formSheet',
-  headerShown: false,
-  sheetGrabberVisible: true,
-  sheetCornerRadius: 24,
-  contentStyle: { backgroundColor: colors.bg },
-} as const;
+function sheetOptions(colors: Palette) {
+  return {
+    presentation: 'formSheet',
+    headerShown: false,
+    sheetGrabberVisible: true,
+    sheetCornerRadius: 28,
+    contentStyle: { backgroundColor: colors.bg },
+  } as const;
+}
+
+/**
+ * Native only: tells the OS which scheme the app uses, so system UI drawn outside React
+ * (tab bar, form sheets, alerts, date pickers, keyboard) matches the user's choice in Ajustos.
+ */
+function useNativeAppearance(): void {
+  const { appearance } = useSettings();
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
+  }, [appearance]);
+}
 
 const noSubscribe = () => () => {};
 
@@ -57,13 +77,23 @@ export default function RootLayout() {
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
+    BricolageGrotesque_600SemiBold,
+    BricolageGrotesque_700Bold,
   });
   const onboarded = useOnboarded();
   const isClient = useIsClient();
   useWebUpdateCheck();
   const ready = (fontsLoaded || fontError !== null) && isClient;
+  useNativeAppearance();
+  const scheme = useScheme();
+  const colors = useColors();
+  const theme = useMemo(() => navigationTheme(scheme, colors), [scheme, colors]);
+  const sheet = sheetOptions(colors);
+
+  useEffect(() => {
+    // Root view behind the screens (visible during transitions and keyboard animations).
+    SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
+  }, [colors.bg]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -73,7 +103,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={theme}>
-      <StatusBar style="light" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <SyncManager />
       <ReminderManager />
         <Stack
@@ -90,22 +120,22 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Protected guard={onboarded} redirectTo="/benvinguda">
             <Stack.Screen name="persona/[id]" options={{ title: '' }} />
-            <Stack.Screen name="nou" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
-            <Stack.Screen name="pagament/[id]" options={{ ...sheetOptions, sheetAllowedDetents: [0.85, 1] }} />
-            <Stack.Screen name="moviment/[id]" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
+            <Stack.Screen name="nou" options={{ ...sheet, sheetAllowedDetents: [1] }} />
+            <Stack.Screen name="pagament/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85, 1] }} />
+            <Stack.Screen name="moviment/[id]" options={{ ...sheet, sheetAllowedDetents: [1] }} />
             <Stack.Screen name="tiquet/[name]" options={{ presentation: 'fullScreenModal', headerShown: false, contentStyle: { backgroundColor: '#000' } }} />
-            <Stack.Screen name="contacte/[id]" options={{ ...sheetOptions, sheetAllowedDetents: [0.5, 1] }} />
+            <Stack.Screen name="contacte/[id]" options={{ ...sheet, sheetAllowedDetents: [0.5, 1] }} />
             <Stack.Screen name="grup/[id]" options={{ title: '' }} />
-            <Stack.Screen name="editar-grup" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
-            <Stack.Screen name="despesa" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
+            <Stack.Screen name="editar-grup" options={{ ...sheet, sheetAllowedDetents: [1] }} />
+            <Stack.Screen name="despesa" options={{ ...sheet, sheetAllowedDetents: [1] }} />
           </Stack.Protected>
           <Stack.Protected guard={!onboarded} redirectTo="/">
             <Stack.Screen name="benvinguda" options={{ headerShown: false }} />
           </Stack.Protected>
           {/* Public: the stores and the web link straight to /privacitat. */}
           <Stack.Screen name="privacitat" options={{ headerShown: false }} />
-          <Stack.Screen name="compte" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
-          <Stack.Screen name="xifratge" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
+          <Stack.Screen name="compte" options={{ ...sheet, sheetAllowedDetents: [1] }} />
+          <Stack.Screen name="xifratge" options={{ ...sheet, sheetAllowedDetents: [1] }} />
           <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         </Stack>
     </ThemeProvider>

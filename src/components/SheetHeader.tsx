@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, touchTarget } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
+import { touchTarget } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 
@@ -18,6 +19,7 @@ type Props = {
  * Drawn in content because Android form sheets don't render native headers.
  */
 export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel·la', onConfirm, confirmLabel = 'Desa', confirmDisabled }: Props) {
+  const colors = useColors();
   return (
     <View style={styles.row}>
       <Pressable onPress={onCancel} accessibilityRole="button" style={styles.side} hitSlop={8}>
@@ -36,7 +38,7 @@ export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel·la', onCon
             accessibilityRole="button"
             accessibilityState={{ disabled: confirmDisabled }}
             hitSlop={8}>
-            <AppText variant="bodyStrong" color={confirmDisabled ? colors.textFaint : colors.accent}>
+            <AppText variant="bodyStrong" color={confirmDisabled ? colors.textFaint : colors.accentText}>
               {confirmLabel}
             </AppText>
           </Pressable>

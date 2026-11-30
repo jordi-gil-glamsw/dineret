@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -19,7 +19,8 @@ import { PAYMENT_METHOD_LABELS, type PaymentMethod, type Wallet, type WalletView
 import { inWallet, walletField } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
 import { addMovement, useAllExpenses, useAllMovements, useContact, useContacts, useGroup, useSettings, useWalletView } from '@/store/store';
-import { colors, fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
 
 type Preset = 'all' | 'half' | 'other';
 const METHODS = Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[];
@@ -35,6 +36,8 @@ export default function PaymentSheet() {
   const contacts = useContacts();
   const { wallets } = useSettings();
   const view = useWalletView();
+  const colors = useColors();
+  const styles = useStyles();
 
   /** What's pending with this person (or in this group) in one wallet, or in both. */
   const balanceIn = (scope: WalletView) => {
@@ -209,7 +212,7 @@ export default function PaymentSheet() {
       <ReceiptField value={receipt} onChange={setReceipt} />
 
       <View style={styles.result} accessibilityLiveRegion="polite">
-        <Icon name={valid ? 'check' : 'payment'} size={18} color={valid ? colors.accent : colors.textMuted} />
+        <Icon name={valid ? 'check' : 'payment'} size={18} color={valid ? colors.accentText : colors.textMuted} />
         <AppText variant="body" style={{ flex: 1 }}>
           {result}
         </AppText>
@@ -224,7 +227,7 @@ export default function PaymentSheet() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   // Centered column on wide (web) windows; full width on phones.
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
@@ -240,7 +243,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
-  presetSelected: { borderColor: colors.accent, borderWidth: 2 },
+  presetSelected: { borderColor: colors.accentText, borderWidth: 2 },
   otherRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -259,4 +262,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
-});
+}));

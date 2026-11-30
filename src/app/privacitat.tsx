@@ -9,7 +9,8 @@ import { Screen } from '@/components/Screen';
 import { features } from '@/config/features';
 import { legal } from '@/config/legal';
 import { formatShortDate } from '@/domain/dates';
-import { colors, space } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
+import { space } from '@/theme/tokens';
 
 /**
  * Privacy policy. Public (no onboarding or account needed) so the stores and the web can link to
@@ -29,6 +30,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function P({ children }: { children: ReactNode }) {
+  const colors = useColors();
   return (
     <AppText variant="body" color={colors.textMuted} style={styles.p}>
       {children}
@@ -37,6 +39,7 @@ function P({ children }: { children: ReactNode }) {
 }
 
 function Item({ children }: { children: ReactNode }) {
+  const colors = useColors();
   return (
     <View style={styles.item}>
       <AppText variant="body" color={colors.textMuted}>
@@ -55,6 +58,7 @@ function goBack() {
 }
 
 export default function PrivacyScreen() {
+  const colors = useColors();
   return (
     <Screen>
       <Head>
@@ -63,8 +67,8 @@ export default function PrivacyScreen() {
       </Head>
 
       <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel="Torna" style={styles.back} hitSlop={8}>
-        <Icon name="back" size={16} color={colors.accent} />
-        <AppText variant="bodyStrong" color={colors.accent}>
+        <Icon name="back" size={16} color={colors.accentText} />
+        <AppText variant="bodyStrong" color={colors.accentText}>
           Ovia
         </AppText>
       </Pressable>
@@ -192,7 +196,7 @@ export default function PrivacyScreen() {
             Per exercir els teus drets o per qualsevol dubte, escriu a{' '}
             <AppText
               variant="body"
-              color={colors.accent}
+              color={colors.accentText}
               accessibilityRole="link"
               onPress={() => Linking.openURL(`mailto:${legal.contactEmail}`)}>
               {legal.contactEmail}

@@ -4,7 +4,8 @@ import type { Wallet } from '@/domain/types';
 import { WALLET_LABELS } from '@/domain/types';
 import { WALLETS } from '@/domain/wallets';
 import { useSettings } from '@/store/store';
-import { colors, space } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
+import { space } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 import { SegmentedControl } from './SegmentedControl';
@@ -19,6 +20,7 @@ type Props = {
 /** Picks the wallet of a debt, payment or expense. Hidden while wallets are off. */
 export function WalletField({ value, onChange, label = 'Cartera' }: Props) {
   const { wallets } = useSettings();
+  const colors = useColors();
   if (!wallets) return null;
   return (
     <View style={{ gap: space.sm }}>

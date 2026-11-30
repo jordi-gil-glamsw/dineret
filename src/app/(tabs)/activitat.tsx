@@ -4,16 +4,19 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { describeMovement, MovementRow, openMovement } from '@/components/MovementRow';
-import { EmptyState, Screen } from '@/components/Screen';
+import { EmptyState, ListGroup, Screen } from '@/components/Screen';
 import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { monthSummary, sortNewestFirst } from '@/domain/balances';
 import { formatDayHeading, formatMonth } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import type { Movement } from '@/domain/types';
 import { useContacts, useMovements } from '@/store/store';
-import { colors, radius, space, touchTarget } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { radius, space, touchTarget } from '@/theme/tokens';
 
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <AppText variant="small" color={colors.textMuted}>
@@ -29,6 +32,8 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
 export default function ActivityScreen() {
   const movements = useMovements();
   const contacts = useContacts();
+  const colors = useColors();
+  const styles = useStyles();
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
 
@@ -82,14 +87,16 @@ export default function ActivityScreen() {
             <AppText variant="overline" color={colors.textMuted} accessibilityRole="header" style={styles.day}>
               {formatDayHeading(day)}
             </AppText>
-            {items.map((m) => (
-              <MovementRow
-                key={m.id}
-                movement={m}
-                subtitle={`${names.get(m.contactId) ?? '—'} · ${describeMovement(m).toLowerCase()}`}
-                onPress={() => openMovement(m)}
-              />
-            ))}
+            <ListGroup>
+              {items.map((m) => (
+                <MovementRow
+                  key={m.id}
+                  movement={m}
+                  subtitle={`${names.get(m.contactId) ?? '—'} · ${describeMovement(m).toLowerCase()}`}
+                  onPress={() => openMovement(m)}
+                />
+              ))}
+            </ListGroup>
           </View>
         ))
       )}
@@ -97,7 +104,7 @@ export default function ActivityScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   navButton: { width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -105,9 +112,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: '45%',
     padding: 14,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     gap: space.xs,
   },
   day: { marginTop: space.sm, marginBottom: space.xs },
-});
+}));

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, fonts, radius, space, touchTarget } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
+import { fonts, radius, space, touchTarget, type Palette } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -19,15 +20,22 @@ type Props = {
   accessibilityHint?: string;
 };
 
-const palette: Record<Variant, { bg: string; fg: string; border?: string }> = {
-  primary: { bg: colors.accent, fg: colors.onAccent },
-  secondary: { bg: colors.surface, fg: colors.text, border: colors.borderStrong },
-  ghost: { bg: 'transparent', fg: colors.accent },
-  danger: { bg: 'transparent', fg: colors.danger, border: colors.border },
-};
+function variantColors(variant: Variant, colors: Palette): { bg: string; fg: string; border?: string } {
+  switch (variant) {
+    case 'primary':
+      return { bg: colors.accent, fg: colors.onAccent };
+    case 'secondary':
+      return { bg: colors.surface, fg: colors.text, border: colors.border };
+    case 'ghost':
+      return { bg: 'transparent', fg: colors.accentText };
+    case 'danger':
+      return { bg: 'transparent', fg: colors.danger, border: colors.border };
+  }
+}
 
 export function Button({ label, onPress, variant = 'primary', icon, disabled, stacked, style, accessibilityHint }: Props) {
-  const p = palette[variant];
+  const colors = useColors();
+  const p = variantColors(variant, colors);
   return (
     <Pressable
       onPress={onPress}
@@ -63,5 +71,5 @@ const styles = StyleSheet.create({
   stacked: { minHeight: 72 },
   content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   contentStacked: { flexDirection: 'column', gap: 6 },
-  label: { fontFamily: fonts.bodySemiBold },
+  label: { fontFamily: fonts.bodySemiBold, fontSize: 16 },
 });

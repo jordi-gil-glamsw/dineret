@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -13,7 +13,8 @@ import { useSession } from '@/features/account/session';
 import { beginNewCode, beginSetup, resetAndBeginSetup, unlock, type PendingCode } from '@/features/encryption/flows';
 import { confirm, shareText } from '@/lib/dialogs';
 import { syncNow } from '@/sync/sync';
-import { colors, fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
 
 /** Showing a new code, then checking it was saved, before it takes effect. */
 type NewCode = { pending: PendingCode; step: 'show' | 'check'; purpose: 'setup' | 'replace' };
@@ -22,6 +23,8 @@ const lastGroup = (code: string) => code.slice(-4);
 
 /** Ajustos → Xifratge: set up, unlock, or replace the recovery code of the account's encryption. */
 export default function EncryptionSheet() {
+  const colors = useColors();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const session = useSession();
   const userId = session?.user.id;
@@ -244,6 +247,7 @@ function Shell({
   onCancel?: () => void;
   cancelLabel?: string;
 }) {
+  const styles = useStyles();
   return (
     <ScrollView
       style={styles.root}
@@ -257,6 +261,8 @@ function Shell({
 }
 
 function Intro({ title, text }: { title: string; text: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.intro}>
       <AppText variant="largeTitle" accessibilityRole="header">
@@ -270,6 +276,8 @@ function Intro({ title, text }: { title: string; text: string }) {
 }
 
 function Warning({ text }: { text: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.warning}>
       <Icon name="lock" size={14} color={colors.textMuted} style={styles.warningIcon} />
@@ -281,6 +289,8 @@ function Warning({ text }: { text: string }) {
 }
 
 function ErrorText({ text }: { text: string | null }) {
+  const colors = useColors();
+  const styles = useStyles();
   return text ? (
     <AppText variant="caption" color={colors.danger} accessibilityRole="alert" style={styles.center}>
       {text}
@@ -288,7 +298,7 @@ function ErrorText({ text }: { text: string | null }) {
   ) : null;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
   intro: { gap: space.sm },
@@ -309,4 +319,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   codeInputLong: { fontSize: 17, letterSpacing: 1 },
-});
+}));

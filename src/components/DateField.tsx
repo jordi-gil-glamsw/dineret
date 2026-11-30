@@ -1,9 +1,10 @@
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { formatFieldDate, parseISODate, toISODate } from '@/domain/dates';
-import { colors, radius, space } from '@/theme/tokens';
+import { makeStyles, useColors, useScheme } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 
@@ -22,13 +23,16 @@ export type DateFieldProps = {
  */
 export function DateField({ value, onChange, minimum, maximum, accessibilityLabel }: DateFieldProps) {
   const [open, setOpen] = useState(false);
+  const colors = useColors();
+  const scheme = useScheme();
+  const styles = useStyles();
   const common = {
     value: parseISODate(value),
     mode: 'date' as const,
     minimumDate: minimum ? parseISODate(minimum) : undefined,
     maximumDate: maximum ? parseISODate(maximum) : undefined,
-    accentColor: colors.accent,
-    themeVariant: 'dark' as const,
+    accentColor: scheme === 'dark' ? colors.accent : colors.owedToMe,
+    themeVariant: scheme,
     // No `locale`: the native picker follows the device's regional format.
   };
 
@@ -66,7 +70,7 @@ export function DateField({ value, onChange, minimum, maximum, accessibilityLabe
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   ios: { alignItems: 'flex-start' },
   button: {
     alignSelf: 'flex-start',
@@ -75,4 +79,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceMuted,
   },
-});
+}));

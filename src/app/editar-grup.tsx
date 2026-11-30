@@ -8,10 +8,12 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { FieldGroup, TextField } from '@/components/Field';
 import { Icon } from '@/components/Icon';
+import { ListGroup } from '@/components/Screen';
 import { SheetHeader } from '@/components/SheetHeader';
 import { confirm } from '@/lib/dialogs';
 import { addContact, addGroup, deleteGroup, updateGroup, useAllExpenses, useContacts, useGroup } from '@/store/store';
-import { colors, fonts, radius, sheetMaxWidth, space, touchTarget } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { fonts, radius, sheetMaxWidth, space, touchTarget } from '@/theme/tokens';
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -22,6 +24,8 @@ export default function EditGroupSheet() {
   const contacts = useContacts();
   const expenseCount = useAllExpenses().filter((e) => e.groupId === id).length;
   const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const styles = useStyles();
 
   const [name, setName] = useState(group?.name ?? '');
   const [members, setMembers] = useState<string[]>(group?.memberIds ?? []);
@@ -133,14 +137,16 @@ export default function EditGroupSheet() {
           </Pressable>
         </View>
 
-        <View style={styles.list}>
-          {newPeople.map((n) => (
-            <MemberRow key={`new:${n}`} name={n} selected subtitle="Nova" onPress={() => setNewPeople((p) => p.filter((x) => x !== n))} />
-          ))}
-          {sorted.map((c) => (
-            <MemberRow key={c.id} name={c.name} selected={members.includes(c.id)} onPress={() => toggle(c.id)} />
-          ))}
-        </View>
+        {newPeople.length > 0 || sorted.length > 0 ? (
+          <ListGroup>
+            {newPeople.map((n) => (
+              <MemberRow key={`new:${n}`} name={n} selected subtitle="Nova" onPress={() => setNewPeople((p) => p.filter((x) => x !== n))} />
+            ))}
+            {sorted.map((c) => (
+              <MemberRow key={c.id} name={c.name} selected={members.includes(c.id)} onPress={() => toggle(c.id)} />
+            ))}
+          </ListGroup>
+        ) : null}
         {sorted.length === 0 && newPeople.length === 0 ? (
           <AppText variant="small" color={colors.textMuted}>
             Escriu el nom dels amics que formen el grup.
@@ -155,6 +161,8 @@ export default function EditGroupSheet() {
 }
 
 function MemberRow({ name, selected, subtitle, onPress }: { name: string; selected: boolean; subtitle?: string; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -168,7 +176,7 @@ function MemberRow({ name, selected, subtitle, onPress }: { name: string; select
           {name}
         </AppText>
         {subtitle ? (
-          <AppText variant="small" color={colors.accent}>
+          <AppText variant="small" color={colors.accentText}>
             {subtitle}
           </AppText>
         ) : null}
@@ -178,7 +186,7 @@ function MemberRow({ name, selected, subtitle, onPress }: { name: string; select
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
   addRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
@@ -187,6 +195,8 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     paddingHorizontal: space.md,
     color: colors.text,
     fontFamily: fonts.bodyMedium,
@@ -200,16 +210,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  list: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
-  member: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    paddingHorizontal: space.lg,
-    minHeight: touchTarget + 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
+  member: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: touchTarget + 12 },
   check: {
     width: 24,
     height: 24,
@@ -220,4 +221,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-});
+}));

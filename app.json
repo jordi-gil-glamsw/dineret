@@ -2,12 +2,12 @@
   "expo": {
     "name": "Ovia",
     "slug": "ovia",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ovia",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0E0F13",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F4F2EC",
     "ios": {
       "icon": "./assets/ovia.icon",
       "bundleIdentifier": "com.oviaapp.app",
@@ -35,9 +35,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0E0F13",
+          "backgroundColor": "#F4F2EC",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "dark": {
+            "backgroundColor": "#0F1012",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       "expo-sqlite",
@@ -48,7 +52,8 @@
           "enableRemoteNotifications": false
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-system-ui"
     ],
     "experiments": {
       "typedRoutes": true,

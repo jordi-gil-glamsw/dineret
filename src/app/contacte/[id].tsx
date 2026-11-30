@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -8,13 +8,16 @@ import { Avatar } from '@/components/Avatar';
 import { FieldGroup, TextField } from '@/components/Field';
 import { SheetHeader } from '@/components/SheetHeader';
 import { renameContact, useContact } from '@/store/store';
-import { colors, sheetMaxWidth, space } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { sheetMaxWidth, space } from '@/theme/tokens';
 
 /** Edit a person (for now, their name). */
 export default function EditContactSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const contact = useContact(id);
   const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const styles = useStyles();
   const [name, setName] = useState(contact?.name ?? '');
   const [error, setError] = useState<string | null>(null);
 
@@ -80,8 +83,8 @@ export default function EditContactSheet() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: space.xl, gap: space.xl, paddingTop: space.sm, width: '100%', maxWidth: sheetMaxWidth, alignSelf: 'center' },
   avatar: { alignItems: 'center' },
-});
+}));

@@ -1,22 +1,26 @@
 import { Redirect } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 
 import { useOnboarded } from '@/store/store';
-import { colors, fonts } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
+import { fonts } from '@/theme/tokens';
 
 /** Native tab bar: UITabBar on iOS (Liquid Glass on iOS 26+), Material bottom navigation on Android. */
 export default function TabsLayout() {
   const onboarded = useOnboarded();
+  const colors = useColors();
   if (!onboarded) return <Redirect href="/benvinguda" />;
   return (
     <NativeTabs
       backgroundColor={colors.surfaceRaised}
-      tintColor={colors.accent}
-      iconColor={{ default: colors.textMuted, selected: colors.accent }}
-      indicatorColor={colors.surfaceMuted}
+      tintColor={colors.text}
+      // Android draws the lime indicator pill behind the selected icon; iOS has none.
+      iconColor={{ default: colors.textMuted, selected: Platform.OS === 'android' ? colors.onAccent : colors.text }}
+      indicatorColor={colors.accent}
       labelStyle={{
         default: { color: colors.textMuted, fontFamily: fonts.bodySemiBold },
-        selected: { color: colors.accent, fontFamily: fonts.bodySemiBold },
+        selected: { color: colors.text, fontFamily: fonts.bodySemiBold },
       }}>
       {/* iOS adds its own top inset to the first tab's ScrollView on top of Screen's safe-area
           padding (double top margin). Screen already handles every inset, so opt out here. */}

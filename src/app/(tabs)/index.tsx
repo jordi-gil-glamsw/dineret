@@ -1,19 +1,21 @@
 import { Link, router } from 'expo-router';
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
+import { AppLogo } from '@/components/AppLogo';
 import { AppText } from '@/components/AppText';
 import { BalanceBar } from '@/components/BalanceBar';
 import { Button } from '@/components/Button';
 import { PersonRow } from '@/components/PersonRow';
-import { EmptyState, Screen, SectionHeader } from '@/components/Screen';
+import { EmptyState, ListGroup, Screen, SectionHeader } from '@/components/Screen';
 import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { sortNewestFirst } from '@/domain/balances';
 import { formatMoney } from '@/domain/money';
 import { DesktopHome } from '@/features/desktop/DesktopHome';
 import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { useContactsWithBalance, useMovements, useTotals } from '@/store/store';
-import { colors, space } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
 
 export default function HomeScreen() {
   const desktop = useIsDesktop();
@@ -24,6 +26,8 @@ function MobileHome() {
   const totals = useTotals();
   const people = useContactsWithBalance();
   const movements = useMovements();
+  const colors = useColors();
+  const styles = useStyles();
 
   const pending = useMemo(() => people.filter((p) => p.balance !== 0), [people]);
   const lastConcept = useMemo(() => {
@@ -37,34 +41,48 @@ function MobileHome() {
   return (
     <Screen
       title="ovia"
-      titleAccessory={
-        <AppText variant="caption" color={colors.textMuted}>
-          {pending.length === 1 ? '1 persona' : `${pending.length} persones`}
-        </AppText>
-      }>
+      titleLeading={<AppLogo />}>
       <WalletSwitcher />
 
-      <View style={styles.balance} accessible accessibilityLabel={`Balanç net ${formatMoney(totals.net, { sign: 'always' })}`}>
-        <AppText variant="caption" color={colors.textMuted}>
-          Balanç net
-        </AppText>
-        <AppText variant="hero">
+      {/* Hero card: inverts the mode (ink on paper, paper on ink). */}
+      <View style={styles.hero}>
+        <View style={styles.heroTop}>
+          <AppText variant="captionStrong" color={colors.heroMuted}>
+            Balanç net
+          </AppText>
+          <View style={styles.badge}>
+            <AppText variant="captionStrong" color={colors.onAccent}>
+              {pending.length === 1 ? '1 persona' : `${pending.length} persones`}
+            </AppText>
+          </View>
+        </View>
+        <AppText
+          variant="hero"
+          color={colors.heroText}
+          accessibilityLabel={`Balanç net ${formatMoney(totals.net, { sign: 'always' })}`}>
           {netInt}
-          <AppText variant="hero" color={colors.textMuted}>
+          <AppText variant="hero" color={colors.heroMuted}>
             ,{netDec} €
           </AppText>
         </AppText>
-      </View>
-
-      <View style={styles.split}>
-        <BalanceBar owedToMe={totals.owedToMe} iOwe={totals.iOwe} />
+        <BalanceBar owedToMe={totals.owedToMe} iOwe={totals.iOwe} onHero />
         <View style={styles.splitLabels}>
-          <AppText variant="captionStrong" color={colors.owedToMe}>
-            Em deuen {formatMoney(totals.owedToMe)}
-          </AppText>
-          <AppText variant="captionStrong" color={colors.iOwe}>
-            Dec {formatMoney(totals.iOwe)}
-          </AppText>
+          <View style={styles.splitItem}>
+            <AppText variant="caption" color={colors.heroMuted}>
+              Em deuen
+            </AppText>
+            <AppText variant="heading" color={colors.heroOwedToMe}>
+              {formatMoney(totals.owedToMe)}
+            </AppText>
+          </View>
+          <View style={[styles.splitItem, styles.splitRight]}>
+            <AppText variant="caption" color={colors.heroMuted}>
+              Dec
+            </AppText>
+            <AppText variant="heading" color={colors.heroIOwe}>
+              {formatMoney(totals.iOwe)}
+            </AppText>
+          </View>
         </View>
       </View>
 
@@ -88,7 +106,7 @@ function MobileHome() {
         title="Pendents"
         accessory={
           <Link href="/persones">
-            <AppText variant="captionStrong" color={colors.accent}>
+            <AppText variant="captionStrong" color={colors.accentText}>
               Veure tots
             </AppText>
           </Link>
@@ -101,21 +119,28 @@ function MobileHome() {
           message="No tens cap deute pendent. Apunta'n un amb els botons de dalt."
         />
       ) : (
-        <View style={styles.list}>
+        <ListGroup>
           {pending.map((p) => (
             <PersonRow key={p.id} id={p.id} name={p.name} balance={p.balance} subtitle={lastConcept.get(p.id)} />
           ))}
-        </View>
+        </ListGroup>
       )}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  balance: { gap: 6, marginTop: space.sm },
-  split: { gap: 10 },
-  splitLabels: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm },
-  actions: { flexDirection: 'row', gap: 10, marginTop: space.xs },
+const useStyles = makeStyles((colors) => ({
+  hero: {
+    backgroundColor: colors.hero,
+    borderRadius: radius.xxl,
+    padding: space.xl + 2,
+    gap: space.lg,
+  },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  badge: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  splitLabels: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.md },
+  splitItem: { gap: 2 },
+  splitRight: { alignItems: 'flex-end' },
+  actions: { flexDirection: 'row', gap: 10 },
   action: { flex: 1 },
-  list: { gap: space.sm },
-});
+}));

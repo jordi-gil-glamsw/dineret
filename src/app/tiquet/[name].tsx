@@ -1,24 +1,28 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { ReceiptImage } from '@/features/receipts/ReceiptImage';
-import { colors, space, touchTarget } from '@/theme/tokens';
+import { darkColors, space, touchTarget } from '@/theme/tokens';
 
-/** Full-screen receipt photo. */
+/** Full-screen receipt photo. Always black, like a photo viewer, so its chrome uses the dark palette. */
 export default function ReceiptViewer() {
   const { name } = useLocalSearchParams<{ name: string }>();
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <StatusBar style="light" />
       <View style={styles.bar}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Tanca" hitSlop={8} style={styles.close}>
-          <Icon name="close" size={22} color={colors.text} />
+          <Icon name="close" size={22} color={darkColors.text} />
         </Pressable>
-        <AppText variant="bodyStrong">Tiquet</AppText>
+        <AppText variant="bodyStrong" color={darkColors.text}>
+          Tiquet
+        </AppText>
         <View style={styles.close} />
       </View>
       {name ? <ReceiptImage name={name} style={styles.image} contentFit="contain" /> : null}

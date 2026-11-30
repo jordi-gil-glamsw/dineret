@@ -7,7 +7,8 @@ import { Button } from '@/components/Button';
 import { features } from '@/config/features';
 import { useSession } from '@/features/account/session';
 import { confirm, notify } from '@/lib/dialogs';
-import { colors, radius, space } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
 
 import { ReceiptImage } from './ReceiptImage';
 import { canTakePhoto, pickReceipt, receiptsNeedAccount } from './receipts';
@@ -38,6 +39,7 @@ function chooseSource(): Promise<'camera' | 'library' | null> {
 /** "Add photo" button, or the thumbnail with Change / Remove. */
 export function ReceiptField({ value, onChange }: Props) {
   const session = useSession();
+  const colors = useColors();
   const [busy, setBusy] = useState(false);
   const blocked = receiptsNeedAccount && !session;
 

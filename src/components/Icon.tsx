@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import type { ComponentProps } from 'react';
 import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
 
 type SymbolName = ComponentProps<typeof SymbolView>['name'];
 
@@ -50,6 +50,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Icon({ name, size = 20, color = colors.text, style }: Props) {
-  return <SymbolView name={ICONS[name]} size={size} tintColor={color} style={style} aria-hidden />;
+export function Icon({ name, size = 20, color, style }: Props) {
+  const colors = useColors();
+  return <SymbolView name={ICONS[name]} size={size} tintColor={color ?? colors.text} style={style} aria-hidden />;
 }

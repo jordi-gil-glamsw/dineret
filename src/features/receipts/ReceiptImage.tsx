@@ -1,11 +1,11 @@
 import { Image, type ImageStyle } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View, type StyleProp } from 'react-native';
+import { ActivityIndicator, View, type StyleProp } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { signedReceiptUrl } from '@/sync/receiptStorage';
-import { colors } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
 
 import { findLocalReceiptUri, localReceiptUri } from './receipts';
 
@@ -48,6 +48,8 @@ type Props = {
 
 export function ReceiptImage({ name, style, contentFit = 'cover', accessibilityLabel = 'Foto del tiquet' }: Props) {
   const { uri, loading } = useReceiptUri(name);
+  const colors = useColors();
+  const styles = useStyles();
 
   if (uri) {
     return <Image source={{ uri }} style={style} contentFit={contentFit} accessibilityLabel={accessibilityLabel} transition={150} />;
@@ -68,7 +70,7 @@ export function ReceiptImage({ name, style, contentFit = 'cover', accessibilityL
   );
 }
 
-const styles = StyleSheet.create({
-  placeholder: { alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.04)' },
+const useStyles = makeStyles((colors) => ({
+  placeholder: { alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: colors.surfaceMuted },
   center: { textAlign: 'center' },
-});
+}));

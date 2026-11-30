@@ -34,7 +34,11 @@ export type Settings = {
   wallets: boolean;
   /** Wallet the screens show (only used while `wallets` is on). */
   walletView: WalletView;
+  /** Light/dark theme: follow the system, or force one. Per device (settings aren't synced). */
+  appearance: Appearance;
 };
+
+export type Appearance = 'system' | 'light' | 'dark';
 
 export type AppState = {
   version: 1;
@@ -55,7 +59,7 @@ const initialState: AppState = {
   version: 1,
   onboarded: false,
   ...emptyRecords,
-  settings: { reminders: true, wallets: false, walletView: 'all' },
+  settings: { reminders: true, wallets: false, walletView: 'all', appearance: 'system' },
   sync: emptySyncMeta,
 };
 

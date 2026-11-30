@@ -13,13 +13,16 @@ import type { PropsWithChildren } from 'react';
  *   content stays clear of the notch, the status bar and the home indicator.
  */
 
-// Keep in sync with colors.bg in src/theme/tokens.ts (the server document cannot import app code that uses RN).
-const BG = '#0E0F13';
+// Keep in sync with lightColors.bg / darkColors.bg in src/theme/tokens.ts (the server document
+// cannot import app code that uses RN). Paints the first frame before the app hydrates.
+const BG_LIGHT = '#F4F2EC';
+const BG_DARK = '#0F1012';
 
 // On web, expo-router gives react-native-safe-area-context zero insets, so the safe areas are
 // applied here with CSS env(). The bottom inset is handled by the bottom tab bar itself.
 const css = `
-html,body{background-color:${BG};color-scheme:dark}
+html,body{background-color:${BG_LIGHT};color-scheme:light dark}
+@media (prefers-color-scheme: dark){html,body{background-color:${BG_DARK}}}
 body{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 `;
@@ -35,7 +38,8 @@ export default function Root({ children }: PropsWithChildren) {
 
         <title>Ovia</title>
         <meta name="application-name" content="Ovia" />
-        <meta name="theme-color" content={BG} />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content={BG_LIGHT} />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={BG_DARK} />
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 

@@ -7,6 +7,7 @@ import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
+import { SegmentedControl } from '@/components/SegmentedControl';
 import { features } from '@/config/features';
 import { useEncryptionStatus, type EncryptionStatus } from '@/crypto/encryption';
 import { formatShortDate, toISODate } from '@/domain/dates';
@@ -22,12 +23,24 @@ import {
   type ReminderPermission,
 } from '@/features/reminders/notifications';
 import { confirm, notify, shareText } from '@/lib/dialogs';
-import { eraseAllData, loadSampleData, readAllMovements, readState, updateSettings, useSettings, useSyncMeta } from '@/store/store';
+import {
+  eraseAllData,
+  loadSampleData,
+  readAllMovements,
+  readState,
+  updateSettings,
+  useSettings,
+  useSyncMeta,
+  type Appearance,
+} from '@/store/store';
 import { hasLocalChanges, type SyncMeta } from '@/sync/merge';
 import { syncNow, useSyncStatus, type SyncStatus } from '@/sync/sync';
-import { colors, radius, space, touchTarget } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { radius, space, touchTarget } from '@/theme/tokens';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={{ gap: 6 }}>
       <AppText variant="overline" color={colors.textMuted} accessibilityRole="header" style={{ marginLeft: space.xs }}>
@@ -46,6 +59,8 @@ function Row({ label, icon, onPress, right, danger, last }: {
   danger?: boolean;
   last?: boolean;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const content = (
     <>
       <Icon name={icon} size={18} color={danger ? colors.danger : colors.textMuted} />
@@ -152,6 +167,12 @@ async function askDeleteAccount() {
   }
 }
 
+const APPEARANCE_OPTIONS: { value: Appearance; label: string }[] = [
+  { value: 'system', label: 'Sistema' },
+  { value: 'light', label: 'Clar' },
+  { value: 'dark', label: 'Fosc' },
+];
+
 const ENCRYPTION_LABELS: Record<EncryptionStatus, string> = {
   unknown: '',
   unavailable: '',
@@ -175,6 +196,8 @@ function syncLabel(status: SyncStatus, meta: SyncMeta, encryption: EncryptionSta
 }
 
 function AccountCard() {
+  const colors = useColors();
+  const styles = useStyles();
   const session = useSession();
   const status = useSyncStatus();
   const meta = useSyncMeta();
@@ -194,12 +217,12 @@ function AccountCard() {
           <AppText variant="bodyStrong" numberOfLines={1}>
             {name}
           </AppText>
-          <AppText variant="small" color={locked ? colors.accent : status.state === 'error' ? colors.danger : colors.textMuted}>
+          <AppText variant="small" color={locked ? colors.accentText : status.state === 'error' ? colors.danger : colors.textMuted}>
             {syncLabel(status, meta, encryption)}
           </AppText>
         </View>
         {locked ? (
-          <Icon name="lock" size={20} color={colors.accent} />
+          <Icon name="lock" size={20} color={colors.accentText} />
         ) : status.state === 'syncing' ? (
           <ActivityIndicator color={colors.textMuted} />
         ) : (
@@ -216,7 +239,7 @@ function AccountCard() {
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <AppText variant="bodyStrong">{Platform.OS === 'web' ? 'Dades en aquest navegador' : 'Dades en aquest dispositiu'}</AppText>
-        <AppText variant="small" color={cloudEnabled ? colors.accent : colors.textMuted}>
+        <AppText variant="small" color={cloudEnabled ? colors.accentText : colors.textMuted}>
           {cloudEnabled
             ? Platform.OS === 'web'
               ? 'El navegador les pot esborrar. Inicia sessió per no perdre-les'
@@ -242,6 +265,8 @@ function AccountCard() {
 }
 
 export default function SettingsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const settings = useSettings();
   const session = useSession();
   const encryption = useEncryptionStatus(session?.user.id);
@@ -276,7 +301,7 @@ export default function SettingsScreen() {
               onPress={() => router.push('/xifratge')}
               right={
                 <View style={styles.rowValue}>
-                  <AppText variant="caption" color={encryption === 'locked' ? colors.accent : colors.textMuted}>
+                  <AppText variant="caption" color={encryption === 'locked' ? colors.accentText : colors.textMuted}>
                     {ENCRYPTION_LABELS[encryption]}
                   </AppText>
                   <Icon name="chevronRight" size={14} color={colors.textMuted} />
@@ -288,6 +313,17 @@ export default function SettingsScreen() {
           <Row label="Elimina el compte" icon="deleteAccount" onPress={askDeleteAccount} danger last />
         </Section>
       ) : null}
+
+      <Section title="Aparença">
+        <View style={styles.groupPadded}>
+          <SegmentedControl
+            accessibilityLabel="Aparença"
+            value={settings.appearance}
+            onChange={(appearance) => updateSettings({ appearance })}
+            options={APPEARANCE_OPTIONS}
+          />
+        </View>
+      </Section>
 
       {remindersSupported ? (
         <Section title="Recordatoris">
@@ -353,7 +389,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   account: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -372,7 +408,8 @@ const styles = StyleSheet.create({
   },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: 14, minHeight: touchTarget + 6 },
+  groupPadded: { padding: space.sm },
   rowValue: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   footnote: { marginTop: -space.md, marginHorizontal: space.xs },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-});
+}));

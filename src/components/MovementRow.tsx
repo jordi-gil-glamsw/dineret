@@ -5,7 +5,8 @@ import { signedEffect } from '@/domain/balances';
 import { formatShortDate } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { PAYMENT_METHOD_LABELS, type Movement } from '@/domain/types';
-import { colors, radius, space } from '@/theme/tokens';
+import { useColors } from '@/theme/theme';
+import { radius, space, type Palette } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -22,9 +23,12 @@ export function openMovement(m: Movement): void {
   else router.push({ pathname: '/moviment/[id]', params: { id: m.id } });
 }
 
-function visuals(m: Movement): { icon: IconName; color: string } {
-  if (m.kind === 'payment') return { icon: 'check', color: colors.accent };
-  return m.direction === 'owed' ? { icon: 'owedToMe', color: colors.owedToMe } : { icon: 'iOwe', color: colors.iOwe };
+/** Icon, its colour and tile, and the amount colour. Payments get the lime tile. */
+function visuals(m: Movement, colors: Palette): { icon: IconName; fg: string; tile: string; amount: string } {
+  if (m.kind === 'payment') return { icon: 'check', fg: colors.onAccent, tile: colors.accent, amount: colors.text };
+  return m.direction === 'owed'
+    ? { icon: 'owedToMe', fg: colors.owedToMe, tile: colors.owedToMeSoft, amount: colors.owedToMe }
+    : { icon: 'iOwe', fg: colors.iOwe, tile: colors.iOweSoft, amount: colors.iOwe };
 }
 
 type Props = {
@@ -37,7 +41,8 @@ type Props = {
 };
 
 export function MovementRow({ movement, subtitle, onPress, onLongPress }: Props) {
-  const { icon, color } = visuals(movement);
+  const colors = useColors();
+  const { icon, fg, tile, amount } = visuals(movement, colors);
   const effect = signedEffect(movement);
   const line = subtitle ?? `${formatShortDate(movement.date)} · ${describeMovement(movement)}`;
   return (
@@ -48,17 +53,17 @@ export function MovementRow({ movement, subtitle, onPress, onLongPress }: Props)
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityHint={onPress ? 'Obre el moviment per editar-lo' : onLongPress ? 'Mantén premut per esborrar' : undefined}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
-      <View style={styles.icon}>
-        <Icon name={icon} size={18} color={color} />
+      <View style={[styles.icon, { backgroundColor: tile }]}>
+        <Icon name={icon} size={18} color={fg} />
       </View>
       <View style={styles.middle}>
-        <AppText variant="bodyStrong" numberOfLines={1}>
+        <AppText variant="bodyStrong" numberOfLines={1} style={styles.concept}>
           {movement.concept}
         </AppText>
         <View style={styles.lineRow}>
           {movement.expenseId ? <Icon name="group" size={12} color={colors.textMuted} /> : null}
           {movement.receipt ? <Icon name="photo" size={12} color={colors.textMuted} /> : null}
-          <AppText variant="small" color={colors.textMuted} numberOfLines={1} style={{ flexShrink: 1 }}>
+          <AppText variant="caption" color={colors.textMuted} numberOfLines={1} style={{ flexShrink: 1 }}>
             {line}
           </AppText>
         </View>
@@ -68,7 +73,7 @@ export function MovementRow({ movement, subtitle, onPress, onLongPress }: Props)
           </AppText>
         ) : null}
       </View>
-      <AppText variant="amount" color={movement.kind === 'payment' ? colors.accent : color}>
+      <AppText variant="amount" color={amount}>
         {formatMoney(effect, { sign: 'always', currency: false })}
       </AppText>
     </Pressable>
@@ -76,16 +81,16 @@ export function MovementRow({ movement, subtitle, onPress, onLongPress }: Props)
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md + 2 },
   icon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    width: 40,
+    height: 40,
+    borderRadius: radius.md - 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   middle: { flex: 1, gap: 1 },
+  concept: { fontSize: 16 },
   note: { fontStyle: 'italic' },
   lineRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

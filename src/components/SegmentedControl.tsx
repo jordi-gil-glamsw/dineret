@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { colors, radius } from '@/theme/tokens';
+import { makeStyles, useColors } from '@/theme/theme';
+import { radius } from '@/theme/tokens';
 
 import { AppText } from './AppText';
 
@@ -14,6 +15,8 @@ type Props<T extends string> = {
 };
 
 export function SegmentedControl<T extends string>({ options, value, onChange, accessibilityLabel }: Props<T>) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.track} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
       {options.map((o) => {
@@ -25,7 +28,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             style={[styles.segment, selected && styles.selected]}>
-            <AppText variant="bodyStrong" color={selected ? colors.bg : colors.textMuted}>
+            <AppText variant="bodyStrong" color={selected ? colors.text : colors.textMuted}>
               {o.label}
             </AppText>
           </Pressable>
@@ -35,14 +38,20 @@ export function SegmentedControl<T extends string>({ options, value, onChange, a
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   track: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: 3,
-    gap: 3,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.pill,
+    padding: 4,
+    gap: 4,
   },
-  segment: { flex: 1, minHeight: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  selected: { backgroundColor: colors.text },
-});
+  segment: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  selected: {
+    backgroundColor: colors.selectedFill,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+  },
+}));
