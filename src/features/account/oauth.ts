@@ -1,9 +1,6 @@
-// Native (iOS/Android) Apple and Google sign-in.
-import * as AppleAuthentication from 'expo-apple-authentication';
-import * as Crypto from 'expo-crypto';
+// Native (iOS/Android) Google sign-in.
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 
@@ -12,46 +9,6 @@ import { AuthCancelled } from './errors';
 function client() {
   if (!supabase) throw new Error('Els comptes no estan configurats en aquesta versió.');
   return supabase;
-}
-
-/** Native Sign in with Apple exists only on iOS. */
-export async function isAppleSignInAvailable(): Promise<boolean> {
-  return Platform.OS === 'ios' && (await AppleAuthentication.isAvailableAsync());
-}
-
-export async function signInWithApple(): Promise<void> {
-  // Apple receives the SHA-256 of a one-time nonce; Supabase gets the raw value and checks they match.
-  const rawNonce = Crypto.randomUUID();
-  const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
-
-  let credential: AppleAuthentication.AppleAuthenticationCredential;
-  try {
-    credential = await AppleAuthentication.signInAsync({
-      requestedScopes: [
-        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-        AppleAuthentication.AppleAuthenticationScope.EMAIL,
-      ],
-      nonce: hashedNonce,
-    });
-  } catch (e) {
-    if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') throw new AuthCancelled();
-    throw e;
-  }
-  if (!credential.identityToken) throw new Error('Apple no ha retornat cap identificador.');
-
-  const { error } = await client().auth.signInWithIdToken({
-    provider: 'apple',
-    token: credential.identityToken,
-    nonce: rawNonce,
-  });
-  if (error) throw error;
-
-  // Apple sends the name only the first time: keep it in the account.
-  const { givenName, middleName, familyName } = credential.fullName ?? {};
-  const fullName = [givenName, middleName, familyName].filter(Boolean).join(' ');
-  if (fullName) {
-    await client().auth.updateUser({ data: { full_name: fullName, given_name: givenName, family_name: familyName } });
-  }
 }
 
 /** Where Supabase sends the user back after Google or an email link: opens this app. */

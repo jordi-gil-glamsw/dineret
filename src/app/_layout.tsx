@@ -6,7 +6,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { LockGate } from '@/features/lock/LockGate';
 import { ReminderManager } from '@/features/reminders/ReminderManager';
 import { useOnboarded } from '@/store/store';
 import { SyncManager } from '@/sync/SyncManager';
@@ -71,7 +70,6 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <SyncManager />
       <ReminderManager />
-      <LockGate>
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: colors.bg },
@@ -103,7 +101,6 @@ export default function RootLayout() {
           <Stack.Screen name="compte" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
           <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         </Stack>
-      </LockGate>
     </ThemeProvider>
   );
 }

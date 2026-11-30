@@ -100,8 +100,7 @@ export default function PrivacyScreen() {
         </P>
         <P>Si crees un compte, a més:</P>
         <Item>
-          El teu correu electrònic i el nom que et comparteixin Apple o Google si inicies sessió amb ells (Apple et deixa
-          amagar el correu).
+          El teu correu electrònic i, si inicies sessió amb Google, el nom que et comparteixi.
         </Item>
         <P>
           Les persones que apuntes poden ser tercers: fes servir Ovia només per a ús personal i apunta només el que
@@ -130,7 +129,7 @@ export default function PrivacyScreen() {
       <Section title="Amb qui es comparteixen">
         <P>Només amb els serveis que fan falta per fer funcionar l’app, que tracten les dades en nom nostre:</P>
         <Item>Supabase: base de dades i autenticació del compte.</Item>
-        <Item>Apple i Google: només si tries iniciar sessió amb ells.</Item>
+        <Item>Google: només si tries iniciar sessió amb Google.</Item>
         <Item>Expo (EAS): allotjament del web i distribució de l’app.</Item>
         <P>
           No hi ha cap altre destinatari. Quan comparteixes el resum d’un deute o d’un grup (per exemple per WhatsApp),

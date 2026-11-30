@@ -2,25 +2,31 @@ import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 
 import { planReminders } from '@/domain/reminders';
-import { readState, subscribe } from '@/store/store';
+import { readAllMovements, readState, subscribe } from '@/store/store';
 
 import {
   cancelAllReminders,
-  getReminderPermission,
   observeReminderTaps,
   remindersSupported,
   replaceScheduledReminders,
+  requestReminderPermission,
 } from './notifications';
 
 const DEBOUNCE_MS = 800;
 
-/** Recomputes every scheduled reminder from the current data (local edits and synced changes). */
+/**
+ * Recomputes every scheduled reminder from the current data (local edits and synced changes).
+ * Balances include the debts derived from group expenses, like the screens show them.
+ * Asks for the notification permission the first time there is something to schedule
+ * (a due date created here, edited, or synced from another device).
+ */
 export async function refreshReminders(): Promise<void> {
   if (!remindersSupported) return;
-  const { contacts, movements, settings } = readState();
+  const { contacts, settings } = readState();
   if (!settings.reminders) return cancelAllReminders();
-  if ((await getReminderPermission()) !== 'granted') return;
-  await replaceScheduledReminders(planReminders(contacts, movements, new Date()));
+  const plan = planReminders(contacts, readAllMovements(), new Date());
+  if (plan.length > 0 && (await requestReminderPermission()) !== 'granted') return;
+  await replaceScheduledReminders(plan);
 }
 
 /**
@@ -37,7 +43,7 @@ export function ReminderManager() {
     const unsubscribe = subscribe(() => {
       const next = readState();
       // Only data that changes the plan; ignore sync bookkeeping and other settings.
-      if (next.movements === last.movements && next.contacts === last.contacts && next.settings.reminders === last.settings.reminders) {
+      if (next.movements === last.movements && next.expenses === last.expenses && next.contacts === last.contacts && next.settings.reminders === last.settings.reminders) {
         return;
       }
       last = next;

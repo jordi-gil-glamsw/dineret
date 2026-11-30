@@ -18,9 +18,7 @@ import { parseAmount } from '@/domain/money';
 import type { Wallet } from '@/domain/types';
 import { defaultWallet, walletField } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
-import { requestReminderPermission } from '@/features/reminders/notifications';
-import { refreshReminders } from '@/features/reminders/ReminderManager';
-import { addContact, addMovement, readState, useContactsWithBalance, useWalletView } from '@/store/store';
+import { addContact, addMovement, useContactsWithBalance, useWalletView } from '@/store/store';
 import { colors, fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
 
 type Direction = 'owed' | 'owe';
@@ -64,12 +62,6 @@ export default function NewMovementSheet() {
       ...walletField(wallet),
     });
     router.back();
-    // Ask for notifications at the moment they make sense: the first debt with a due date.
-    if (dueDate && readState().settings.reminders) {
-      requestReminderPermission()
-        .then(() => refreshReminders())
-        .catch(() => {});
-    }
   };
 
   const amountColor = direction === 'owed' ? colors.owedToMe : colors.iOwe;

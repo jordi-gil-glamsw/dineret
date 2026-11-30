@@ -26,7 +26,6 @@ import { buildSampleData } from './sample';
  */
 
 export type Settings = {
-  biometricLock: boolean;
   /** Notify on due dates (also needs the system permission). */
   reminders: boolean;
   /** Split debts between personal money and the family card (shows the wallet switcher). */
@@ -54,7 +53,7 @@ const initialState: AppState = {
   version: 1,
   onboarded: false,
   ...emptyRecords,
-  settings: { biometricLock: false, reminders: true, wallets: false, walletView: 'all' },
+  settings: { reminders: true, wallets: false, walletView: 'all' },
   sync: emptySyncMeta,
 };
 

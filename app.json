@@ -12,7 +12,6 @@
       "icon": "./assets/ovia.icon",
       "bundleIdentifier": "com.oviaapp.app",
       "supportsTablet": true,
-      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -25,11 +24,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT"
-      ]
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "server",
@@ -46,13 +41,6 @@
         }
       ],
       "expo-sqlite",
-      [
-        "expo-local-authentication",
-        {
-          "faceIDPermission": "Ovia fa servir Face ID per protegir les teves dades."
-        }
-      ],
-      "expo-apple-authentication",
       [
         "expo-notifications",
         {

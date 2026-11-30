@@ -5,7 +5,7 @@ import { AppText } from '@/components/AppText';
 import { fonts, radius, space, touchTarget } from '@/theme/tokens';
 
 // Google's "light" button: white fill, neutral outline, #1F1F1F label, multicolor G.
-// Matches the white Apple button above it. https://developers.google.com/identity/branding-guidelines
+// https://developers.google.com/identity/branding-guidelines
 const GOOGLE_BORDER = '#747775';
 const GOOGLE_LABEL = '#1F1F1F';
 

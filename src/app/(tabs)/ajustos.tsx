@@ -1,8 +1,7 @@
 import Constants from 'expo-constants';
-import * as LocalAuthentication from 'expo-local-authentication';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
@@ -62,23 +61,6 @@ function Row({ label, icon, onPress, right, danger, last }: {
   ) : (
     <View style={style}>{content}</View>
   );
-}
-
-async function toggleBiometricLock(next: boolean) {
-  if (!next) {
-    updateSettings({ biometricLock: false });
-    return;
-  }
-  const [hasHardware, enrolled] = await Promise.all([
-    LocalAuthentication.hasHardwareAsync(),
-    LocalAuthentication.isEnrolledAsync(),
-  ]);
-  if (!hasHardware || !enrolled) {
-    notify('No disponible', 'Configura Face ID, Touch ID o l’empremta als ajustos del dispositiu.');
-    return;
-  }
-  const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Activa el bloqueig', cancelLabel: 'Cancel·la' });
-  if (result.success) updateSettings({ biometricLock: true });
 }
 
 async function toggleReminders(next: boolean) {
@@ -253,7 +235,6 @@ export default function SettingsScreen() {
     });
     return () => sub.remove();
   }, [checkPermission]);
-  const biometricLabel = Platform.OS === 'ios' ? 'Bloqueja amb Face ID' : 'Bloqueja amb empremta';
 
   return (
     <Screen title="Ajustos">
@@ -291,24 +272,6 @@ export default function SettingsScreen() {
             ? 'Les notificacions estan desactivades als ajustos del dispositiu.'
             : 'A les 10:00 del dia acordat, si encara queda alguna cosa pendent.'}
         </AppText>
-      ) : null}
-
-      {Platform.OS !== 'web' ? (
-        <Section title="Seguretat">
-          <Row
-            label={biometricLabel}
-            icon="lock"
-            last
-            right={
-              <Switch
-                value={settings.biometricLock}
-                onValueChange={toggleBiometricLock}
-                accessibilityLabel={biometricLabel}
-                trackColor={{ true: colors.success, false: colors.surfaceMuted }}
-              />
-            }
-          />
-        </Section>
       ) : null}
 
       <Section title="Carteres">
