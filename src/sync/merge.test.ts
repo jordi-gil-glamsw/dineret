@@ -14,6 +14,7 @@ import {
   groupToRow,
   hasLocalChanges,
   normalizeSyncMeta,
+  otherAccountData,
   rowToExpense,
   rowToGroup,
   markChanged,
@@ -99,6 +100,24 @@ describe('adoptUser', () => {
     const d = adoptUser(data({ contacts: [laia], sync: { ...emptySyncMeta, userId: 'u1' } }), 'u2');
     assert.equal(d.contacts.length, 0);
     assert.equal(d.sync.userId, 'u2');
+  });
+});
+
+describe('otherAccountData', () => {
+  it('is null for a fresh device or the same account', () => {
+    assert.equal(otherAccountData(data({ contacts: [laia] }), 'u1'), null);
+    assert.equal(otherAccountData(data({ contacts: [laia], sync: { ...emptySyncMeta, userId: 'u1' } }), 'u1'), null);
+  });
+
+  it('is null when the other account left nothing behind', () => {
+    assert.equal(otherAccountData(data({ sync: { ...emptySyncMeta, userId: 'u1' } }), 'u2'), null);
+  });
+
+  it('counts the changes that never reached the other account', () => {
+    const synced = data({ contacts: [laia], movements: [debt], sync: { ...emptySyncMeta, userId: 'u1' } });
+    assert.deepEqual(otherAccountData(synced, 'u2'), { unsynced: 0 });
+    const edited = { ...synced, sync: markDeleted(markChanged(synced.sync, 'contacts', ['c1']), 'movements', ['m1']) };
+    assert.deepEqual(otherAccountData(edited, 'u2'), { unsynced: 2 });
   });
 });
 

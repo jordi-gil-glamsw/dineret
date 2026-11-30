@@ -14,6 +14,7 @@ import {
   expenseToRow,
   groupToRow,
   movementToRow,
+  otherAccountData,
   TABLES,
   type LocalData,
   type RemoteRows,
@@ -90,6 +91,14 @@ async function softDelete(table: Table, ids: string[]) {
   }
 }
 
+/** Account whose sync may replace the data another account left on this device. */
+let switchConfirmedFor: string | null = null;
+
+/** The user agreed to drop the other account's data from this device in favour of `userId`. */
+export function confirmAccountSwitch(userId: string): void {
+  switchConfirmedFor = userId;
+}
+
 async function syncOnce(): Promise<void> {
   if (!supabase) return;
   const {
@@ -98,6 +107,8 @@ async function syncOnce(): Promise<void> {
   if (!session) return;
 
   const userId = session.user.id;
+  // Never drop another account's data without the user's consent (see SyncManager).
+  if (otherAccountData(readLocalData(), userId) && switchConfirmedFor !== userId) return;
   updateLocalData((d) => adoptUser(d, userId));
   // If the user signs out mid-sync, the local data is cleared: never write results back then.
   const forThisUser = (step: (d: LocalData) => LocalData) =>

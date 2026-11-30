@@ -49,11 +49,14 @@ export async function hasUnsyncedChanges(): Promise<boolean> {
   return hasLocalChanges(readLocalData().sync);
 }
 
-/** Signs out and removes the account's data from this device (it stays in the cloud). */
-export async function signOut(): Promise<void> {
+/**
+ * Signs out and removes the account's data from this device (it stays in the cloud).
+ * keepLocalData: leave the device's data alone, e.g. when it belongs to another account.
+ */
+export async function signOut({ keepLocalData = false }: { keepLocalData?: boolean } = {}): Promise<void> {
   // 'local' ends only this device's session and works offline.
   await client().auth.signOut({ scope: 'local' });
-  clearAccountData();
+  if (!keepLocalData) clearAccountData();
 }
 
 /** Deletes the account and all its data in the cloud (supabase/functions/delete-account). */

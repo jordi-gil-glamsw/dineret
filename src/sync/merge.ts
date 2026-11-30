@@ -315,6 +315,21 @@ export function adoptUser(data: LocalData, userId: string): LocalData {
   return { ...emptyRecords, sync: { ...emptySyncMeta, userId } };
 }
 
+/**
+ * The device holds data bound to a different account, which adoptUser would drop.
+ * Null when there is nothing to lose; otherwise how many changes never reached that account.
+ */
+export function otherAccountData(data: LocalData, userId: string): { unsynced: number } | null {
+  if (data.sync.userId === null || data.sync.userId === userId) return null;
+  const { pending, deleted, receipts } = data.sync;
+  const unsynced =
+    TABLES.reduce((n, t) => n + pending[t].length + deleted[t].length, 0) +
+    receipts.upload.length +
+    receipts.remove.length;
+  const hasRecords = TABLES.some((t) => data[t].length > 0);
+  return hasRecords || unsynced > 0 ? { unsynced } : null;
+}
+
 /** What a push sends. Records are kept by reference to detect edits made during the push. */
 export type PushBatch = Records & {
   deleted: PerTable<Id[]>;
