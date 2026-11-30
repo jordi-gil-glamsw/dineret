@@ -4,7 +4,7 @@ import { useColors } from '@/theme/theme';
 
 /**
  * Horizontal split bar: share owed to me (blue) vs share I owe (orange).
- * `onHero` uses the inverted hero-card colours.
+ * `onHero` uses the hero-card colours.
  */
 export function BalanceBar({ owedToMe, iOwe, height = 10, onHero }: { owedToMe: number; iOwe: number; height?: number; onHero?: boolean }) {
   const colors = useColors();
@@ -34,7 +34,7 @@ export function ProgressBar({ ratio, color, onHero }: { ratio: number; color?: s
       style={[styles.track, { height: 8, borderRadius: 4, backgroundColor: onHero ? colors.heroTrack : colors.surfaceMuted }]}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}>
-      <View style={{ width: `${pct}%`, borderRadius: 4, backgroundColor: color ?? colors.accent }} />
+      <View style={{ width: `${pct}%`, borderRadius: 4, backgroundColor: color ?? (onHero ? colors.heroProgress : colors.accent) }} />
     </View>
   );
 }

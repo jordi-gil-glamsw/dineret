@@ -171,7 +171,7 @@ export default function GroupScreen() {
 
       <WalletSwitcher />
 
-      {/* Hero card: inverts the mode, like the home's net balance. */}
+      {/* Hero card: tinted with the brand lime, like the home's net balance. */}
       <View style={styles.card}>
         <AppText
           variant="captionStrong"
@@ -258,6 +258,8 @@ const useStyles = makeStyles((colors) => ({
     padding: space.xl,
     borderRadius: radius.xxl,
     backgroundColor: colors.hero,
+    borderWidth: 1,
+    borderColor: colors.heroBorder,
     gap: space.sm,
   },
   stats: { flexDirection: 'row', gap: space.lg, marginTop: space.sm },

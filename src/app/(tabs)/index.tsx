@@ -44,7 +44,7 @@ function MobileHome() {
       titleLeading={<AppLogo />}>
       <WalletSwitcher />
 
-      {/* Hero card: inverts the mode (ink on paper, paper on ink). */}
+      {/* Hero card: tinted with the brand lime in both modes. */}
       <View style={styles.hero}>
         <View style={styles.heroTop}>
           <AppText variant="captionStrong" color={colors.heroMuted}>
@@ -132,6 +132,8 @@ function MobileHome() {
 const useStyles = makeStyles((colors) => ({
   hero: {
     backgroundColor: colors.hero,
+    borderWidth: 1,
+    borderColor: colors.heroBorder,
     borderRadius: radius.xxl,
     padding: space.xl + 2,
     gap: space.lg,

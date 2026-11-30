@@ -26,15 +26,18 @@ export type Palette = {
   success: string;
   scrim: string;
   /**
-   * The hero card (net balance, a person's balance) inverts the mode:
-   * ink on the light theme, paper on the dark theme.
+   * The hero card (net balance, a person's balance): tinted with the brand lime,
+   * pale on the light theme, dark olive on the dark theme. Decimals use `heroMuted`.
    */
   hero: string;
+  heroBorder: string;
   heroText: string;
   heroMuted: string;
   heroOwedToMe: string;
   heroIOwe: string;
   heroTrack: string;
+  /** Fill of a progress bar on the hero card. */
+  heroProgress: string;
   /** Avatar background/foreground pairs, picked from the name. */
   avatarTints: readonly (readonly [bg: string, fg: string])[];
 };
@@ -60,12 +63,14 @@ export const lightColors: Palette = {
   danger: '#B3261E',
   success: '#2E7D32',
   scrim: 'rgba(24,24,27,0.45)',
-  hero: '#18181B',
-  heroText: '#F4F2EC',
-  heroMuted: '#A7A39A',
-  heroOwedToMe: '#7DB8FF',
-  heroIOwe: '#FFB067',
-  heroTrack: '#34343A',
+  hero: '#E8F4C4',
+  heroBorder: '#D6E8A3',
+  heroText: '#18181B',
+  heroMuted: '#4F5A33',
+  heroOwedToMe: '#1D64C8',
+  heroIOwe: '#A94F0A',
+  heroTrack: '#D3E5A0',
+  heroProgress: '#5E8C12',
   avatarTints: [
     ['#E2ECFB', '#1D4F99'],
     ['#FCE8D6', '#8A3E06'],
@@ -97,12 +102,14 @@ export const darkColors: Palette = {
   danger: '#FF8A80',
   success: '#34C759',
   scrim: 'rgba(0,0,0,0.62)',
-  hero: '#F3F2EE',
-  heroText: '#18181B',
-  heroMuted: '#625E57',
-  heroOwedToMe: '#1D64C8',
-  heroIOwe: '#A94F0A',
-  heroTrack: '#DCD8CE',
+  hero: '#1C2112',
+  heroBorder: '#2D3519',
+  heroText: '#F3F2EE',
+  heroMuted: '#A9B38C',
+  heroOwedToMe: '#7DB8FF',
+  heroIOwe: '#FFB067',
+  heroTrack: '#2D3519',
+  heroProgress: '#C8F169',
   avatarTints: [
     ['#1E2B40', '#9CC6FF'],
     ['#3A2A1C', '#FFC28F'],

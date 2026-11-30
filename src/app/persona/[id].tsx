@@ -98,7 +98,7 @@ export default function PersonScreen() {
 
       <WalletSwitcher />
 
-      {/* Hero card: inverts the mode (ink on paper, paper on ink). */}
+      {/* Hero card: tinted with the brand lime in both modes. */}
       <View style={styles.hero}>
         <View style={styles.heroHead}>
           <Avatar name={contact.name} size={48} />
@@ -194,6 +194,8 @@ const useStyles = makeStyles((colors) => ({
     padding: space.xl + 2,
     borderRadius: radius.xxl,
     backgroundColor: colors.hero,
+    borderWidth: 1,
+    borderColor: colors.heroBorder,
     gap: 14,
   },
   heroHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

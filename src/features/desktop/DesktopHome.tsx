@@ -98,7 +98,7 @@ export function DesktopHome() {
         <WalletSwitcher />
       </View>
 
-      {/* Hero card: inverts the mode (ink on paper, paper on ink), like the mobile home. */}
+      {/* Hero card: tinted with the brand lime, like the mobile home. */}
       <View style={styles.hero}>
         <View style={styles.heroNet}>
           <AppText variant="captionStrong" color={colors.heroMuted}>
@@ -343,6 +343,8 @@ const useStyles = makeStyles((colors) => ({
     padding: space.xxl,
     borderRadius: radius.xxl,
     backgroundColor: colors.hero,
+    borderWidth: 1,
+    borderColor: colors.heroBorder,
   },
   heroNet: { flexGrow: 1.4, flexBasis: 320, gap: space.md },
   heroSplit: { flexGrow: 1, flexBasis: 320, flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
