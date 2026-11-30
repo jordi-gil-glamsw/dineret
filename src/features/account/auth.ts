@@ -1,3 +1,4 @@
+import { forgetEncryptionKey } from '@/crypto/encryption';
 import { supabase } from '@/lib/supabase';
 import { clearAccountData, readLocalData } from '@/store/store';
 import { hasLocalChanges } from '@/sync/merge';
@@ -54,8 +55,11 @@ export async function hasUnsyncedChanges(): Promise<boolean> {
  * keepLocalData: leave the device's data alone, e.g. when it belongs to another account.
  */
 export async function signOut({ keepLocalData = false }: { keepLocalData?: boolean } = {}): Promise<void> {
+  const { data } = await client().auth.getSession();
   // 'local' ends only this device's session and works offline.
   await client().auth.signOut({ scope: 'local' });
+  // The device keeps no encryption key for an account it's no longer signed in to.
+  if (data.session) await forgetEncryptionKey(data.session.user.id);
   if (!keepLocalData) clearAccountData();
 }
 

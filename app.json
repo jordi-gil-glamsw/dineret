@@ -47,7 +47,8 @@
           "color": "#C8F169",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -7,6 +7,8 @@ import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { Icon, type IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
+import { features } from '@/config/features';
+import { useEncryptionStatus, type EncryptionStatus } from '@/crypto/encryption';
 import { formatShortDate, toISODate } from '@/domain/dates';
 import { movementsToCsv } from '@/domain/export';
 import { planReminders } from '@/domain/reminders';
@@ -150,13 +152,22 @@ async function askDeleteAccount() {
   }
 }
 
+const ENCRYPTION_LABELS: Record<EncryptionStatus, string> = {
+  unknown: '',
+  unavailable: '',
+  off: 'Desactivat',
+  locked: 'Cal el codi',
+  unlocked: 'Activat',
+};
+
 function formatSyncedAt(iso: string): string {
   const d = new Date(iso);
   const time = d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
   return toISODate(d) === toISODate(new Date()) ? `avui a les ${time}` : `${formatShortDate(toISODate(d))}, ${time}`;
 }
 
-function syncLabel(status: SyncStatus, meta: SyncMeta): string {
+function syncLabel(status: SyncStatus, meta: SyncMeta, encryption: EncryptionStatus): string {
+  if (encryption === 'locked') return 'Introdueix el codi de recuperació per sincronitzar';
   if (status.state === 'syncing') return 'Sincronitzant…';
   if (status.state === 'error') return 'No s’ha pogut sincronitzar. Ho tornarem a provar.';
   if (hasLocalChanges(meta)) return 'Hi ha canvis pendents de sincronitzar';
@@ -167,26 +178,34 @@ function AccountCard() {
   const session = useSession();
   const status = useSyncStatus();
   const meta = useSyncMeta();
+  const encryption = useEncryptionStatus(session?.user.id);
 
   if (session) {
     const name = accountName(session);
+    const locked = encryption === 'locked';
     return (
-      <View style={styles.account}>
+      <Pressable
+        onPress={locked ? () => router.push('/xifratge') : undefined}
+        disabled={!locked}
+        accessibilityRole={locked ? 'button' : undefined}
+        style={styles.account}>
         <Avatar name={name} size={48} />
         <View style={{ flex: 1, gap: 2 }}>
           <AppText variant="bodyStrong" numberOfLines={1}>
             {name}
           </AppText>
-          <AppText variant="small" color={status.state === 'error' ? colors.danger : colors.textMuted}>
-            {syncLabel(status, meta)}
+          <AppText variant="small" color={locked ? colors.accent : status.state === 'error' ? colors.danger : colors.textMuted}>
+            {syncLabel(status, meta, encryption)}
           </AppText>
         </View>
-        {status.state === 'syncing' ? (
+        {locked ? (
+          <Icon name="lock" size={20} color={colors.accent} />
+        ) : status.state === 'syncing' ? (
           <ActivityIndicator color={colors.textMuted} />
         ) : (
           <Icon name={status.state === 'error' ? 'cloud' : 'cloudDone'} size={20} color={colors.textMuted} />
         )}
-      </View>
+      </Pressable>
     );
   }
 
@@ -225,6 +244,9 @@ function AccountCard() {
 export default function SettingsScreen() {
   const settings = useSettings();
   const session = useSession();
+  const encryption = useEncryptionStatus(session?.user.id);
+  // Offered while the feature is on; always shown once the account is encrypted.
+  const showEncryption = encryption === 'locked' || encryption === 'unlocked' || (features.encryption && encryption === 'off');
   const [reminderPermission, setReminderPermission] = useState<ReminderPermission>('undetermined');
   const checkPermission = useCallback(() => {
     getReminderPermission().then(setReminderPermission, () => {});
@@ -247,6 +269,21 @@ export default function SettingsScreen() {
       {session ? (
         <Section title="Compte">
           <Row label="Sincronitza ara" icon="sync" onPress={() => syncNow()} />
+          {showEncryption ? (
+            <Row
+              label="Xifratge"
+              icon="lock"
+              onPress={() => router.push('/xifratge')}
+              right={
+                <View style={styles.rowValue}>
+                  <AppText variant="caption" color={encryption === 'locked' ? colors.accent : colors.textMuted}>
+                    {ENCRYPTION_LABELS[encryption]}
+                  </AppText>
+                  <Icon name="chevronRight" size={14} color={colors.textMuted} />
+                </View>
+              }
+            />
+          ) : null}
           <Row label="Tanca la sessió" icon="signOut" onPress={askSignOut} />
           <Row label="Elimina el compte" icon="deleteAccount" onPress={askDeleteAccount} danger last />
         </Section>
@@ -335,6 +372,7 @@ const styles = StyleSheet.create({
   },
   group: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: 14, minHeight: touchTarget + 6 },
+  rowValue: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   footnote: { marginTop: -space.md, marginHorizontal: space.xs },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 });

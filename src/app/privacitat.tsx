@@ -6,6 +6,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
+import { features } from '@/config/features';
 import { legal } from '@/config/legal';
 import { formatShortDate } from '@/domain/dates';
 import { colors, space } from '@/theme/tokens';
@@ -123,6 +124,9 @@ export default function PrivacyScreen() {
           Fem una còpia al nostre proveïdor de base de dades i autenticació, Supabase, per sincronitzar les dades entre
           els teus dispositius. Cada usuari només pot llegir i modificar les seves pròpies dades (seguretat a nivell de
           fila) i la comunicació va xifrada.
+          {features.encryption
+            ? ' Si actives el xifratge (Ajustos → Xifratge), els noms, imports, conceptes i notes es xifren al teu dispositiu abans d’enviar-los, amb una clau que només tu tens: ni nosaltres ni Supabase els podem llegir. Les fotos dels tiquets no es xifren.'
+            : ''}
         </Item>
       </Section>
 

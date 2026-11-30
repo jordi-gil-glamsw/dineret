@@ -25,6 +25,8 @@ export type SyncMeta = {
   lastSyncedAt: string | null;
   /** Receipt photos to upload to / remove from the account's storage (file names). */
   receipts: { upload: string[]; remove: string[] };
+  /** Encryption key (public.user_keys.key_id) this data was last synced with; null = none yet. */
+  keyId: string | null;
 };
 
 /** The synced part of the app state. */
@@ -49,6 +51,7 @@ export const emptySyncMeta: SyncMeta = {
   cursor: perTable(() => null),
   lastSyncedAt: null,
   receipts: { upload: [], remove: [] },
+  keyId: null,
 };
 
 /** Fills in what a SyncMeta saved by an older app version lacks (e.g. tables added later). */
@@ -424,6 +427,43 @@ function mergeTable<T extends { id: Id }, R extends { id: Id; deleted_at: string
     else byId.set(r.id, convert(r));
   }
   return [...byId.values()];
+}
+
+/**
+ * Binds the local data to the account's encryption key before syncing with it.
+ * - First time with a key: pull everything again, so rows still stored in clear are found
+ *   and re-pushed encrypted (see markPlainRows).
+ * - A different key: the account was reset (lost recovery code) and its rows deleted. Push
+ *   everything this device has, so nothing it still holds is lost.
+ */
+export function adoptKey(data: LocalData, keyId: string): LocalData {
+  const previous = data.sync.keyId;
+  if (previous === keyId) return data;
+  const sync = { ...data.sync, keyId, cursor: perTable(() => null) };
+  return previous === null ? { ...data, sync } : pushEverything({ ...data, sync });
+}
+
+/** Marks every local record to be pushed and pulls everything again. */
+export function pushEverything(data: LocalData): LocalData {
+  return {
+    ...data,
+    sync: {
+      ...data.sync,
+      pending: mapTables(data.sync.pending, (ids, t) => union(ids, data[t].map((r) => r.id))),
+      cursor: perTable(() => null),
+    },
+  };
+}
+
+/** Rows pulled in clear while encryption is on: mark the local copies so they're re-pushed encrypted. */
+export function markPlainRows(data: LocalData, plain: Partial<PerTable<Id[]>>): LocalData {
+  let sync = data.sync;
+  for (const t of TABLES) {
+    const known = new Set(data[t].map((r) => r.id));
+    const ids = (plain[t] ?? []).filter((id) => known.has(id) && !sync.deleted[t].includes(id));
+    if (ids.length > 0) sync = markChanged(sync, t, ids);
+  }
+  return sync === data.sync ? data : { ...data, sync };
 }
 
 /** Merges pulled rows into local data and advances the cursors. */

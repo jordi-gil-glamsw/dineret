@@ -7,6 +7,7 @@ import { AppText } from './AppText';
 type Props = {
   title: string;
   onCancel: () => void;
+  cancelLabel?: string;
   onConfirm?: () => void;
   confirmLabel?: string;
   confirmDisabled?: boolean;
@@ -16,12 +17,12 @@ type Props = {
  * In-content header for form sheets: Cancel · Title · Save (iOS pattern).
  * Drawn in content because Android form sheets don't render native headers.
  */
-export function SheetHeader({ title, onCancel, onConfirm, confirmLabel = 'Desa', confirmDisabled }: Props) {
+export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel·la', onConfirm, confirmLabel = 'Desa', confirmDisabled }: Props) {
   return (
     <View style={styles.row}>
       <Pressable onPress={onCancel} accessibilityRole="button" style={styles.side} hitSlop={8}>
         <AppText variant="body" color={colors.textMuted}>
-          Cancel·la
+          {cancelLabel}
         </AppText>
       </Pressable>
       <AppText variant="bodyStrong" accessibilityRole="header" numberOfLines={1} style={styles.title}>

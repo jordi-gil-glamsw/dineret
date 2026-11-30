@@ -99,6 +99,7 @@ export default function RootLayout() {
           {/* Public: the stores and the web link straight to /privacitat. */}
           <Stack.Screen name="privacitat" options={{ headerShown: false }} />
           <Stack.Screen name="compte" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
+          <Stack.Screen name="xifratge" options={{ ...sheetOptions, sheetAllowedDetents: [1] }} />
           <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         </Stack>
     </ThemeProvider>

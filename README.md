@@ -42,6 +42,7 @@ Per activar els comptes:
    `0005_group_settle_split.sql` de
    `supabase/migrations/`.
    (`0003_receipts.sql` només cal si actives les fotos del tiquet; vegeu més avall.)
+   Després, `0006_wallets.sql` i `0007_encryption.sql` (xifratge d'extrem a extrem; vegeu més avall).
 3. Copia `.env.example` a `.env.local` i omple'l amb la URL i la *publishable key*
    (*Project Settings → API Keys*). Reinicia `npx expo start`.
 4. **Correu amb codi**: a *Authentication → Email Templates → Magic Link*, posa el codi al missatge,
@@ -117,6 +118,12 @@ Fet:
 - Foto del tiquet: **feta però desactivada** (fa servir Supabase Storage, pensat per a una versió de
   pagament). Per activar-la, segueix els passos de `src/config/features.ts`: migració 0003, tornar a
   desplegar `delete-account`, el connector `expo-image-picker` a `app.json` i `EXPO_PUBLIC_RECEIPT_PHOTOS=1`
+- Xifratge d'extrem a extrem de les dades sincronitzades (**fet però desactivat** fins que totes les
+  instal·lacions tinguin una versió que el suporti). Noms, imports, conceptes i notes es xifren al
+  dispositiu (AES-256-GCM) abans d'enviar-los; el servidor només veu ids, dates de sincronització i a quin
+  contacte o grup pertany cada fila. La clau es protegeix amb un codi de recuperació que només té l'usuari:
+  si el perd i no té cap dispositiu desbloquejat, les dades no es poden recuperar. Codi a `src/crypto/`,
+  passos per activar-lo a `src/config/features.ts`. Les fotos del tiquet encara no es xifren
 - Selector de data natiu (data del moviment i data límit) i edició de moviments (tocar un moviment)
 - Recordatoris: notificació local a les 10:00 del dia límit si encara hi ha deute pendent
   (iOS i Android; es recalculen amb cada canvi, també els sincronitzats)

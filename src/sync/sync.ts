@@ -2,10 +2,14 @@ import { useSyncExternalStore } from 'react';
 
 import { supabase } from '@/lib/supabase';
 import { features } from '@/config/features';
+import { keyForSync } from '@/crypto/encryption';
+import type { Codec } from '@/crypto/envelope';
+import { clearedColumns, openRow, sealRow } from '@/crypto/rows';
 import { cleanupLocalReceipts } from '@/features/receipts/receipts';
 import { readLocalData, updateLocalData } from '@/store/store';
 
 import {
+  adoptKey,
   adoptUser,
   applyRemote,
   clearPushed,
@@ -14,6 +18,7 @@ import {
   dropMissingReceipts,
   expenseToRow,
   groupToRow,
+  markPlainRows,
   movementToRow,
   otherAccountData,
   TABLES,
@@ -61,33 +66,46 @@ function chunks<T>(items: T[]): T[][] {
   return out;
 }
 
-async function upsert(table: Table, rows: object[]) {
+type Row = { id: string } & Record<string, unknown>;
+
+/** How this round reads and writes rows: in clear, or encrypted with the account's key. */
+type Channel = { userId: string; codec: Codec | null; withReceipt: boolean };
+
+async function upsert(ch: Channel, table: Table, rows: object[]) {
   if (!supabase) return;
-  for (const part of chunks(rows)) {
-    const { error } = await supabase.from(table).upsert(part);
+  for (const part of chunks(rows as Row[])) {
+    const { codec } = ch;
+    const sent = codec ? await Promise.all(part.map((r) => sealRow(codec, table, r, ch.userId))) : part;
+    const { error } = await supabase.from(table).upsert(sent);
     if (error) throw error;
   }
 }
 
-async function pull(table: Table, cursor: string | null): Promise<unknown[]> {
-  if (!supabase) return [];
+/** Rows changed since the cursor, decrypted. `plain`: ids still stored in clear. */
+async function pull(ch: Channel, table: Table, cursor: string | null): Promise<{ rows: unknown[]; plain: string[] }> {
+  if (!supabase) return { rows: [], plain: [] };
   const since = cursor ? new Date(Date.parse(cursor) - OVERLAP_MS).toISOString() : null;
-  const rows: unknown[] = [];
+  const raw: Row[] = [];
   for (let from = 0; ; from += PAGE) {
     let query = supabase.from(table).select('*').order('updated_at').order('id').range(from, from + PAGE - 1);
     if (since) query = query.gt('updated_at', since);
     const { data, error } = await query;
     if (error) throw error;
-    rows.push(...data);
-    if (data.length < PAGE) return rows;
+    raw.push(...(data as Row[]));
+    if (data.length < PAGE) break;
   }
+  // A row that can't be read stops the sync here, before the cursor moves past it.
+  const opened = await Promise.all(raw.map((r) => openRow(ch.codec, table, r, ch.userId)));
+  return { rows: opened.map((o) => o.row), plain: opened.filter((o) => o.plain).map((o) => o.row.id) };
 }
 
-async function softDelete(table: Table, ids: string[]) {
+async function softDelete(ch: Channel, table: Table, ids: string[]) {
   if (!supabase) return;
   const deletedAt = new Date().toISOString();
+  // Encrypted account: also wipe whatever the row still held (in clear or not).
+  const wipe = ch.codec ? { ...clearedColumns(table, { withReceipt: ch.withReceipt }), payload: null } : {};
   for (const part of chunks(ids)) {
-    const { error } = await supabase.from(table).update({ deleted_at: deletedAt }).in('id', part);
+    const { error } = await supabase.from(table).update({ deleted_at: deletedAt, ...wipe }).in('id', part);
     if (error) throw error;
   }
 }
@@ -115,6 +133,13 @@ async function syncOnce(): Promise<void> {
   const forThisUser = (step: (d: LocalData) => LocalData) =>
     updateLocalData((d) => (d.sync.userId === userId ? step(d) : d));
 
+  // 0. Encryption: nothing leaves the device in clear once the account is encrypted.
+  const key = await keyForSync(userId, readLocalData().sync.keyId);
+  if (key.kind === 'blocked') return; // locked: Ajustos asks for the recovery code
+  if (key.kind === 'encrypted') forThisUser((d) => adoptKey(d, key.keyId));
+  const withReceipt = features.receiptPhotos;
+  const ch: Channel = { userId, codec: key.kind === 'encrypted' ? key.codec : null, withReceipt };
+
   // 1. Push
   let batch = collectPush(readLocalData());
   // Photos first, so other devices never see a movement whose photo isn't there yet.
@@ -124,21 +149,23 @@ async function syncOnce(): Promise<void> {
     forThisUser((d) => dropMissingReceipts(d, missing));
     batch = { ...batch, movements: collectPush(readLocalData()).movements };
   }
-  const withReceipt = features.receiptPhotos;
-  await upsert('contacts', batch.contacts.map(contactToRow));
-  await upsert('groups', batch.groups.map(groupToRow));
-  await upsert('movements', batch.movements.map((m) => movementToRow(m, { withReceipt })));
-  await upsert('expenses', batch.expenses.map(expenseToRow));
-  for (const table of [...TABLES].reverse()) await softDelete(table, batch.deleted[table]);
+  await upsert(ch, 'contacts', batch.contacts.map(contactToRow));
+  await upsert(ch, 'groups', batch.groups.map(groupToRow));
+  await upsert(ch, 'movements', batch.movements.map((m) => movementToRow(m, { withReceipt })));
+  await upsert(ch, 'expenses', batch.expenses.map(expenseToRow));
+  for (const table of [...TABLES].reverse()) await softDelete(ch, table, batch.deleted[table]);
   await removeReceipts(userId, batch.receipts.remove);
   forThisUser((d) => clearPushed(d, batch));
 
   // 2. Pull
   const { cursor } = readLocalData().sync;
-  const pulled = await Promise.all(TABLES.map((t) => pull(t, cursor[t])));
-  const rows = Object.fromEntries(TABLES.map((t, i) => [t, pulled[i]])) as unknown as RemoteRows;
+  const pulled = await Promise.all(TABLES.map((t) => pull(ch, t, cursor[t])));
+  const rows = Object.fromEntries(TABLES.map((t, i) => [t, pulled[i].rows])) as unknown as RemoteRows;
+  const plain = Object.fromEntries(TABLES.map((t, i) => [t, pulled[i].plain]));
   forThisUser((d) => {
-    const merged = applyRemote(d, rows);
+    let merged = applyRemote(d, rows);
+    // Rows still in clear on an encrypted account get pushed again, encrypted (next round).
+    if (ch.codec) merged = markPlainRows(merged, plain);
     return { ...merged, sync: { ...merged.sync, lastSyncedAt: new Date().toISOString() } };
   });
   cleanupReceipts();
@@ -179,4 +206,10 @@ export function syncNow(): Promise<void> {
     }
   })();
   return running;
+}
+
+/** Like syncNow, but rejects when the round failed (for flows that need the data up to date). */
+export async function syncOrThrow(): Promise<void> {
+  await syncNow();
+  if (status.state === 'error') throw new Error(status.error ?? 'No s’ha pogut sincronitzar.');
 }

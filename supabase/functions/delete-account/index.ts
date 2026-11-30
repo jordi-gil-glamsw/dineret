@@ -1,5 +1,5 @@
 // Supabase Edge Function (Deno): lets a signed-in user delete their own account.
-// Deleting the auth user cascades to public.contacts and public.movements (on delete cascade).
+// Deleting the auth user cascades to every table with its rows (on delete cascade), user_keys included.
 // Deploy: Dashboard → Edge Functions → Deploy a new function → Via Editor (name: delete-account),
 // or `npx supabase functions deploy delete-account`. Keep "Verify JWT" on (the default).
 // The secret key is injected by Supabase at runtime; never ship it in the app.
