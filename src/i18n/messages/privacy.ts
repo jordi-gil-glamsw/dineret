@@ -42,7 +42,6 @@ export const t = defineMessages({
 
     permissionsTitle: 'Permisos del dispositiu',
     permissions1: 'Notificacions: els recordatoris del dia límit són locals; es programen al teu dispositiu i no passen per cap servidor.',
-    permissions2: 'Face ID o empremta: només serveixen per bloquejar l’app. Els gestiona el sistema; Ovia no pot veure ni desar cap dada biomètrica.',
 
     rightsTitle: 'Els teus drets',
     rights1: 'Accedir-hi i portar-te-les: pots exportar els moviments a CSV des d’Ajustos.',
@@ -104,7 +103,6 @@ export const t = defineMessages({
 
     permissionsTitle: 'Permisos del dispositivo',
     permissions1: 'Notificaciones: los recordatorios de la fecha límite son locales; se programan en tu dispositivo y no pasan por ningún servidor.',
-    permissions2: 'Face ID o huella: solo sirven para bloquear la app. Los gestiona el sistema; Ovia no puede ver ni guardar ningún dato biométrico.',
 
     rightsTitle: 'Tus derechos',
     rights1: 'Acceder a ellos y llevártelos: puedes exportar los movimientos a CSV desde Ajustes.',
@@ -166,12 +164,11 @@ export const t = defineMessages({
 
     permissionsTitle: 'Device permissions',
     permissions1: 'Notifications: due-date reminders are local; they’re scheduled on your device and never go through a server.',
-    permissions2: 'Face ID or fingerprint: only used to lock the app. They’re handled by the system; Ovia can’t see or store any biometric data.',
 
     rightsTitle: 'Your rights',
     rights1: 'Access and portability: you can export your entries to CSV from Settings.',
     rights2: 'Correction: you can edit or delete any person, entry or expense.',
-    rights3: 'Deletion: “Delete all data” removes the data from the device (and from your account, if you’re signed in). “Delete account” deletes the account and all cloud data, and can’t be undone.',
+    rights3: 'Deletion: “Erase all data” removes the data from the device (and from your account, if you’re signed in). “Delete account” deletes the account and all cloud data, and can’t be undone.',
     rights4: 'Signing out deletes the data on this device, but it stays in your account until you delete it.',
     rightsComplaint: 'If you think we’re not handling your data properly, you can also complain to the data protection authority in your country (in Spain, the Spanish Data Protection Agency, aepd.es).',
 

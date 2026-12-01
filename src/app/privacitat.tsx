@@ -129,7 +129,6 @@ export default function PrivacyScreen() {
 
       <Section title={t('permissionsTitle')}>
         <Item>{t('permissions1')}</Item>
-        <Item>{t('permissions2')}</Item>
       </Section>
 
       <Section title={t('rightsTitle')}>

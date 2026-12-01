@@ -83,7 +83,7 @@ src/
   domain/              Lògica pura (sense React): tipus, diners, saldos, dates, exportació CSV
   store/               Estat local persistent (SQLite a mòbil, localStorage al web)
   components/          Components d'interfície
-  features/lock/       Bloqueig amb Face ID / empremta
+  i18n/                Idiomes (català, castellà, anglès): nucli a core.ts, textos a messages/
   features/account/    Inici de sessió (Apple, Google, correu amb codi) i sessió
   sync/                Sincronització (regles pures a merge.ts, amb proves)
   lib/supabase.ts      Client de Supabase (null si no hi ha claus)
@@ -108,8 +108,8 @@ Fet:
 - Saldo per persona i global, progrés de devolució i activitat mensual
 - Cerca i filtres de persones; esborrar moviments i persones
 - Compartir el resum d'un deute (WhatsApp, Missatges…)
-- Bloqueig amb Face ID / empremta
 - Exportar a CSV; dades d'exemple
+- App en català, castellà i anglès: segueix l'idioma del dispositiu i, si no és cap d'aquests, anglès
 - Comptes opcionals (Apple, Google, correu amb codi), sincronització entre dispositius i eliminació del compte
 
 - Web d'escriptori (≥ 1024 px): barra lateral, targetes de resum, taula de persones amb cerca
@@ -118,12 +118,12 @@ Fet:
 - Foto del tiquet: **feta però desactivada** (fa servir Supabase Storage, pensat per a una versió de
   pagament). Per activar-la, segueix els passos de `src/config/features.ts`: migració 0003, tornar a
   desplegar `delete-account`, el connector `expo-image-picker` a `app.json` i `EXPO_PUBLIC_RECEIPT_PHOTOS=1`
-- Xifratge d'extrem a extrem de les dades sincronitzades (**fet però desactivat** fins que totes les
-  instal·lacions tinguin una versió que el suporti). Noms, imports, conceptes i notes es xifren al
+- Xifratge d'extrem a extrem de les dades sincronitzades, opcional per a cada usuari (**activat en producció**,
+  `EXPO_PUBLIC_ENCRYPTION=1`). Noms, imports, conceptes i notes es xifren al
   dispositiu (AES-256-GCM) abans d'enviar-los; el servidor només veu ids, dates de sincronització i a quin
   contacte o grup pertany cada fila. La clau es protegeix amb un codi de recuperació que només té l'usuari:
-  si el perd i no té cap dispositiu desbloquejat, les dades no es poden recuperar. Codi a `src/crypto/`,
-  passos per activar-lo a `src/config/features.ts`. Les fotos del tiquet encara no es xifren
+  si el perd i no té cap dispositiu desbloquejat, les dades no es poden recuperar. Codi a `src/crypto/`.
+  Les fotos del tiquet encara no es xifren
 - Selector de data natiu (data del moviment i data límit) i edició de moviments (tocar un moviment)
 - Recordatoris: notificació local a les 10:00 del dia límit si encara hi ha deute pendent
   (iOS i Android; es recalculen amb cada canvi, també els sincronitzats)
