@@ -9,7 +9,7 @@
  */
 
 /** State fields kept as one row per record (arrays of `{ id }`). */
-export const RECORD_FIELDS = ['contacts', 'groups', 'movements', 'expenses'] as const;
+export const RECORD_FIELDS = ['contacts', 'groups', 'movements', 'expenses', 'recurring'] as const;
 type RecordField = (typeof RECORD_FIELDS)[number];
 
 export type Doc = Record<string, unknown>;

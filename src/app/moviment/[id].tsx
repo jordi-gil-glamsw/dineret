@@ -9,18 +9,24 @@ import { Chip } from '@/components/Chip';
 import { DateField } from '@/components/DateField';
 import { DueDateField } from '@/components/DueDateField';
 import { FieldGroup, FieldRow, TextField } from '@/components/Field';
+import { Icon } from '@/components/Icon';
+import { describeMovement } from '@/components/MovementRow';
+import { describeSchedule } from '@/components/RecurrenceFields';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { SheetHeader } from '@/components/SheetHeader';
 import { WalletField } from '@/components/WalletField';
-import { todayISO } from '@/domain/dates';
-import { centsToInput, parseAmount } from '@/domain/money';
-import { PAYMENT_METHOD_LABELS, type Contact, type Movement, type PaymentMethod, type Wallet } from '@/domain/types';
+import { signedEffect } from '@/domain/balances';
+import { formatFieldDate, todayISO } from '@/domain/dates';
+import { centsToInput, formatMoney, parseAmount } from '@/domain/money';
+import { PAYMENT_METHOD_LABELS, WALLET_LABELS, type Contact, type Movement, type PaymentMethod, type Wallet } from '@/domain/types';
 import { walletField, walletOf } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
+import { t as tc } from '@/i18n/messages/components';
 import { t } from '@/i18n/messages/movement';
 import { t as tn } from '@/i18n/messages/newMovement';
+import { t as tr } from '@/i18n/messages/recurring';
 import { confirm } from '@/lib/dialogs';
-import { deleteMovement, updateMovement, useContact, useMovement } from '@/store/store';
+import { deleteMovement, skipOccurrence, updateMovement, useContact, useMovement, useRecurringRule, useSettings } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { fonts, space, sheetMaxWidth } from '@/theme/tokens';
 
@@ -45,8 +51,92 @@ export default function EditMovementSheet() {
       </View>
     );
   }
+  // A debt from a recurring rule isn't stored: it can't be edited on its own (edit the rule).
+  if (movement.ruleId) return <OccurrenceView movement={movement} contact={contact} ruleId={movement.ruleId} />;
   // Keyed by id so the form state starts from this movement.
   return <EditForm key={movement.id} movement={movement} contact={contact} />;
+}
+
+/** Read-only view of a debt derived from a recurring rule: links to the rule, or removes this one date. */
+function OccurrenceView({ movement, contact, ruleId }: { movement: Movement; contact: Contact; ruleId: string }) {
+  const rule = useRecurringRule(ruleId);
+  const { wallets } = useSettings();
+  const insets = useSafeAreaInsets();
+  const colors = useColors();
+  const styles = useStyles();
+  const owed = movement.kind === 'debt' && movement.direction === 'owed';
+  const amountColor = owed ? colors.owedToMe : colors.iOwe;
+
+  const remove = async () => {
+    const title = tr('deleteOccurrenceTitle', { date: formatFieldDate(movement.date) });
+    if (await confirm(title, tr('deleteOccurrenceMessage'), tr('deleteAction'), true)) {
+      skipOccurrence(ruleId, movement.date);
+      router.back();
+    }
+  };
+
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
+      <SheetHeader title={tr('occurrenceTitle')} onCancel={() => router.back()} />
+
+      <View style={styles.badge}>
+        <Icon name="repeat" size={14} color={colors.textMuted} />
+        <AppText variant="captionStrong" color={colors.textMuted}>
+          {tr('recurringLabel')}
+        </AppText>
+      </View>
+
+      <View style={styles.amountRow}>
+        <AppText variant="amountLarge" color={amountColor}>
+          {formatMoney(signedEffect(movement), { sign: 'always' })}
+        </AppText>
+      </View>
+      <AppText variant="caption" color={colors.textMuted} style={styles.center}>
+        {`${contact.name} · ${describeMovement(movement)}`}
+      </AppText>
+
+      <FieldGroup>
+        <FieldRow label={tn('concept')}>
+          <AppText variant="body">{movement.concept}</AppText>
+        </FieldRow>
+        {movement.note ? (
+          <FieldRow label={tn('note')}>
+            <AppText variant="body">{movement.note}</AppText>
+          </FieldRow>
+        ) : null}
+        {wallets ? (
+          <FieldRow label={tc('wallet')}>
+            <AppText variant="body">{WALLET_LABELS[walletOf(movement)]}</AppText>
+          </FieldRow>
+        ) : null}
+        <FieldRow label={tn('date')} last={!rule}>
+          <AppText variant="body">{formatFieldDate(movement.date)}</AppText>
+        </FieldRow>
+        {rule ? (
+          <FieldRow label={tr('repeats')} last>
+            <AppText variant="body" style={{ flexShrink: 1 }}>
+              {describeSchedule(rule)}
+            </AppText>
+          </FieldRow>
+        ) : null}
+      </FieldGroup>
+
+      <AppText variant="small" color={colors.textMuted}>
+        {tr('occurrenceHint')}
+      </AppText>
+
+      <View style={{ gap: space.sm }}>
+        {rule ? (
+          <Button
+            label={tr('editRule')}
+            icon="repeat"
+            onPress={() => router.push({ pathname: '/recurrent/[id]', params: { id: rule.id } })}
+          />
+        ) : null}
+        <Button label={tr('deleteOccurrence')} variant="danger" icon="trash" onPress={remove} />
+      </View>
+    </ScrollView>
+  );
 }
 
 function EditForm({ movement, contact }: { movement: Movement; contact: Contact }) {
@@ -206,4 +296,5 @@ const useStyles = makeStyles((colors) => ({
     fontVariant: ['tabular-nums'],
   },
   methods: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  badge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs },
 }));

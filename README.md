@@ -43,7 +43,8 @@ Per activar els comptes:
    `supabase/migrations/`.
    (`0003_receipts.sql` només cal si actives les fotos del tiquet; vegeu més avall.)
    Després, `0006_wallets.sql` i `0007_encryption.sql` (xifratge d'extrem a extrem; vegeu més avall),
-   i `0008_contact_phone.sql` (telèfon de cada persona; cal abans de publicar la versió de l'app que el sincronitza).
+   `0008_contact_phone.sql` (telèfon de cada persona) i `0009_recurring.sql` (deutes recurrents).
+   Totes dues calen abans de publicar la versió de l'app que les sincronitza.
 3. Copia `.env.example` a `.env.local` i omple'l amb la URL i la *publishable key*
    (*Project Settings → API Keys*). Reinicia `npx expo start`.
 4. **Correu amb codi**: a *Authentication → Email Templates → Magic Link*, posa el codi al missatge,
@@ -152,6 +153,13 @@ Fet:
   algú et deu i tu deus a algú altre, proposa que el deutor pagui directament al teu creditor amb menys
   pagaments; cada pagament directe A → B es desa com dos pagaments del grup (cobrat d’A i pagat a B) amb el
   mateix concepte, sense canvis a la base de dades
+- Deutes recurrents (lloguer, subscripcions compartides): a «Nou moviment», l'opció «Es repeteix» (cada
+  setmana, mes o any, amb data final opcional) desa una regla en lloc d'un moviment. Només es desa i se
+  sincronitza la regla; els deutes de cada data es calculen fins avui (`src/domain/recurring.ts`), de manera
+  que dos dispositius sense connexió mai no els dupliquen. El dia 31 cau l'últim dia dels mesos curts i el
+  29 de febrer, el 28 als anys no de traspàs. Des de la fitxa de la persona es poden editar o aturar
+  (els deutes fins avui es mantenen); un sol deute es pot esborrar sense tocar la resta, i esborrar la regla
+  n'esborra tots els deutes. Recordatori a les 10:00 del dia de cadascun dels propers deutes
 
 - Web publicat a https://jordi-gil-ovia.expo.app (EAS Hosting). Per tornar-lo a publicar: `npm run deploy:web`
   (cal `.env.local` amb les variables de Supabase, i haver fet `npx eas-cli@latest login`).

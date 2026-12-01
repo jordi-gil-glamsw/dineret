@@ -44,6 +44,7 @@ const doc = (over: Doc = {}): Doc => ({
   groups: [],
   movements: [debt],
   expenses: [],
+  recurring: [],
   settings,
   ...over,
 });
@@ -130,5 +131,27 @@ describe('readDoc / writeDoc', () => {
     writeDoc(db, null, doc());
     db.raw.prepare("UPDATE records SET data = '{oops' WHERE id = 'c2'").run();
     assert.deepEqual(readDoc(db)?.contacts, [laia]);
+  });
+
+  it('stores recurring rules one row per rule', () => {
+    const rule = { id: 'r1', contactId: 'c1', amountCents: 650, frequency: 'monthly', startDate: '2026-11-01', skipped: [] };
+    const first = doc({ recurring: [rule] });
+    writeDoc(db, null, first);
+    assert.deepEqual(readDoc(db)?.recurring, [rule]);
+    assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM records WHERE field = 'recurring'").get()?.n, 1);
+
+    db.writes = 0;
+    const stopped = { ...rule, endDate: '2026-12-01' };
+    const next = { ...first, recurring: [stopped] };
+    writeDoc(db, first, next);
+    assert.equal(db.writes, 1);
+    assert.deepEqual(readDoc(db)?.recurring, [stopped]);
+  });
+
+  it('reads an empty list of rules from data saved before they existed', () => {
+    const old = doc();
+    delete old.recurring;
+    writeDoc(db, null, old);
+    assert.deepEqual(readDoc(db)?.recurring, []);
   });
 });

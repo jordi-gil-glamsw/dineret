@@ -8,17 +8,30 @@ import { ProgressBar } from '@/components/BalanceBar';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { MovementRow, openMovement } from '@/components/MovementRow';
+import { RuleRow } from '@/components/RuleRow';
 import { EmptyState, ListGroup, Screen, SectionHeader } from '@/components/Screen';
 import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { balanceOf, settlementProgress, sortNewestFirst } from '@/domain/balances';
-import { formatShortDate, todayISO } from '@/domain/dates';
+import { formatFieldDate, formatShortDate, todayISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { formatPhone } from '@/domain/phone';
+import { isRuleActive } from '@/domain/recurring';
 import { upcomingDueDates } from '@/domain/reminders';
-import type { Movement } from '@/domain/types';
+import type { Movement, RecurringRule } from '@/domain/types';
+import { inWallet } from '@/domain/wallets';
 import { t } from '@/i18n/messages/person';
+import { t as tr } from '@/i18n/messages/recurring';
 import { confirm, shareText } from '@/lib/dialogs';
-import { deleteContact, deleteMovement, useContact, useMovements } from '@/store/store';
+import {
+  deleteContact,
+  deleteMovement,
+  skipOccurrence,
+  stopRule,
+  useContact,
+  useMovements,
+  useRecurringRules,
+  useWalletView,
+} from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 
@@ -42,6 +55,8 @@ export default function PersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const contact = useContact(id);
   const allMovements = useMovements();
+  const allRules = useRecurringRules();
+  const view = useWalletView();
   const colors = useColors();
   const styles = useStyles();
 
@@ -51,6 +66,13 @@ export default function PersonScreen() {
   const nextDue = useMemo(
     () => (id ? upcomingDueDates(movements, id, balance, todayISO())[0] : undefined),
     [movements, id, balance],
+  );
+
+  const today = todayISO();
+  // Rules still going, of the wallet being viewed (stopped ones only live on in their debts).
+  const rules = useMemo(
+    () => allRules.filter((r) => r.contactId === id && inWallet(view, r) && isRuleActive(r, today)),
+    [allRules, id, view, today],
   );
 
   if (!contact) {
@@ -65,9 +87,21 @@ export default function PersonScreen() {
   const label = balance > 0 ? t('owesYou') : balance < 0 ? t('youOwe') : t('settled');
 
   const onDeleteMovement = async (m: Movement) => {
+    if (m.ruleId) {
+      // A recurring debt: only this date goes away, the rule goes on.
+      const title = tr('deleteOccurrenceTitle', { date: formatFieldDate(m.date) });
+      if (await confirm(title, `«${m.concept}» · ${formatMoney(m.amountCents)}\n${tr('deleteOccurrenceMessage')}`, tr('deleteAction'), true)) {
+        skipOccurrence(m.ruleId, m.date);
+      }
+      return;
+    }
     if (await confirm(t('deleteMovementTitle'), `«${m.concept}» · ${formatMoney(m.amountCents)}`, t('deleteAction'), true)) {
       deleteMovement(m.id);
     }
+  };
+
+  const onStopRule = async (r: RecurringRule) => {
+    if (await confirm(tr('stopTitle', { concept: r.concept }), tr('stopMessage'), tr('stop'), true)) stopRule(r.id);
   };
 
   const onDeleteContact = async () => {
@@ -170,6 +204,23 @@ export default function PersonScreen() {
           onPress={() => shareText(buildShareMessage(contact.name, balance, movements))}
         />
       </View>
+
+      {rules.length > 0 ? (
+        <>
+          <SectionHeader title={tr('section')} />
+          <ListGroup>
+            {rules.map((r) => (
+              <RuleRow
+                key={r.id}
+                rule={r}
+                today={today}
+                onPress={() => router.push({ pathname: '/recurrent/[id]', params: { id: r.id } })}
+                onStop={() => onStopRule(r)}
+              />
+            ))}
+          </ListGroup>
+        </>
+      ) : null}
 
       <SectionHeader title={t('movements')} />
       {movements.length === 0 ? (

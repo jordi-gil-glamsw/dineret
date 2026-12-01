@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { planReminders, upcomingDueDates } from './reminders.ts';
-import type { Contact, Movement } from './types.ts';
+import type { Contact, Movement, RecurringRule } from './types.ts';
 import { setLocale } from '../i18n/core.ts';
 
 setLocale('ca');
@@ -108,5 +108,49 @@ describe('planReminders', () => {
     const many = Array.from({ length: 80 }, (_, i) => ({ ...movs[i], contactId: `c${i}` }));
     const contacts = many.map((m) => ({ ...laia, id: m.contactId }));
     assert.equal(planReminders(contacts, many, now).length, 60);
+  });
+});
+
+describe('planReminders with recurring rules', () => {
+  const rent: RecurringRule = {
+    id: 'r1',
+    contactId: 'pau',
+    direction: 'owe',
+    amountCents: 40000,
+    concept: 'Lloguer',
+    frequency: 'monthly',
+    startDate: '2026-10-23',
+    skipped: [],
+    createdAt: '2026-10-01T10:00:00.000Z',
+  };
+
+  it('reminds on the next occurrences (today until 10:00), with the amount of one occurrence', () => {
+    const plan = planReminders([laia, pau], [], now, [rent]);
+    assert.deepEqual(
+      plan.map((r) => [r.title, r.dueDate, r.url]),
+      [
+        ['Lloguer: deus 400,00 € a Pau', '2026-11-23', '/persona/pau'],
+        ['Lloguer: deus 400,00 € a Pau', '2026-12-23', '/persona/pau'],
+        ['Lloguer: deus 400,00 € a Pau', '2027-01-23', '/persona/pau'],
+      ],
+    );
+    assert.equal(plan[0].body, 'Deute recurrent: avui se suma al saldo.');
+    const later = planReminders([laia, pau], [], new Date(2026, 10, 23, 11, 0, 0), [rent]);
+    assert.equal(later[0].dueDate, '2026-12-23');
+  });
+
+  it('leaves out skipped dates, stopped rules and rules of people that are gone', () => {
+    assert.deepEqual(
+      planReminders([pau], [], now, [{ ...rent, skipped: ['2026-11-23'], endDate: '2026-12-31' }]).map((r) => r.dueDate),
+      ['2026-12-23'],
+    );
+    assert.deepEqual(planReminders([pau], [], now, [{ ...rent, endDate: '2026-11-22' }]), []);
+    assert.deepEqual(planReminders([laia], [], now, [rent]), []);
+  });
+
+  it('mixes them with due dates, soonest first', () => {
+    const owed = { ...rent, contactId: 'laia', direction: 'owed' as const, startDate: '2026-11-25', concept: 'Sèries', amountCents: 650 };
+    const plan = planReminders([laia], [debt('laia', 'owed', 5000, '2026-11-24')], now, [owed]);
+    assert.deepEqual(plan.slice(0, 2).map((r) => r.title), ['Laia et deu 50,00 €', 'Sèries: Laia et deu 6,50 €']);
   });
 });

@@ -39,6 +39,7 @@ const ICONS = {
   bell: { ios: 'bell', android: 'notifications', web: 'notifications' },
   mail: { ios: 'envelope', android: 'mail', web: 'mail' },
   sync: { ios: 'arrow.triangle.2.circlepath', android: 'sync', web: 'sync' },
+  repeat: { ios: 'repeat', android: 'repeat', web: 'repeat' },
   cloud: { ios: 'icloud', android: 'cloud', web: 'cloud' },
   cloudDone: { ios: 'checkmark.icloud', android: 'cloud_done', web: 'cloud_done' },
   signOut: { ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' },

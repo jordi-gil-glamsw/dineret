@@ -1,5 +1,5 @@
 import { addDays, todayISO } from '@/domain/dates';
-import type { Contact, Group, GroupExpense, Movement } from '@/domain/types';
+import type { Contact, Group, GroupExpense, Movement, RecurringRule } from '@/domain/types';
 import { t } from '@/i18n/messages/sample';
 
 /** Demo data matching the design mockups, with dates relative to today, in the app language. */
@@ -8,6 +8,7 @@ export function buildSampleData(newId: () => string): {
   movements: Movement[];
   groups: Group[];
   expenses: GroupExpense[];
+  recurring: RecurringRule[];
 } {
   const today = todayISO();
   const now = new Date().toISOString();
@@ -53,5 +54,13 @@ export function buildSampleData(newId: () => string): {
     expense(t('calcotada'), 125, pau, [laia, pau, marta, oriol], -3),
   ];
 
-  return { contacts, movements, groups: [colla], expenses };
+  // A shared subscription Laia pays me back every month (its debts are derived, not stored).
+  const recurring: RecurringRule[] = [
+    {
+      id: newId(), contactId: laia, direction: 'owed', amountCents: 650, concept: t('streaming'),
+      frequency: 'monthly', startDate: day(-45), skipped: [], createdAt: now,
+    },
+  ];
+
+  return { contacts, movements, groups: [colla], expenses, recurring };
 }

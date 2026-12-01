@@ -11,11 +11,13 @@ import {
   emptySyncMeta,
   markPlainRows,
   movementToRow,
+  recurringToRow,
   rowToContact,
   rowToMovement,
+  rowToRecurring,
   type LocalData,
 } from '../sync/merge.ts';
-import type { Contact, Movement } from '../domain/types.ts';
+import type { Contact, Movement, RecurringRule } from '../domain/types.ts';
 
 import { base32Decode, base32Encode, base64ToBytes, bytesToBase64, utf8Decode, utf8Encode } from './encoding.ts';
 import {
@@ -198,6 +200,34 @@ describe('rows', () => {
     await assert.rejects(openRow(null, 'contacts', { id: 'c3', payload: 'v1.AAAA', deleted_at: null }, USER));
   });
 
+  it('seals recurring rules: only the id and the person stay readable', async () => {
+    const codec = await provider.codec(provider.randomBytes(DEK_BYTES));
+    const rule: RecurringRule = {
+      id: 'r1',
+      contactId: 'c1',
+      direction: 'owe',
+      amountCents: 40000,
+      concept: 'Lloguer',
+      note: 'Pis',
+      wallet: 'familia',
+      frequency: 'monthly',
+      startDate: '2026-01-31',
+      endDate: '2027-01-31',
+      skipped: ['2026-02-28'],
+      createdAt: '2026-01-01T10:00:00.000Z',
+    };
+    const row = recurringToRow(rule) as unknown as { id: string } & Record<string, unknown>;
+    const sealed = await sealRow(codec, 'recurring', row, USER);
+    assert.equal(sealed.contact_id, 'c1');
+    const secret = ['direction', 'amount_cents', 'concept', 'note', 'wallet', 'frequency', 'start_date', 'end_date', 'skipped'];
+    for (const column of secret) assert.equal(sealed[column], null, column);
+    assert.ok(!JSON.stringify(sealed).includes('Lloguer'));
+    assert.deepEqual(Object.keys(clearedColumns('recurring', { withReceipt: true })).sort(), [...secret].sort());
+
+    const opened = await openRow(codec, 'recurring', { ...sealed, updated_at: 'x', deleted_at: null }, USER);
+    assert.deepEqual(rowToRecurring(opened.row as never), rule);
+  });
+
   it('clearedColumns skips the receipt while photos are off', () => {
     assert.ok(!('receipt' in clearedColumns('movements', { withReceipt: false })));
     assert.ok('receipt' in clearedColumns('movements', { withReceipt: true }));
@@ -209,14 +239,14 @@ const base = (): LocalData => ({
   ...emptyRecords,
   contacts: [laia],
   movements: [debt],
-  sync: { ...emptySyncMeta, userId: USER, cursor: { contacts: 'c', groups: 'g', movements: 'm', expenses: 'e' } },
+  sync: { ...emptySyncMeta, userId: USER, cursor: { contacts: 'c', recurring: 'r', groups: 'g', movements: 'm', expenses: 'e' } },
 });
 
 describe('sync with a key', () => {
   it('first key: pulls everything again, pushes nothing yet', () => {
     const d = adoptKey(base(), KEY_ID);
     assert.equal(d.sync.keyId, KEY_ID);
-    assert.deepEqual(d.sync.cursor, { contacts: null, groups: null, movements: null, expenses: null });
+    assert.deepEqual(d.sync.cursor, { contacts: null, recurring: null, groups: null, movements: null, expenses: null });
     assert.deepEqual(d.sync.pending.contacts, []);
     assert.equal(adoptKey(d, KEY_ID), d);
   });

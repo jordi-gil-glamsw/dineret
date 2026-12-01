@@ -61,6 +61,11 @@ type MovementBase = {
   expenseId?: Id;
   /** On a payment: it settles debts from this group's expenses (it still counts for the person). */
   groupId?: Id;
+  /**
+   * Set on debts derived from a recurring rule (see domain/recurring.ts). Those are computed,
+   * never stored: edit the rule, or skip the single occurrence, instead.
+   */
+  ruleId?: Id;
   /** Missing = personal. */
   wallet?: Wallet;
 };
@@ -113,6 +118,32 @@ export type GroupExpense = {
   note?: string;
   /** Missing = personal. The debts it creates belong to this wallet. */
   wallet?: Wallet;
+  createdAt: string;
+};
+
+export type Frequency = 'weekly' | 'monthly' | 'yearly';
+
+/**
+ * A debt that repeats (rent, a shared subscription). Only the rule is stored and synced; its
+ * occurrences are derived up to today (see domain/recurring.ts), so two offline devices can
+ * never duplicate or resurrect one.
+ */
+export type RecurringRule = {
+  id: Id;
+  contactId: Id;
+  direction: 'owed' | 'owe';
+  amountCents: number; // > 0, per occurrence
+  concept: string;
+  note?: string;
+  /** Missing = personal. The occurrences belong to this wallet. */
+  wallet?: Wallet;
+  frequency: Frequency;
+  /** ISO date of the first occurrence; it sets the weekday / day of month / day of year. */
+  startDate: string;
+  /** ISO date of the last day that can have an occurrence (inclusive); missing = no end. */
+  endDate?: string;
+  /** ISO dates of occurrences removed one by one. */
+  skipped: string[];
   createdAt: string;
 };
 

@@ -18,7 +18,10 @@ export function describeMovement(m: Movement): string {
   return `${m.direction === 'in' ? t('paidYou') : t('youPaid')} · ${PAYMENT_METHOD_LABELS[m.method]}`;
 }
 
-/** Opens the edit sheet: the movement itself, or the group expense it comes from. */
+/**
+ * Opens the edit sheet: the movement itself, or the group expense it comes from. A recurring
+ * occurrence opens the movement sheet too, which shows it read-only and links to its rule.
+ */
 export function openMovement(m: Movement): void {
   if (m.expenseId) router.push({ pathname: '/despesa', params: { id: m.expenseId } });
   else router.push({ pathname: '/moviment/[id]', params: { id: m.id } });
@@ -63,6 +66,7 @@ export function MovementRow({ movement, subtitle, onPress, onLongPress }: Props)
         </AppText>
         <View style={styles.lineRow}>
           {movement.expenseId ? <Icon name="group" size={12} color={colors.textMuted} /> : null}
+          {movement.ruleId ? <Icon name="repeat" size={12} color={colors.textMuted} /> : null}
           {movement.receipt ? <Icon name="photo" size={12} color={colors.textMuted} /> : null}
           <AppText variant="caption" color={colors.textMuted} numberOfLines={1} style={{ flexShrink: 1 }}>
             {line}

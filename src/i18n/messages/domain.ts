@@ -50,6 +50,9 @@ export const t = defineMessages({
     reminderOwed: '{name} et deu {amount}',
     reminderOwe: 'Deus {amount} a {name}',
     reminderBody: 'Avui és la data límit que vau acordar.',
+    reminderRecurringOwed: '{concept}: {name} et deu {amount}',
+    reminderRecurringOwe: '{concept}: deus {amount} a {name}',
+    reminderRecurringBody: 'Deute recurrent: avui se suma al saldo.',
   },
   es: {
     walletPersonal: 'Personal',
@@ -99,6 +102,9 @@ export const t = defineMessages({
     reminderOwed: '{name} te debe {amount}',
     reminderOwe: 'Debes {amount} a {name}',
     reminderBody: 'Hoy es la fecha límite que acordasteis.',
+    reminderRecurringOwed: '{concept}: {name} te debe {amount}',
+    reminderRecurringOwe: '{concept}: debes {amount} a {name}',
+    reminderRecurringBody: 'Deuda recurrente: hoy se suma al saldo.',
   },
   en: {
     walletPersonal: 'Personal',
@@ -148,5 +154,8 @@ export const t = defineMessages({
     reminderOwed: '{name} owes you {amount}',
     reminderOwe: 'You owe {name} {amount}',
     reminderBody: 'Today is the due date you agreed on.',
+    reminderRecurringOwed: '{concept}: {name} owes you {amount}',
+    reminderRecurringOwe: '{concept}: you owe {name} {amount}',
+    reminderRecurringBody: 'Recurring debt: added to the balance today.',
   },
 });

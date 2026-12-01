@@ -7,10 +7,10 @@
  * Conflicts resolve as last-writer-wins, except that a local change not yet pushed
  * always wins over a pulled row.
  */
-import type { Contact, Group, GroupExpense, Id, Movement, Wallet } from '../domain/types';
+import type { Contact, Frequency, Group, GroupExpense, Id, Movement, RecurringRule, Wallet } from '../domain/types';
 
 /** Synced tables, in push order (a row is pushed after the rows it references). */
-export const TABLES = ['contacts', 'groups', 'movements', 'expenses'] as const;
+export const TABLES = ['contacts', 'recurring', 'groups', 'movements', 'expenses'] as const;
 export type Table = (typeof TABLES)[number];
 
 type PerTable<T> = Record<Table, T>;
@@ -35,6 +35,8 @@ export type Records = {
   groups: Group[];
   movements: Movement[];
   expenses: GroupExpense[];
+  /** Recurring debt rules; their occurrences are derived, never stored (domain/recurring.ts). */
+  recurring: RecurringRule[];
 };
 
 export type LocalData = Records & { sync: SyncMeta };
@@ -42,7 +44,7 @@ export type LocalData = Records & { sync: SyncMeta };
 const perTable = <T>(make: () => T): PerTable<T> =>
   Object.fromEntries(TABLES.map((t) => [t, make()])) as PerTable<T>;
 
-export const emptyRecords: Records = { contacts: [], groups: [], movements: [], expenses: [] };
+export const emptyRecords: Records = { contacts: [], groups: [], movements: [], expenses: [], recurring: [] };
 
 export const emptySyncMeta: SyncMeta = {
   userId: null,
@@ -121,17 +123,36 @@ export type ExpenseRow = {
   created_at: string;
 } & RowMeta;
 
+export type RecurringRow = {
+  id: Id;
+  contact_id: Id;
+  direction: 'owed' | 'owe';
+  amount_cents: number;
+  concept: string;
+  note: string | null;
+  /** null = personal. */
+  wallet: string | null;
+  frequency: Frequency;
+  start_date: string;
+  end_date: string | null;
+  /** Dates of the occurrences removed one by one. */
+  skipped: string[] | null;
+  created_at: string;
+} & RowMeta;
+
 export type RemoteRows = {
   contacts: ContactRow[];
   groups: GroupRow[];
   movements: MovementRow[];
   expenses: ExpenseRow[];
+  recurring: RecurringRow[];
 };
 
 export type ContactUpsert = Omit<ContactRow, keyof RowMeta>;
 export type MovementUpsert = Omit<MovementRow, keyof RowMeta | 'receipt'> & { receipt?: string | null };
 export type GroupUpsert = Omit<GroupRow, keyof RowMeta>;
 export type ExpenseUpsert = Omit<ExpenseRow, keyof RowMeta>;
+export type RecurringUpsert = Omit<RecurringRow, keyof RowMeta>;
 
 /** Personal is stored as null, so rows written by older app versions read as personal. */
 const walletToRow = (w: Wallet | undefined): string | null => (w && w !== 'personal' ? w : null);
@@ -186,6 +207,23 @@ export function expenseToRow(e: GroupExpense): ExpenseUpsert {
   };
 }
 
+export function recurringToRow(r: RecurringRule): RecurringUpsert {
+  return {
+    id: r.id,
+    contact_id: r.contactId,
+    direction: r.direction,
+    amount_cents: r.amountCents,
+    concept: r.concept,
+    note: r.note ?? null,
+    wallet: walletToRow(r.wallet),
+    frequency: r.frequency,
+    start_date: r.startDate,
+    end_date: r.endDate ?? null,
+    skipped: r.skipped,
+    created_at: r.createdAt,
+  };
+}
+
 export function rowToContact(r: ContactRow): Contact {
   return { id: r.id, name: r.name, ...(r.phone ? { phone: r.phone } : {}), createdAt: r.created_at };
 }
@@ -236,6 +274,23 @@ export function rowToExpense(r: ExpenseRow): GroupExpense {
     ...(r.split === 'exact' ? { split: 'exact' as const, shares: r.shares ?? {} } : {}),
     ...(r.note ? { note: r.note } : {}),
     ...walletFromRow(r.wallet),
+    createdAt: r.created_at,
+  };
+}
+
+export function rowToRecurring(r: RecurringRow): RecurringRule {
+  return {
+    id: r.id,
+    contactId: r.contact_id,
+    direction: r.direction === 'owe' ? 'owe' : 'owed',
+    amountCents: Number(r.amount_cents),
+    concept: r.concept,
+    ...(r.note ? { note: r.note } : {}),
+    ...walletFromRow(r.wallet),
+    frequency: r.frequency,
+    startDate: r.start_date,
+    ...(r.end_date ? { endDate: r.end_date } : {}),
+    skipped: r.skipped ?? [],
     createdAt: r.created_at,
   };
 }
@@ -353,6 +408,7 @@ export function collectPush(data: LocalData): PushBatch {
     groups: pendingOf(data.groups, pending.groups),
     movements: pendingOf(data.movements, pending.movements),
     expenses: pendingOf(data.expenses, pending.expenses),
+    recurring: pendingOf(data.recurring, pending.recurring),
     deleted: mapTables(deleted, (ids) => [...ids]),
     receipts: { upload: [...receipts.upload], remove: [...receipts.remove] },
   };
@@ -471,15 +527,15 @@ export function markPlainRows(data: LocalData, plain: Partial<PerTable<Id[]>>): 
 /**
  * Merges pulled rows into local data and advances the cursors.
  *
- * Movements of a person known to be deleted (the deletion was pulled now, or is still waiting
- * to be pushed from here) are dropped and their deletion is pushed too. This happens when one
- * device deletes a person while another, offline, adds a movement for them: without it, that
- * movement would keep counting in the totals although nobody shows it.
+ * Movements and recurring rules of a person known to be deleted (the deletion was pulled now,
+ * or is still waiting to be pushed from here) are dropped and their deletion is pushed too.
+ * This happens when one device deletes a person while another, offline, adds a movement for
+ * them: without it, that movement would keep counting in the totals although nobody shows it.
  */
 export function applyRemote(data: LocalData, rows: Partial<RemoteRows>): LocalData {
   const { pending, deleted } = data.sync;
   const skip = (t: Table) => new Set([...pending[t], ...deleted[t]]);
-  const r: RemoteRows = { contacts: [], groups: [], movements: [], expenses: [], ...rows };
+  const r: RemoteRows = { contacts: [], groups: [], movements: [], expenses: [], recurring: [], ...rows };
   const skipContacts = skip('contacts');
   const goneContacts = new Set([
     ...deleted.contacts,
@@ -487,6 +543,8 @@ export function applyRemote(data: LocalData, rows: Partial<RemoteRows>): LocalDa
   ]);
   const merged = mergeTable(data.movements, r.movements, skip('movements'), rowToMovement);
   const orphans = goneContacts.size === 0 ? [] : merged.filter((m) => goneContacts.has(m.contactId));
+  const mergedRules = mergeTable(data.recurring, r.recurring, skip('recurring'), rowToRecurring);
+  const orphanRules = goneContacts.size === 0 ? [] : mergedRules.filter((x) => goneContacts.has(x.contactId));
   let sync: SyncMeta = {
     ...data.sync,
     cursor: mapTables(data.sync.cursor, (cursor, t) => maxCursor(cursor, r[t])),
@@ -495,11 +553,13 @@ export function applyRemote(data: LocalData, rows: Partial<RemoteRows>): LocalDa
     sync = markDeleted(sync, 'movements', orphans.map((m) => m.id));
     sync = queueReceipts(sync, [], orphans.map((m) => m.receipt));
   }
+  if (orphanRules.length > 0) sync = markDeleted(sync, 'recurring', orphanRules.map((x) => x.id));
   return {
     contacts: mergeTable(data.contacts, r.contacts, skipContacts, rowToContact),
     groups: mergeTable(data.groups, r.groups, skip('groups'), rowToGroup),
     movements: orphans.length === 0 ? merged : merged.filter((m) => !goneContacts.has(m.contactId)),
     expenses: mergeTable(data.expenses, r.expenses, skip('expenses'), rowToExpense),
+    recurring: orphanRules.length === 0 ? mergedRules : mergedRules.filter((x) => !goneContacts.has(x.contactId)),
     sync,
   };
 }

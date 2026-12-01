@@ -138,6 +138,7 @@ export default function RootLayout() {
             <Stack.Screen name="pagament/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85, 1] }} />
             <Stack.Screen name="liquidacio/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85, 1] }} />
             <Stack.Screen name="moviment/[id]" options={{ ...sheet, sheetAllowedDetents: [1] }} />
+            <Stack.Screen name="recurrent/[id]" options={{ ...sheet, sheetAllowedDetents: [1] }} />
             <Stack.Screen name="tiquet/[name]" options={{ presentation: 'fullScreenModal', headerShown: false, contentStyle: { backgroundColor: '#000' } }} />
             <Stack.Screen name="contacte/[id]" options={{ ...sheet, sheetAllowedDetents: [0.5, 1] }} />
             <Stack.Screen name="grup/[id]" options={{ title: '' }} />

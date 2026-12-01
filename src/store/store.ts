@@ -1,10 +1,24 @@
 import * as Crypto from 'expo-crypto';
 import { useMemo, useSyncExternalStore } from 'react';
+import { AppState as RNAppState } from 'react-native';
 
 import { COLLECTIONS, mergeRecords, type BackupRecords, type RestoreSummary } from '@/domain/backup';
 import { balancesByContact, totals } from '@/domain/balances';
+import { todayISO } from '@/domain/dates';
 import { expenseMovements } from '@/domain/groups';
-import type { Contact, DebtMovement, Group, GroupExpense, Id, Movement, PaymentMovement, Wallet, WalletView } from '@/domain/types';
+import { ruleOccurrences } from '@/domain/recurring';
+import type {
+  Contact,
+  DebtMovement,
+  Group,
+  GroupExpense,
+  Id,
+  Movement,
+  PaymentMovement,
+  RecurringRule,
+  Wallet,
+  WalletView,
+} from '@/domain/types';
 import { inWallet } from '@/domain/wallets';
 import { getLocaleTag } from '@/i18n/core';
 import { t } from '@/i18n/messages/store';
@@ -54,6 +68,8 @@ export type AppState = {
   movements: Movement[];
   groups: Group[];
   expenses: GroupExpense[];
+  /** Recurring debt rules; their occurrences are derived (see useMovements). */
+  recurring: RecurringRule[];
   settings: Settings;
   sync: SyncMeta;
 };
@@ -126,6 +142,19 @@ function setState(update: (s: AppState) => AppState): void {
   listeners.forEach((l) => l());
 }
 
+/**
+ * Recurring debts appear with the date (see allMovements): when the app comes back to the
+ * foreground on a new day, the screens read the state again so today's occurrences show up.
+ */
+let lastDay = todayISO();
+RNAppState.addEventListener('change', (next) => {
+  if (next !== 'active') return;
+  const day = todayISO();
+  if (day === lastDay) return;
+  lastDay = day;
+  listeners.forEach((l) => l());
+});
+
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -145,12 +174,29 @@ export function newId(): Id {
 // ─── Read hooks ────────────────────────────────────────────────────────────────
 
 /**
- * Stored movements plus the debts derived from group expenses, as one list.
- * Cached on its inputs so selectors get a stable reference.
+ * Stored movements plus the debts derived from group expenses and recurring rules, as one list.
+ * Cached on its inputs so selectors get a stable reference. The occurrences of a rule depend
+ * on the date too: the cache is keyed on today's date, so a new day brings its occurrences
+ * (on the next read, e.g. the next state change or screen render).
  */
-let derived: { contacts: Contact[]; movements: Movement[]; expenses: GroupExpense[]; all: Movement[] } | null = null;
+let derived: {
+  contacts: Contact[];
+  movements: Movement[];
+  expenses: GroupExpense[];
+  recurring: RecurringRule[];
+  today: string;
+  all: Movement[];
+} | null = null;
 function allMovements(s: AppState): Movement[] {
-  if (derived && derived.contacts === s.contacts && derived.movements === s.movements && derived.expenses === s.expenses) {
+  const today = todayISO();
+  if (
+    derived &&
+    derived.contacts === s.contacts &&
+    derived.movements === s.movements &&
+    derived.expenses === s.expenses &&
+    derived.recurring === s.recurring &&
+    derived.today === today
+  ) {
     return derived.all;
   }
   const ids = new Set(s.contacts.map((c) => c.id));
@@ -158,8 +204,11 @@ function allMovements(s: AppState): Movement[] {
   // counts for nobody: keep it out of lists and totals until the sync removes it.
   const stored = s.movements.every((m) => ids.has(m.contactId)) ? s.movements : s.movements.filter((m) => ids.has(m.contactId));
   const fromExpenses = s.expenses.flatMap((e) => expenseMovements(e, (id) => ids.has(id)));
-  const all = fromExpenses.length === 0 ? stored : [...stored, ...fromExpenses];
-  derived = { contacts: s.contacts, movements: s.movements, expenses: s.expenses, all };
+  // Same for a rule whose person is gone: no occurrences.
+  const fromRules = s.recurring.flatMap((r) => (ids.has(r.contactId) ? ruleOccurrences(r, today) : []));
+  const derivedOnes = fromRules.length === 0 ? fromExpenses : [...fromExpenses, ...fromRules];
+  const all = derivedOnes.length === 0 ? stored : [...stored, ...derivedOnes];
+  derived = { contacts: s.contacts, movements: s.movements, expenses: s.expenses, recurring: s.recurring, today, all };
   return all;
 }
 
@@ -194,6 +243,8 @@ export const useGroups = () => useSelect((s) => s.groups);
 export const useExpenses = () => useSelect((s) => expensesInView(s.expenses, viewOf(s)));
 /** Every group expense of every wallet. */
 export const useAllExpenses = () => useSelect((s) => s.expenses);
+/** Every recurring rule (any wallet, active or stopped). */
+export const useRecurringRules = () => useSelect((s) => s.recurring);
 export const useWalletView = () => useSelect(viewOf);
 export const useSettings = () => useSelect((s) => s.settings);
 export const useOnboarded = () => useSelect((s) => s.onboarded);
@@ -207,6 +258,11 @@ export function useContact(id: Id | undefined): Contact | undefined {
 export function useGroup(id: Id | undefined): Group | undefined {
   const groups = useGroups();
   return useMemo(() => groups.find((g) => g.id === id), [groups, id]);
+}
+
+export function useRecurringRule(id: Id | undefined): RecurringRule | undefined {
+  const rules = useRecurringRules();
+  return useMemo(() => rules.find((r) => r.id === id), [rules, id]);
 }
 
 export function useExpense(id: Id | undefined): GroupExpense | undefined {
@@ -316,7 +372,9 @@ export function deleteContact(id: Id): void {
   const photos = receiptsOf(getState().movements.filter((m) => m.contactId === id));
   setState((s) => {
     const removed = s.movements.filter((m) => m.contactId === id);
-    const sync = markDeleted(markDeleted(s.sync, 'movements', removed.map((m) => m.id)), 'contacts', [id]);
+    const rules = s.recurring.filter((r) => r.contactId === id).map((r) => r.id);
+    let sync = markDeleted(s.sync, 'movements', removed.map((m) => m.id));
+    sync = markDeleted(markDeleted(sync, 'recurring', rules), 'contacts', [id]);
     // Their parts of group expenses stop counting (derived debts skip missing people);
     // the other people's parts stay as they were.
     const groupsWithThem = s.groups.filter((g) => g.memberIds.includes(id)).map((g) => g.id);
@@ -324,6 +382,7 @@ export function deleteContact(id: Id): void {
       ...s,
       contacts: s.contacts.filter((c) => c.id !== id),
       movements: s.movements.filter((m) => m.contactId !== id),
+      recurring: rules.length === 0 ? s.recurring : s.recurring.filter((r) => r.contactId !== id),
       groups: s.groups.map((g) => (g.memberIds.includes(id) ? { ...g, memberIds: g.memberIds.filter((m) => m !== id) } : g)),
       sync: markChanged(queueReceipts(sync, [], receiptsOf(removed)), 'groups', groupsWithThem),
     };
@@ -370,6 +429,63 @@ export function deleteMovement(id: Id): void {
     sync: queueReceipts(markDeleted(s.sync, 'movements', [id]), [], photos),
   }));
   forgetLocalReceipts(photos);
+}
+
+// ─── Recurring debts ───────────────────────────────────────────────────────────
+
+export type NewRule = Omit<RecurringRule, 'id' | 'createdAt' | 'skipped'>;
+
+export function addRule(input: NewRule): RecurringRule {
+  const rule: RecurringRule = { ...input, skipped: [], id: newId(), createdAt: new Date().toISOString() };
+  setState((s) => ({ ...s, recurring: [...s.recurring, rule], sync: markChanged(s.sync, 'recurring', [rule.id]) }));
+  return rule;
+}
+
+/** Replaces a rule (same id). Every occurrence follows it, the past ones too. */
+export function updateRule(rule: RecurringRule): void {
+  setState((s) =>
+    s.recurring.some((r) => r.id === rule.id)
+      ? {
+          ...s,
+          recurring: s.recurring.map((r) => (r.id === rule.id ? rule : r)),
+          sync: markChanged(s.sync, 'recurring', [rule.id]),
+        }
+      : s,
+  );
+}
+
+function patchRule(id: Id, patch: (r: RecurringRule) => RecurringRule): void {
+  setState((s) => {
+    const current = s.recurring.find((r) => r.id === id);
+    if (!current) return s;
+    const next = patch(current);
+    if (next === current) return s;
+    return {
+      ...s,
+      recurring: s.recurring.map((r) => (r.id === id ? next : r)),
+      sync: markChanged(s.sync, 'recurring', [id]),
+    };
+  });
+}
+
+/** No more occurrences after today; the ones so far stay. */
+export function stopRule(id: Id): void {
+  const today = todayISO();
+  patchRule(id, (r) => (r.endDate !== undefined && r.endDate <= today ? r : { ...r, endDate: today }));
+}
+
+/** Removes a single occurrence (the one on `date`); the rule goes on. */
+export function skipOccurrence(ruleId: Id, date: string): void {
+  patchRule(ruleId, (r) => (r.skipped.includes(date) ? r : { ...r, skipped: [...r.skipped, date].sort() }));
+}
+
+/** Deletes the rule and so every occurrence it created. */
+export function deleteRule(id: Id): void {
+  setState((s) =>
+    s.recurring.some((r) => r.id === id)
+      ? { ...s, recurring: s.recurring.filter((r) => r.id !== id), sync: markDeleted(s.sync, 'recurring', [id]) }
+      : s,
+  );
 }
 
 // ─── Groups ────────────────────────────────────────────────────────────────────
@@ -438,6 +554,7 @@ function tombstoneAll(s: AppState): SyncMeta {
   let sync = queueReceipts(s.sync, [], receiptsOf(s.movements));
   sync = markDeleted(sync, 'expenses', s.expenses.map((e) => e.id));
   sync = markDeleted(sync, 'movements', s.movements.map((m) => m.id));
+  sync = markDeleted(sync, 'recurring', s.recurring.map((r) => r.id));
   sync = markDeleted(sync, 'groups', s.groups.map((g) => g.id));
   return markDeleted(sync, 'contacts', s.contacts.map((c) => c.id));
 }
@@ -451,6 +568,7 @@ export function loadSampleData(): void {
     sync = markChanged(sync, 'groups', sample.groups.map((g) => g.id));
     sync = markChanged(sync, 'movements', sample.movements.map((m) => m.id));
     sync = markChanged(sync, 'expenses', sample.expenses.map((e) => e.id));
+    sync = markChanged(sync, 'recurring', sample.recurring.map((r) => r.id));
     return { ...s, ...sample, sync };
   });
   forgetLocalReceipts(photos);
@@ -495,7 +613,7 @@ export function readState(): AppState {
   return getState();
 }
 
-/** Like useMovements, for non-React code: stored movements plus debts from group expenses. */
+/** Like useMovements, for non-React code: stored movements plus derived debts (expenses, recurring rules). */
 export function readAllMovements(): Movement[] {
   return allMovements(getState());
 }
@@ -503,15 +621,15 @@ export function readAllMovements(): Movement[] {
 // ─── Sync plumbing (used by src/sync only) ────────────────────────────────────
 
 export function readLocalData(): LocalData {
-  const { contacts, groups, movements, expenses, sync } = getState();
-  return { contacts, groups, movements, expenses, sync };
+  const { contacts, groups, movements, expenses, recurring, sync } = getState();
+  return { contacts, groups, movements, expenses, recurring, sync };
 }
 
 /** Applies a sync step to the latest state (the user may have edited meanwhile). */
 export function updateLocalData(update: (d: LocalData) => LocalData): void {
   setState((s) => {
-    const { contacts, groups, movements, expenses, sync } = s;
-    const next = update({ contacts, groups, movements, expenses, sync });
+    const { contacts, groups, movements, expenses, recurring, sync } = s;
+    const next = update({ contacts, groups, movements, expenses, recurring, sync });
     const changed = (Object.keys(next) as (keyof LocalData)[]).some((k) => next[k] !== s[k]);
     return changed ? { ...s, ...next } : s;
   });

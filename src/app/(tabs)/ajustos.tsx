@@ -127,8 +127,8 @@ async function exportCsv() {
 }
 
 async function askLoadSample() {
-  const { movements, expenses } = readState();
-  const hasData = movements.length + expenses.length > 0;
+  const { movements, expenses, recurring } = readState();
+  const hasData = movements.length + expenses.length + recurring.length > 0;
   if (hasData && !(await confirm(t('loadSampleTitle'), t('loadSampleMessage'), t('replace'), true))) return;
   loadSampleData();
 }

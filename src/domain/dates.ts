@@ -41,6 +41,11 @@ export function formatFieldDate(iso: string, today: string = todayISO()): string
   return iso.slice(0, 4) === today.slice(0, 4) ? short : `${short} ${iso.slice(0, 4)}`;
 }
 
+/** "dijous" (ca/es lower case, en "Thursday"). */
+export function formatWeekday(iso: string): string {
+  return names('weekdays')[parseISODate(iso).getDay()];
+}
+
 /** "Avui", "Ahir" or "Dijous, 20 nov." */
 export function formatDayHeading(iso: string, today: string = todayISO()): string {
   if (iso === today) return t('today');

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Contact, Group, GroupExpense, Movement } from '../domain/types.ts';
+import type { Contact, Group, GroupExpense, Movement, RecurringRule } from '../domain/types.ts';
 import {
   adoptUser,
   applyRemote,
@@ -23,7 +23,10 @@ import {
   markChanged,
   markDeleted,
   movementToRow,
+  recurringToRow,
   rowToMovement,
+  rowToRecurring,
+  TABLES,
   type ContactRow,
   type LocalData,
   type MovementRow,
@@ -109,7 +112,7 @@ describe('adoptUser', () => {
   it('uploads everything on the first sync', () => {
     const d = adoptUser(data({ contacts: [laia], movements: [debt] }), 'u1');
     assert.equal(d.sync.userId, 'u1');
-    assert.deepEqual(d.sync.pending, { contacts: ['c1'], groups: [], movements: ['m1'], expenses: [] });
+    assert.deepEqual(d.sync.pending, { contacts: ['c1'], recurring: [], groups: [], movements: ['m1'], expenses: [] });
   });
 
   it('drops data that belongs to another account', () => {
@@ -172,7 +175,7 @@ describe('push bookkeeping', () => {
     // m2 is replaced while the push is in flight
     d = { ...d, movements: [debt, { ...payment, amountCents: 1500 }] };
     d = clearPushed(d, batch);
-    assert.deepEqual(d.sync.pending, { contacts: [], groups: [], movements: ['m2'], expenses: [] });
+    assert.deepEqual(d.sync.pending, { contacts: [], recurring: [], groups: [], movements: ['m2'], expenses: [] });
   });
 
   it('turns deletions into tombstones and clears them once pushed', () => {
@@ -341,10 +344,98 @@ describe('groups and expenses', () => {
   it('upgrades sync state saved before groups existed', () => {
     const old = { userId: 'u1', pending: { contacts: ['c1'], movements: [] }, cursor: { contacts: 'x', movements: 'y' } };
     const meta = normalizeSyncMeta(old as never);
-    assert.deepEqual(meta.pending, { contacts: ['c1'], groups: [], movements: [], expenses: [] });
+    assert.deepEqual(meta.pending, { contacts: ['c1'], recurring: [], groups: [], movements: [], expenses: [] });
     assert.deepEqual(meta.deleted.groups, []);
     assert.equal(meta.cursor.expenses, null);
     assert.equal(meta.cursor.contacts, 'x');
     assert.equal(hasLocalChanges(meta), true);
+  });
+});
+
+describe('recurring rules', () => {
+  const rule: RecurringRule = {
+    id: 'r1',
+    contactId: 'c1',
+    direction: 'owed',
+    amountCents: 650,
+    concept: 'Sèries',
+    frequency: 'monthly',
+    startDate: '2026-10-31',
+    skipped: [],
+    createdAt: '2026-10-31T10:00:00.000Z',
+  };
+  const meta = { updated_at: '2026-11-23T10:00:00.000Z', deleted_at: null };
+
+  it('are pushed right after contacts (they reference them) and deleted before them', () => {
+    assert.ok(TABLES.indexOf('recurring') > TABLES.indexOf('contacts'));
+  });
+
+  it('round-trip, with optional fields left out when empty', () => {
+    assert.deepEqual(rowToRecurring({ ...recurringToRow(rule), ...meta }), rule);
+    const full: RecurringRule = {
+      ...rule,
+      direction: 'owe',
+      note: 'Compte compartit',
+      wallet: 'familia',
+      frequency: 'yearly',
+      endDate: '2028-10-31',
+      skipped: ['2027-10-31'],
+    };
+    const row = recurringToRow(full);
+    assert.equal(row.wallet, 'familia');
+    assert.deepEqual(row.skipped, ['2027-10-31']);
+    assert.deepEqual(rowToRecurring({ ...row, ...meta }), full);
+    assert.equal(recurringToRow(rule).wallet, null);
+    assert.equal(recurringToRow(rule).end_date, null);
+    assert.deepEqual(rowToRecurring({ ...recurringToRow(rule), skipped: null, ...meta }).skipped, []);
+  });
+
+  it('upload on the first sync, then merge pulled changes', () => {
+    let d = adoptUser(data({ contacts: [laia], recurring: [rule] }), 'u1');
+    assert.deepEqual(d.sync.pending.recurring, ['r1']);
+    assert.deepEqual(collectPush(d).recurring, [rule]);
+    d = clearPushed(d, collectPush(d));
+    assert.equal(hasLocalChanges(d.sync), false);
+
+    const skipped = { ...rule, skipped: ['2026-11-30'] };
+    d = applyRemote(d, { recurring: [{ ...recurringToRow(skipped), ...meta }] });
+    assert.deepEqual(d.recurring, [skipped]);
+    assert.equal(d.sync.cursor.recurring, meta.updated_at);
+
+    d = applyRemote(d, { recurring: [{ ...recurringToRow(skipped), ...meta, deleted_at: meta.updated_at }] });
+    assert.deepEqual(d.recurring, []);
+  });
+
+  it('a local edit not pushed yet wins over a pulled row', () => {
+    const local = { ...rule, endDate: '2026-12-01' };
+    const d = applyRemote(data({ contacts: [laia], recurring: [local], sync: markChanged(emptySyncMeta, 'recurring', ['r1']) }), {
+      recurring: [{ ...recurringToRow(rule), ...meta }],
+    });
+    assert.deepEqual(d.recurring, [local]);
+  });
+
+  it('drop the rules of a person deleted on another device, and push their deletion', () => {
+    const d = applyRemote(data({ contacts: [laia], recurring: [rule] }), {
+      contacts: [{ ...remoteContact({ id: 'c1' }), deleted_at: '2026-11-22T10:00:00.000Z' }],
+    });
+    assert.deepEqual(d.recurring, []);
+    assert.deepEqual(d.sync.deleted.recurring, ['r1']);
+  });
+
+  it('upgrade sync state saved before the table existed', () => {
+    const old = {
+      userId: 'u1',
+      pending: { contacts: [], groups: [], movements: ['m1'], expenses: [] },
+      deleted: { contacts: ['c9'], groups: [], movements: [], expenses: [] },
+      cursor: { contacts: 'a', groups: 'b', movements: 'c', expenses: 'd' },
+    };
+    const meta = normalizeSyncMeta(old as never);
+    assert.deepEqual(meta.pending.recurring, []);
+    assert.deepEqual(meta.deleted.recurring, []);
+    assert.equal(meta.cursor.recurring, null);
+    assert.equal(meta.cursor.movements, 'c');
+    assert.deepEqual(meta.deleted.contacts, ['c9']);
+    // Marking works on the upgraded state (the table key exists).
+    assert.deepEqual(markDeleted(meta, 'recurring', ['r1']).deleted.recurring, ['r1']);
   });
 });

@@ -21,6 +21,7 @@ export const t = defineMessages({
     lunchGroup: 'Colla del dinar',
     lunchCanRamon: 'Dinar Can Ramon',
     calcotada: 'Calçotada',
+    streaming: 'Plataforma de sèries compartida',
   },
   es: {
     mum: 'Mamá',
@@ -41,6 +42,7 @@ export const t = defineMessages({
     lunchGroup: 'Grupo de la comida',
     lunchCanRamon: 'Comida Can Ramon',
     calcotada: 'Calçotada',
+    streaming: 'Plataforma de series compartida',
   },
   en: {
     mum: 'Mum',
@@ -61,5 +63,6 @@ export const t = defineMessages({
     lunchGroup: 'Lunch crew',
     lunchCanRamon: 'Lunch at Can Ramon',
     calcotada: 'Calçotada',
+    streaming: 'Shared streaming plan',
   },
 });

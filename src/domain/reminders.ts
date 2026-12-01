@@ -1,12 +1,15 @@
 import { balancesByContact } from './balances.ts';
 import { formatMoney } from './money.ts';
-import type { Contact, Id, Movement } from './types.ts';
+import { nextOccurrenceDates } from './recurring.ts';
+import type { Contact, Id, Movement, RecurringRule } from './types.ts';
 import { t } from '../i18n/messages/domain.ts';
 
 /** Reminders fire at this local hour on the due date. */
 export const REMINDER_HOUR = 10;
 /** iOS keeps at most 64 pending local notifications per app; stay below it. */
 export const MAX_REMINDERS = 60;
+/** Upcoming occurrences of each recurring rule that get a reminder (rescheduled on every change). */
+export const RULE_REMINDERS = 3;
 
 export type Reminder = {
   contactId: Id;
@@ -44,8 +47,22 @@ function localISODate(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** Notifications to schedule, soonest first. Amounts are the outstanding balance right now. */
-export function planReminders(contacts: Contact[], movements: Movement[], now: Date): Reminder[] {
+/**
+ * Notifications to schedule, soonest first.
+ *
+ * - Due dates: the amount is the outstanding balance right now (see upcomingDueDates).
+ * - Recurring rules: a reminder on each of the next occurrence dates (today included until
+ *   10:00), with the amount of that occurrence. A rule's occurrences have no due date of their
+ *   own (they're derived only up to today, so a future one doesn't exist yet): the occurrence
+ *   date is the day the debt appears, and that's when it is worth a notice, whatever the balance.
+ *   Rules of contacts that no longer exist are left out.
+ */
+export function planReminders(
+  contacts: Contact[],
+  movements: Movement[],
+  now: Date,
+  rules: readonly RecurringRule[] = [],
+): Reminder[] {
   const today = localISODate(now);
   const balances = balancesByContact(movements);
   const reminders: Reminder[] = [];
@@ -63,6 +80,26 @@ export function planReminders(contacts: Contact[], movements: Movement[], now: D
         title: t(balance > 0 ? 'reminderOwed' : 'reminderOwe', { name: contact.name, amount }),
         body: t('reminderBody'),
         url: `/persona/${contact.id}`,
+      });
+    }
+  }
+
+  const names = new Map(contacts.map((c) => [c.id, c.name]));
+  const yesterday = localISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  for (const rule of rules) {
+    const name = names.get(rule.contactId);
+    if (name === undefined) continue;
+    const amount = formatMoney(rule.amountCents, { sign: 'never' });
+    for (const date of nextOccurrenceDates(rule, yesterday, RULE_REMINDERS)) {
+      const fireAt = atReminderHour(date);
+      if (fireAt.getTime() <= now.getTime()) continue;
+      reminders.push({
+        contactId: rule.contactId,
+        dueDate: date,
+        fireAt,
+        title: t(rule.direction === 'owed' ? 'reminderRecurringOwed' : 'reminderRecurringOwe', { name, amount, concept: rule.concept }),
+        body: t('reminderRecurringBody'),
+        url: `/persona/${rule.contactId}`,
       });
     }
   }

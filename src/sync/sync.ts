@@ -22,6 +22,7 @@ import {
   markPlainRows,
   movementToRow,
   otherAccountData,
+  recurringToRow,
   TABLES,
   type LocalData,
   type RemoteRows,
@@ -156,6 +157,7 @@ async function syncOnce(): Promise<void> {
     batch = { ...batch, movements: collectPush(readLocalData()).movements };
   }
   await upsert(ch, 'contacts', batch.contacts.map(contactToRow));
+  await upsert(ch, 'recurring', batch.recurring.map(recurringToRow));
   await upsert(ch, 'groups', batch.groups.map(groupToRow));
   await upsert(ch, 'movements', batch.movements.map((m) => movementToRow(m, { withReceipt })));
   await upsert(ch, 'expenses', batch.expenses.map(expenseToRow));

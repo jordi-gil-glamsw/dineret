@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -10,19 +10,21 @@ import { DateField } from '@/components/DateField';
 import { DueDateField } from '@/components/DueDateField';
 import { FieldGroup, FieldRow, TextField } from '@/components/Field';
 import { Icon } from '@/components/Icon';
+import { EndDateField, FrequencyField } from '@/components/RecurrenceFields';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { SheetHeader } from '@/components/SheetHeader';
 import { WalletField } from '@/components/WalletField';
 import { todayISO } from '@/domain/dates';
 import { parseAmount } from '@/domain/money';
 import { formatPhone } from '@/domain/phone';
-import type { Wallet } from '@/domain/types';
+import type { Frequency, Wallet } from '@/domain/types';
 import { defaultWallet, walletField } from '@/domain/wallets';
 import { ContactPickerButton } from '@/features/contacts/ContactPickerButton';
 import type { PickedContact } from '@/features/contacts/pickContact';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
 import { t } from '@/i18n/messages/newMovement';
-import { addContact, addMovement, useContactsWithBalance, useWalletView } from '@/store/store';
+import { t as tr } from '@/i18n/messages/recurring';
+import { addContact, addMovement, addRule, useContactsWithBalance, useWalletView } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
 
@@ -50,10 +52,15 @@ export default function NewMovementSheet() {
   const [date, setDate] = useState(today);
   const [dueDate, setDueDate] = useState<string | undefined>(undefined);
   const [wallet, setWallet] = useState<Wallet>(defaultWallet(view));
+  // Recurring: saves a rule instead of a movement (its debts are derived, see domain/recurring.ts).
+  const [repeats, setRepeats] = useState(false);
+  const [frequency, setFrequency] = useState<Frequency>('monthly');
+  const [endDate, setEndDate] = useState<string | undefined>(undefined);
 
   const amount = parseAmount(amountText);
   const hasPerson = creatingNew ? newName.trim().length > 0 : Boolean(contactId);
-  const canSave = amount !== null && amount > 0 && hasPerson;
+  const endOk = !repeats || endDate === undefined || endDate >= date;
+  const canSave = amount !== null && amount > 0 && hasPerson && endOk;
 
   const save = () => {
     if (!canSave || amount === null) return;
@@ -66,12 +73,28 @@ export default function NewMovementSheet() {
       const known = people.find((p) => p.id === id);
       if (known && phone && picked?.contactId === id) addContact(known.name, phone);
     }
+    const finalConcept = concept.trim() || (direction === 'owed' ? t('defaultConceptOwed') : t('defaultConceptOwe'));
+    if (repeats) {
+      addRule({
+        contactId: id,
+        direction,
+        amountCents: amount,
+        concept: finalConcept,
+        ...(note.trim() ? { note: note.trim() } : {}),
+        ...walletField(wallet),
+        frequency,
+        startDate: date,
+        ...(endDate ? { endDate } : {}),
+      });
+      router.back();
+      return;
+    }
     addMovement({
       kind: 'debt',
       direction,
       contactId: id,
       amountCents: amount,
-      concept: concept.trim() || (direction === 'owed' ? t('defaultConceptOwed') : t('defaultConceptOwe')),
+      concept: finalConcept,
       date,
       ...(receipt ? { receipt } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
@@ -97,6 +120,12 @@ export default function NewMovementSheet() {
   };
 
   const amountColor = direction === 'owed' ? colors.owedToMe : colors.iOwe;
+
+  const toggleRepeats = (on: boolean) => {
+    setRepeats(on);
+    // A one-off debt can't be dated in the future; a rule can start later.
+    if (!on && date > today) setDate(today);
+  };
 
   return (
     <ScrollView
@@ -198,19 +227,50 @@ export default function NewMovementSheet() {
         ) : null}
         <TextField label={t('concept')} value={concept} onChangeText={setConcept} placeholder={t('conceptPlaceholder')} />
         <TextField label={t('note')} value={note} onChangeText={setNote} placeholder={t('optional')} multiline />
-        <FieldRow label={t('date')}>
-          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel={t('dateA11y')} />
+        <FieldRow label={repeats ? tr('starts') : t('date')}>
+          <DateField
+            value={date}
+            onChange={setDate}
+            maximum={repeats ? undefined : today}
+            accessibilityLabel={repeats ? tr('startDateA11y') : t('dateA11y')}
+          />
         </FieldRow>
-        <FieldRow label={t('dueDate')} last>
-          <DueDateField value={dueDate} onChange={setDueDate} minimum={date} />
+        {repeats ? null : (
+          <FieldRow label={t('dueDate')}>
+            <DueDateField value={dueDate} onChange={setDueDate} minimum={date} />
+          </FieldRow>
+        )}
+        <FieldRow label={tr('repeats')} last={!repeats}>
+          <Switch
+            value={repeats}
+            onValueChange={toggleRepeats}
+            accessibilityLabel={tr('repeatsA11y')}
+            trackColor={{ true: colors.success, false: colors.surfaceMuted }}
+          />
         </FieldRow>
+        {repeats ? (
+          <>
+            <FieldRow label={tr('every')}>
+              <FrequencyField value={frequency} onChange={setFrequency} />
+            </FieldRow>
+            <FieldRow label={tr('ends')} last>
+              <EndDateField value={endDate} onChange={setEndDate} minimum={date} />
+            </FieldRow>
+          </>
+        ) : null}
       </FieldGroup>
+      {repeats ? (
+        <AppText variant="small" color={colors.textMuted}>
+          {tr('newHint')}
+        </AppText>
+      ) : null}
 
       <WalletField value={wallet} onChange={setWallet} />
 
-      <ReceiptField value={receipt} onChange={setReceipt} />
+      {/* A rule has no photo: each of its debts would share it. */}
+      {repeats ? null : <ReceiptField value={receipt} onChange={setReceipt} />}
 
-      <Button label={t('save')} onPress={save} disabled={!canSave} />
+      <Button label={repeats ? tr('saveRule') : t('save')} onPress={save} disabled={!canSave} />
     </ScrollView>
   );
 }

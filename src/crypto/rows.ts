@@ -2,7 +2,7 @@
  * Which columns of each synced table are encrypted, and the sealing / opening of rows.
  *
  * Kept in clear only what the server needs: ids, owner, sync timestamps and the foreign keys
- * the push order relies on (movements.contact_id, expenses.group_id). Everything else goes
+ * the push order relies on (movements.contact_id, recurring.contact_id, expenses.group_id). Everything else goes
  * into `payload` and its column is sent as null.
  */
 import { t } from '../i18n/messages/crypto.ts';
@@ -38,6 +38,17 @@ export const SECRET_COLUMNS: Record<Table, readonly string[]> = {
     'shares',
     'note',
     'wallet',
+  ],
+  recurring: [
+    'direction',
+    'amount_cents',
+    'concept',
+    'note',
+    'wallet',
+    'frequency',
+    'start_date',
+    'end_date',
+    'skipped',
   ],
 };
 
