@@ -10,6 +10,8 @@ import { FieldGroup, TextField } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { ListGroup } from '@/components/Screen';
 import { SheetHeader } from '@/components/SheetHeader';
+import { getLocaleTag } from '@/i18n/core';
+import { t } from '@/i18n/messages/editGroup';
 import { confirm } from '@/lib/dialogs';
 import { addContact, addGroup, deleteGroup, updateGroup, useAllExpenses, useContacts, useGroup } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -33,14 +35,14 @@ export default function EditGroupSheet() {
   const [newPeople, setNewPeople] = useState<string[]>([]);
   const [newName, setNewName] = useState('');
 
-  const sorted = useMemo(() => [...contacts].sort((a, b) => a.name.localeCompare(b.name, 'ca')), [contacts]);
+  const sorted = useMemo(() => [...contacts].sort((a, b) => a.name.localeCompare(b.name, getLocaleTag())), [contacts]);
 
   if (id && !group) {
     return (
       <View style={[styles.root, styles.content]}>
-        <SheetHeader title="Grup" onCancel={() => router.back()} />
+        <SheetHeader title={t('title')} onCancel={() => router.back()} />
         <AppText variant="body" color={colors.textMuted}>
-          Aquest grup ja no existeix.
+          {t('notFound')}
         </AppText>
       </View>
     );
@@ -81,9 +83,9 @@ export default function EditGroupSheet() {
     if (!group) return;
     const message =
       expenseCount > 0
-        ? `S’esborraran també les seves ${expenseCount} despeses i els deutes que generaven.`
-        : 'Les persones no s’esborren.';
-    if (await confirm(`Esborrar «${group.name}»`, message, 'Esborra', true)) {
+        ? t('deleteWithExpenses', { count: expenseCount })
+        : t('deleteKeepsPeople');
+    if (await confirm(t('deleteTitle', { name: group.name }), message, t('deleteConfirm'), true)) {
       // Close this sheet and the group's screen behind it.
       router.dismissAll();
       deleteGroup(group.id);
@@ -96,14 +98,14 @@ export default function EditGroupSheet() {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <SheetHeader title={group ? 'Edita el grup' : 'Nou grup'} onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
+      <SheetHeader title={group ? t('editTitle') : t('newTitle')} onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
 
       <FieldGroup>
         <TextField
-          label="Nom"
+          label={t('name')}
           value={name}
           onChangeText={setName}
-          placeholder="Colla del dinar, Viatge…"
+          placeholder={t('namePlaceholder')}
           autoCapitalize="sentences"
           autoFocus={!group}
           last
@@ -112,16 +114,16 @@ export default function EditGroupSheet() {
 
       <View style={{ gap: space.sm }}>
         <AppText variant="captionStrong" color={colors.textMuted}>
-          Persones · {memberCount + 1} amb tu
+          {t('peopleWithYou', { count: memberCount + 1 })}
         </AppText>
 
         <View style={styles.addRow}>
           <TextInput
             value={newName}
             onChangeText={setNewName}
-            placeholder="Afegeix una persona nova"
+            placeholder={t('addPlaceholder')}
             placeholderTextColor={colors.textFaint}
-            accessibilityLabel="Nom d’una persona nova"
+            accessibilityLabel={t('newPersonA11y')}
             autoCapitalize="words"
             returnKeyType="done"
             onSubmitEditing={addNewPerson}
@@ -131,7 +133,7 @@ export default function EditGroupSheet() {
             onPress={addNewPerson}
             disabled={!newName.trim()}
             accessibilityRole="button"
-            accessibilityLabel="Afegeix"
+            accessibilityLabel={t('add')}
             style={[styles.addButton, !newName.trim() && { opacity: 0.4 }]}>
             <Icon name="personAdd" size={18} color={colors.onAccent} />
           </Pressable>
@@ -140,7 +142,7 @@ export default function EditGroupSheet() {
         {newPeople.length > 0 || sorted.length > 0 ? (
           <ListGroup>
             {newPeople.map((n) => (
-              <MemberRow key={`new:${n}`} name={n} selected subtitle="Nova" onPress={() => setNewPeople((p) => p.filter((x) => x !== n))} />
+              <MemberRow key={`new:${n}`} name={n} selected subtitle={t('newTag')} onPress={() => setNewPeople((p) => p.filter((x) => x !== n))} />
             ))}
             {sorted.map((c) => (
               <MemberRow key={c.id} name={c.name} selected={members.includes(c.id)} onPress={() => toggle(c.id)} />
@@ -149,13 +151,13 @@ export default function EditGroupSheet() {
         ) : null}
         {sorted.length === 0 && newPeople.length === 0 ? (
           <AppText variant="small" color={colors.textMuted}>
-            Escriu el nom dels amics que formen el grup.
+            {t('emptyHint')}
           </AppText>
         ) : null}
       </View>
 
-      <Button label={group ? 'Desa el grup' : 'Crea el grup'} onPress={save} disabled={!canSave} />
-      {group ? <Button label="Esborra el grup" variant="danger" icon="trash" onPress={onDelete} /> : null}
+      <Button label={group ? t('save') : t('create')} onPress={save} disabled={!canSave} />
+      {group ? <Button label={t('delete')} variant="danger" icon="trash" onPress={onDelete} /> : null}
     </ScrollView>
   );
 }

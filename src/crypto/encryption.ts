@@ -7,6 +7,7 @@
 import * as Crypto from 'expo-crypto';
 import { useSyncExternalStore } from 'react';
 
+import { t } from '@/i18n/messages/crypto';
 import { supabase } from '@/lib/supabase';
 
 import { base64ToBytes, bytesToBase64 } from './encoding';
@@ -53,7 +54,7 @@ let active: { userId: string; keyId: string; codec: Codec } | null = null;
 const awaitingNewKey = new Set<string>();
 
 function client() {
-  if (!supabase) throw new Error('Els comptes no estan configurats en aquesta versió.');
+  if (!supabase) throw new Error(t('accountsDisabled'));
   return supabase;
 }
 
@@ -153,7 +154,7 @@ export function newAccountKey(userId: string): PendingCode {
 /** Unlocks this device with the recovery code. False when the code isn't the right one. */
 export async function unlockWithCode(userId: string, code: string): Promise<boolean> {
   const server = await fetchServerKey(userId);
-  if (server === 'unavailable' || server === null) throw new Error('Aquest compte no té cap clau de xifratge.');
+  if (server === 'unavailable' || server === null) throw new Error(t('noAccountKey'));
   const dek = await unwrapDek(provider, server.wrapped_dek, code, userId, server.key_id);
   if (!dek) return false;
   await keep(userId, server.key_id, dek);
@@ -167,7 +168,7 @@ export async function unlockWithCode(userId: string, code: string): Promise<bool
 export async function newRecoveryCodeFor(userId: string): Promise<PendingCode> {
   const local = await loadKey(userId);
   if (!local || active?.userId !== userId || active.keyId !== local.keyId) {
-    throw new Error('Aquest dispositiu no té la clau desbloquejada.');
+    throw new Error(t('deviceLocked'));
   }
   const dek = base64ToBytes(local.dek);
   const code = newRecoveryCode(provider);
@@ -183,7 +184,7 @@ export async function newRecoveryCodeFor(userId: string): Promise<PendingCode> {
         .select('key_id');
       if (error) throw error;
       // No row: the account was reset from another device meanwhile.
-      if (!data || data.length === 0) throw new Error('La clau del compte ha canviat. Torna-ho a provar.');
+      if (!data || data.length === 0) throw new Error(t('keyChanged'));
       return 'ok';
     },
   };

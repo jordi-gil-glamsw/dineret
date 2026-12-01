@@ -17,6 +17,8 @@ import { centsToInput, parseAmount } from '@/domain/money';
 import { PAYMENT_METHOD_LABELS, type Contact, type Movement, type PaymentMethod, type Wallet } from '@/domain/types';
 import { walletField, walletOf } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
+import { t } from '@/i18n/messages/movement';
+import { t as tn } from '@/i18n/messages/newMovement';
 import { confirm } from '@/lib/dialogs';
 import { deleteMovement, updateMovement, useContact, useMovement } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -36,9 +38,9 @@ export default function EditMovementSheet() {
   if (!movement || !contact) {
     return (
       <View style={[styles.root, styles.content, { paddingBottom: insets.bottom }]}>
-        <SheetHeader title="Moviment" onCancel={() => router.back()} />
+        <SheetHeader title={t('title')} onCancel={() => router.back()} />
         <AppText variant="body" color={colors.textMuted}>
-          Aquest moviment ja no existeix.
+          {t('notFound')}
         </AppText>
       </View>
     );
@@ -91,8 +93,8 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
   };
 
   const remove = async () => {
-    const what = isDebt ? 'Aquest deute' : 'Aquest pagament';
-    if (await confirm('Esborrar el moviment', `${what} desapareixerà i el saldo es recalcularà.`, 'Esborra', true)) {
+    const message = isDebt ? t('deleteDebtMessage') : t('deletePaymentMessage');
+    if (await confirm(t('deleteTitle'), message, t('deleteConfirm'), true)) {
       deleteMovement(movement.id);
       router.back();
     }
@@ -107,7 +109,7 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
       <SheetHeader
-        title={isDebt ? 'Edita el deute' : 'Edita el pagament'}
+        title={isDebt ? t('editDebt') : t('editPayment')}
         onCancel={() => router.back()}
         onConfirm={save}
         confirmDisabled={!canSave}
@@ -115,17 +117,17 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
 
       {isDebt ? (
         <SegmentedControl
-          accessibilityLabel="Qui deu a qui"
+          accessibilityLabel={t('directionA11y')}
           value={direction}
           onChange={setDirection}
           options={[
-            { value: 'owed', label: `${firstName} em deu` },
-            { value: 'owe', label: `Dec a ${firstName}` },
+            { value: 'owed', label: t('owesMe', { name: firstName }) },
+            { value: 'owe', label: t('iOwe', { name: firstName }) },
           ]}
         />
       ) : (
         <AppText variant="caption" color={colors.textMuted} style={styles.center}>
-          {movement.direction === 'in' ? `Pagament de ${contact.name}` : `Pagament a ${contact.name}`}
+          {movement.direction === 'in' ? t('paymentFrom', { name: contact.name }) : t('paymentTo', { name: contact.name })}
         </AppText>
       )}
 
@@ -136,7 +138,7 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
           placeholder="0,00"
           placeholderTextColor={colors.textFaint}
           keyboardType="decimal-pad"
-          accessibilityLabel="Import en euros"
+          accessibilityLabel={tn('amountA11y')}
           selectTextOnFocus
           style={[styles.amountInput, { color: amountColor }]}
         />
@@ -146,18 +148,18 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
       </View>
       {amountText.length > 0 && amount === null ? (
         <AppText variant="small" color={colors.danger} style={styles.center}>
-          Escriu un import vàlid, per exemple 32,40
+          {tn('invalidAmount', { example: '32,40' })}
         </AppText>
       ) : null}
 
       <FieldGroup>
-        <TextField label="Concepte" value={concept} onChangeText={setConcept} placeholder="Sopar, entrades…" />
-        <TextField label="Nota" value={note} onChangeText={setNote} placeholder="Opcional" multiline />
-        <FieldRow label="Data" last={!isDebt}>
-          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel="Data del moviment" />
+        <TextField label={tn('concept')} value={concept} onChangeText={setConcept} placeholder={tn('conceptPlaceholder')} />
+        <TextField label={tn('note')} value={note} onChangeText={setNote} placeholder={tn('optional')} multiline />
+        <FieldRow label={tn('date')} last={!isDebt}>
+          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel={t('dateA11y')} />
         </FieldRow>
         {isDebt ? (
-          <FieldRow label="Límit" last>
+          <FieldRow label={tn('dueDate')} last>
             <DueDateField value={dueDate} onChange={setDueDate} minimum={date} />
           </FieldRow>
         ) : null}
@@ -166,7 +168,7 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
       {!isDebt ? (
         <View style={{ gap: space.sm }}>
           <AppText variant="captionStrong" color={colors.textMuted}>
-            Mètode
+            {t('method')}
           </AppText>
           <View style={styles.methods}>
             {METHODS.map((m) => (
@@ -181,8 +183,8 @@ function EditForm({ movement, contact }: { movement: Movement; contact: Contact 
       <ReceiptField value={receipt} onChange={setReceipt} />
 
       <View style={{ gap: space.sm }}>
-        <Button label="Desa els canvis" onPress={save} disabled={!canSave} />
-        <Button label="Esborra el moviment" variant="danger" icon="trash" onPress={remove} />
+        <Button label={t('save')} onPress={save} disabled={!canSave} />
+        <Button label={t('delete')} variant="danger" icon="trash" onPress={remove} />
       </View>
     </ScrollView>
   );

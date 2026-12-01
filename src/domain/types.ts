@@ -9,6 +9,8 @@
  *   < 0  → I owe the contact ("li dec")
  */
 
+import { t } from '../i18n/messages/domain.ts';
+
 export type Id = string;
 
 export type Contact = {
@@ -27,9 +29,14 @@ export type Wallet = 'personal' | 'familia';
 /** What the screens show: one wallet or both together. */
 export type WalletView = Wallet | 'all';
 
+/** Getters: the text follows the app language at the moment it's read. */
 export const WALLET_LABELS: Record<Wallet, string> = {
-  personal: 'Personal',
-  familia: 'Família',
+  get personal() {
+    return t('walletPersonal');
+  },
+  get familia() {
+    return t('walletFamily');
+  },
 };
 
 type MovementBase = {
@@ -104,9 +111,18 @@ export type GroupExpense = {
   createdAt: string;
 };
 
+/** Getters: the text follows the app language at the moment it's read. */
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  bizum: 'Bizum',
-  efectiu: 'Efectiu',
-  transferencia: 'Transferència',
-  altres: 'Altres',
+  get bizum() {
+    return t('methodBizum');
+  },
+  get efectiu() {
+    return t('methodCash');
+  },
+  get transferencia() {
+    return t('methodTransfer');
+  },
+  get altres() {
+    return t('methodOther');
+  },
 };

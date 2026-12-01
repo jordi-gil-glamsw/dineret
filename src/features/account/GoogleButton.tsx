@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { t } from '@/i18n/messages/account';
 import { fonts, radius, space, touchTarget } from '@/theme/tokens';
 
 // Google's "light" button: white fill, neutral outline, #1F1F1F label, multicolor G.
@@ -16,12 +17,12 @@ export function GoogleButton({ onPress, disabled }: { onPress: () => void; disab
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel="Continua amb Google"
+      accessibilityLabel={t('continueWithGoogle')}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [styles.base, { opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }]}>
       <Image source={require('../../../assets/images/google-g.svg')} style={styles.logo} contentFit="contain" accessibilityElementsHidden />
       <AppText variant="bodyStrong" color={GOOGLE_LABEL} style={styles.label} numberOfLines={1}>
-        Continua amb Google
+        {t('continueWithGoogle')}
       </AppText>
     </Pressable>
   );

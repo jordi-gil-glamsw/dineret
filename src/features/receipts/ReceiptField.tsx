@@ -6,6 +6,8 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { features } from '@/config/features';
 import { useSession } from '@/features/account/session';
+import { t } from '@/i18n/messages/receipts';
+import { t as tc } from '@/i18n/messages/common';
 import { confirm, notify } from '@/lib/dialogs';
 import { useColors } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -24,12 +26,12 @@ function chooseSource(): Promise<'camera' | 'library' | null> {
   if (!canTakePhoto) return Promise.resolve('library');
   return new Promise((resolve) => {
     Alert.alert(
-      'Foto del tiquet',
+      t('photo'),
       undefined,
       [
-        { text: 'Fes una foto', onPress: () => resolve('camera') },
-        { text: 'Tria de la galeria', onPress: () => resolve('library') },
-        { text: 'Cancel·la', style: 'cancel', onPress: () => resolve(null) },
+        { text: t('takePhoto'), onPress: () => resolve('camera') },
+        { text: t('chooseLibrary'), onPress: () => resolve('library') },
+        { text: tc('cancel'), style: 'cancel', onPress: () => resolve(null) },
       ],
       { cancelable: true, onDismiss: () => resolve(null) },
     );
@@ -55,16 +57,16 @@ export function ReceiptField({ value, onChange }: Props) {
       if (!result) return;
       if ('error' in result) {
         const ok = await confirm(
-          'Sense accés a la càmera',
-          'Permet l’accés a la càmera de Ovia als ajustos del dispositiu.',
-          'Obre els ajustos',
+          t('noCameraTitle'),
+          t('noCameraMessage'),
+          t('openSettings'),
         );
         if (ok) Linking.openSettings();
         return;
       }
       onChange(result.name);
     } catch {
-      notify('No s’ha pogut afegir la foto', 'Torna-ho a provar.');
+      notify(t('addFailed'), t('tryAgain'));
     } finally {
       setBusy(false);
     }
@@ -73,7 +75,7 @@ export function ReceiptField({ value, onChange }: Props) {
   if (blocked) {
     return (
       <AppText variant="caption" color={colors.textMuted}>
-        Inicia sessió per afegir fotos des del web.
+        {t('signInForWeb')}
       </AppText>
     );
   }
@@ -82,7 +84,7 @@ export function ReceiptField({ value, onChange }: Props) {
     return busy ? (
       <ActivityIndicator color={colors.textMuted} style={styles.busy} />
     ) : (
-      <Button label="Afegeix la foto del tiquet" variant="secondary" icon="camera" onPress={pick} />
+      <Button label={t('addPhoto')} variant="secondary" icon="camera" onPress={pick} />
     );
   }
 
@@ -91,12 +93,12 @@ export function ReceiptField({ value, onChange }: Props) {
       <Pressable
         onPress={() => router.push({ pathname: '/tiquet/[name]', params: { name: value } })}
         accessibilityRole="imagebutton"
-        accessibilityLabel="Mostra la foto del tiquet">
+        accessibilityLabel={t('showPhoto')}>
         <ReceiptImage name={value} style={styles.thumb} />
       </Pressable>
       <View style={styles.actions}>
-        <Button label="Canvia" variant="secondary" onPress={pick} disabled={busy} />
-        <Button label="Treu" variant="danger" onPress={() => onChange(undefined)} disabled={busy} />
+        <Button label={t('change')} variant="secondary" onPress={pick} disabled={busy} />
+        <Button label={t('remove')} variant="danger" onPress={() => onChange(undefined)} disabled={busy} />
       </View>
     </View>
   );

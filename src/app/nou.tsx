@@ -18,6 +18,7 @@ import { parseAmount } from '@/domain/money';
 import type { Wallet } from '@/domain/types';
 import { defaultWallet, walletField } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
+import { t } from '@/i18n/messages/newMovement';
 import { addContact, addMovement, useContactsWithBalance, useWalletView } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
@@ -57,7 +58,7 @@ export default function NewMovementSheet() {
       direction,
       contactId: id,
       amountCents: amount,
-      concept: concept.trim() || (direction === 'owed' ? 'Préstec' : 'Deute'),
+      concept: concept.trim() || (direction === 'owed' ? t('defaultConceptOwed') : t('defaultConceptOwe')),
       date,
       ...(receipt ? { receipt } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
@@ -75,21 +76,21 @@ export default function NewMovementSheet() {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <SheetHeader title="Nou moviment" onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
+      <SheetHeader title={t('title')} onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
 
       <SegmentedControl
-        accessibilityLabel="Tipus de moviment"
+        accessibilityLabel={t('typeA11y')}
         value={direction}
         onChange={setDirection}
         options={[
-          { value: 'owed', label: 'Em deuen' },
-          { value: 'owe', label: 'Dec' },
+          { value: 'owed', label: t('owedOption') },
+          { value: 'owe', label: t('oweOption') },
         ]}
       />
 
       <View style={styles.amountBox}>
         <AppText variant="caption" color={colors.textMuted}>
-          {direction === 'owed' ? 'Quant et deuen?' : 'Quant deus?'}
+          {direction === 'owed' ? t('howMuchOwed') : t('howMuchOwe')}
         </AppText>
         <View style={styles.amountRow}>
           <TextInput
@@ -98,7 +99,7 @@ export default function NewMovementSheet() {
             placeholder="0,00"
             placeholderTextColor={colors.textFaint}
             keyboardType="decimal-pad"
-            accessibilityLabel="Import en euros"
+            accessibilityLabel={t('amountA11y')}
             autoFocus
             style={[styles.amountInput, { color: amountColor }]}
           />
@@ -108,14 +109,14 @@ export default function NewMovementSheet() {
         </View>
         {amountText.length > 0 && amount === null ? (
           <AppText variant="small" color={colors.danger}>
-            Escriu un import vàlid, per exemple 32,40
+            {t('invalidAmount', { example: '32,40' })}
           </AppText>
         ) : null}
       </View>
 
       <View style={{ gap: space.sm }}>
         <AppText variant="captionStrong" color={colors.textMuted}>
-          Persona
+          {t('person')}
         </AppText>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people} keyboardShouldPersistTaps="handled">
           <Pressable
@@ -124,12 +125,12 @@ export default function NewMovementSheet() {
               setContactId(undefined);
             }}
             accessibilityRole="button"
-            accessibilityLabel="Nova persona"
+            accessibilityLabel={t('newPersonA11y')}
             accessibilityState={{ selected: creatingNew }}
             style={[styles.personTile, styles.newTile, creatingNew && styles.personSelected]}>
             <Icon name="personAdd" size={20} color={creatingNew ? colors.accentText : colors.textMuted} />
             <AppText variant="small" color={colors.textMuted}>
-              Nova
+              {t('newPerson')}
             </AppText>
           </Pressable>
           {people.map((p) => {
@@ -157,14 +158,14 @@ export default function NewMovementSheet() {
 
       <FieldGroup>
         {creatingNew ? (
-          <TextField label="Nom" value={newName} onChangeText={setNewName} placeholder="Nom de la persona" autoCapitalize="words" />
+          <TextField label={t('name')} value={newName} onChangeText={setNewName} placeholder={t('namePlaceholder')} autoCapitalize="words" />
         ) : null}
-        <TextField label="Concepte" value={concept} onChangeText={setConcept} placeholder="Sopar, entrades…" />
-        <TextField label="Nota" value={note} onChangeText={setNote} placeholder="Opcional" multiline />
-        <FieldRow label="Data">
-          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel="Data del deute" />
+        <TextField label={t('concept')} value={concept} onChangeText={setConcept} placeholder={t('conceptPlaceholder')} />
+        <TextField label={t('note')} value={note} onChangeText={setNote} placeholder={t('optional')} multiline />
+        <FieldRow label={t('date')}>
+          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel={t('dateA11y')} />
         </FieldRow>
-        <FieldRow label="Límit" last>
+        <FieldRow label={t('dueDate')} last>
           <DueDateField value={dueDate} onChange={setDueDate} minimum={date} />
         </FieldRow>
       </FieldGroup>
@@ -173,7 +174,7 @@ export default function NewMovementSheet() {
 
       <ReceiptField value={receipt} onChange={setReceipt} />
 
-      <Button label="Desa el moviment" onPress={save} disabled={!canSave} />
+      <Button label={t('save')} onPress={save} disabled={!canSave} />
     </ScrollView>
   );
 }

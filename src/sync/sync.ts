@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { supabase } from '@/lib/supabase';
 import { features } from '@/config/features';
+import { t } from '@/i18n/messages/sync';
 import { keyForSync } from '@/crypto/encryption';
 import type { Codec } from '@/crypto/envelope';
 import { clearedColumns, openRow, sealRow } from '@/crypto/rows';
@@ -211,5 +212,5 @@ export function syncNow(): Promise<void> {
 /** Like syncNow, but rejects when the round failed (for flows that need the data up to date). */
 export async function syncOrThrow(): Promise<void> {
   await syncNow();
-  if (status.state === 'error') throw new Error(status.error ?? 'No s’ha pogut sincronitzar.');
+  if (status.state === 'error') throw new Error(status.error ?? t('syncFailed'));
 }

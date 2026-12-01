@@ -1,14 +1,15 @@
 import { useState } from 'react';
 
 import { addDays, todayISO } from '@/domain/dates';
+import { t } from '@/i18n/messages/components';
 
 import { Chip } from './Chip';
 import { DateField } from './DateField';
 
 const PRESETS = [
-  { label: '1 setmana', days: 7 },
-  { label: '2 setmanes', days: 14 },
-  { label: '1 mes', days: 30 },
+  { label: () => t('oneWeek'), days: 7 },
+  { label: () => t('twoWeeks'), days: 14 },
+  { label: () => t('oneMonth'), days: 30 },
 ];
 
 type Props = {
@@ -28,7 +29,7 @@ export function DueDateField({ value, onChange, minimum }: Props) {
   return (
     <>
       <Chip
-        label="Sense límit"
+        label={t('noLimit')}
         selected={!custom && value === undefined}
         onPress={() => {
           setCustom(false);
@@ -40,7 +41,7 @@ export function DueDateField({ value, onChange, minimum }: Props) {
         return (
           <Chip
             key={p.days}
-            label={p.label}
+            label={p.label()}
             selected={!custom && value === date}
             onPress={() => {
               setCustom(false);
@@ -50,7 +51,7 @@ export function DueDateField({ value, onChange, minimum }: Props) {
         );
       })}
       <Chip
-        label="Una altra…"
+        label={t('otherDate')}
         selected={custom}
         onPress={() => {
           setCustom(true);
@@ -58,7 +59,7 @@ export function DueDateField({ value, onChange, minimum }: Props) {
         }}
       />
       {custom && value !== undefined ? (
-        <DateField value={value} onChange={onChange} minimum={minimum} accessibilityLabel="Data límit" />
+        <DateField value={value} onChange={onChange} minimum={minimum} accessibilityLabel={t('dueDate')} />
       ) : null}
     </>
   );

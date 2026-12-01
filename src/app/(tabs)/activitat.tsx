@@ -10,6 +10,7 @@ import { monthSummary, sortNewestFirst } from '@/domain/balances';
 import { formatDayHeading, formatMonth } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import type { Movement } from '@/domain/types';
+import { t } from '@/i18n/messages/activity';
 import { useContacts, useMovements } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { radius, space, touchTarget } from '@/theme/tokens';
@@ -58,29 +59,29 @@ export default function ActivityScreen() {
   }, [movements, cursor]);
 
   return (
-    <Screen title="Activitat">
+    <Screen title={t('title')}>
       <WalletSwitcher />
       <View style={styles.monthNav}>
-        <Pressable onPress={() => shift(-1)} accessibilityRole="button" accessibilityLabel="Mes anterior" style={styles.navButton}>
+        <Pressable onPress={() => shift(-1)} accessibilityRole="button" accessibilityLabel={t('previousMonth')} style={styles.navButton}>
           <Icon name="back" size={18} color={colors.textMuted} />
         </Pressable>
         <AppText variant="bodyStrong" accessibilityRole="header">
           {formatMonth(cursor.year, cursor.month)}
         </AppText>
-        <Pressable onPress={() => shift(1)} accessibilityRole="button" accessibilityLabel="Mes següent" style={styles.navButton}>
+        <Pressable onPress={() => shift(1)} accessibilityRole="button" accessibilityLabel={t('nextMonth')} style={styles.navButton}>
           <Icon name="chevronRight" size={18} color={colors.textMuted} />
         </Pressable>
       </View>
 
       <View style={styles.grid}>
-        <Stat label="Nous deutes a favor" value={formatMoney(summary.newOwedToMe)} color={colors.owedToMe} />
-        <Stat label="Nous deutes en contra" value={formatMoney(summary.newIOwe)} color={colors.iOwe} />
-        <Stat label="T'han retornat" value={formatMoney(summary.receivedBack)} />
-        <Stat label="Has retornat" value={formatMoney(summary.paidBack)} />
+        <Stat label={t('newOwedToMe')} value={formatMoney(summary.newOwedToMe)} color={colors.owedToMe} />
+        <Stat label={t('newIOwe')} value={formatMoney(summary.newIOwe)} color={colors.iOwe} />
+        <Stat label={t('receivedBack')} value={formatMoney(summary.receivedBack)} />
+        <Stat label={t('paidBack')} value={formatMoney(summary.paidBack)} />
       </View>
 
       {groups.length === 0 ? (
-        <EmptyState title="Sense moviments" message="Aquest mes no hi ha cap moviment." />
+        <EmptyState title={t('emptyTitle')} message={t('emptyMessage')} />
       ) : (
         groups.map(([day, items]) => (
           <View key={day}>

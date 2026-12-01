@@ -3,6 +3,8 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import type { Reminder } from '@/domain/reminders';
+import { t as td } from '@/i18n/messages/domain';
+import { t } from '@/i18n/messages/reminders';
 
 const CHANNEL_ID = 'reminders';
 
@@ -27,8 +29,8 @@ export async function configureNotifications(): Promise<void> {
   if (Platform.OS === 'android') {
     // Must exist before asking for permission on Android 13+.
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Recordatoris de deutes',
-      description: 'Avisos el dia de la data límit',
+      name: t('channelName'),
+      description: t('channelDescription'),
       // eslint-disable-next-line import/namespace -- re-exported via `export *` from a .types file; tsc checks it
       importance: Notifications.AndroidImportance.DEFAULT,
     });
@@ -82,8 +84,8 @@ export async function sendTestReminder(reminder?: Pick<Reminder, 'title' | 'body
   await configureNotifications();
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: reminder?.title ?? 'La Laia et deu 32,40 €',
-      body: reminder?.body ?? 'Avui és la data límit que vau acordar.',
+      title: reminder?.title ?? t('sampleTitle'),
+      body: reminder?.body ?? td('reminderBody'),
       data: { url: reminder?.url ?? '/' },
     },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: CHANNEL_ID },

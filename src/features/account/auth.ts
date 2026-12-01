@@ -1,4 +1,5 @@
 import { forgetEncryptionKey } from '@/crypto/encryption';
+import { t } from '@/i18n/messages/account';
 import { supabase } from '@/lib/supabase';
 import { clearAccountData, readLocalData } from '@/store/store';
 import { hasLocalChanges } from '@/sync/merge';
@@ -9,20 +10,20 @@ import { authRedirectUrl } from './oauth';
 export { AuthCancelled } from './errors';
 
 function client() {
-  if (!supabase) throw new Error('Els comptes no estan configurats en aquesta versió.');
+  if (!supabase) throw new Error(t('notConfigured'));
   return supabase;
 }
 
-/** User-facing (Catalan) message for an auth or network error. */
+/** User-facing (localized) message for an auth or network error. */
 export function authErrorMessage(e: unknown): string {
   const message = e instanceof Error ? e.message : String(e);
   const lower = message.toLowerCase();
-  if (lower.includes('network') || lower.includes('fetch')) return 'No hi ha connexió. Torna-ho a provar.';
-  if (lower.includes('expired') || lower.includes('invalid')) return 'El codi no és correcte o ha caducat.';
+  if (lower.includes('network') || lower.includes('fetch')) return t('errorNetwork');
+  if (lower.includes('expired') || lower.includes('invalid')) return t('errorCode');
   if (lower.includes('rate limit') || lower.includes('security purposes')) {
-    return 'Has demanat massa codis seguits. Espera un minut i torna-ho a provar.';
+    return t('errorRateLimit');
   }
-  if (lower.includes('email')) return 'Revisa l’adreça de correu.';
+  if (lower.includes('email')) return t('errorEmail');
   return message;
 }
 

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatMoney } from '@/domain/money';
+import { t } from '@/i18n/messages/components';
 import { useColors } from '@/theme/theme';
 import { balanceColor, space } from '@/theme/tokens';
 
@@ -16,9 +17,9 @@ type Props = {
 };
 
 export function balanceLabel(balance: number): string {
-  if (balance > 0) return 'et deu';
-  if (balance < 0) return 'li deus';
-  return 'al dia';
+  if (balance > 0) return t('balanceOwesYou');
+  if (balance < 0) return t('balanceYouOwe');
+  return t('balanceSettled');
 }
 
 /** A person with their balance. Has no background: place it inside a ListGroup. */

@@ -5,6 +5,7 @@ import { signedEffect } from '@/domain/balances';
 import { formatShortDate } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { PAYMENT_METHOD_LABELS, type Movement } from '@/domain/types';
+import { t } from '@/i18n/messages/components';
 import { useColors } from '@/theme/theme';
 import { radius, space, type Palette } from '@/theme/tokens';
 
@@ -13,8 +14,8 @@ import { Icon, type IconName } from './Icon';
 
 /** Human description of what the movement means, e.g. "et deu", "li has pagat". */
 export function describeMovement(m: Movement): string {
-  if (m.kind === 'debt') return m.direction === 'owed' ? 'Et deu' : 'Li deus';
-  return `${m.direction === 'in' ? 'T’ha pagat' : 'Li has pagat'} · ${PAYMENT_METHOD_LABELS[m.method]}`;
+  if (m.kind === 'debt') return m.direction === 'owed' ? t('owesYou') : t('youOwe');
+  return `${m.direction === 'in' ? t('paidYou') : t('youPaid')} · ${PAYMENT_METHOD_LABELS[m.method]}`;
 }
 
 /** Opens the edit sheet: the movement itself, or the group expense it comes from. */
@@ -51,7 +52,7 @@ export function MovementRow({ movement, subtitle, onPress, onLongPress }: Props)
       onLongPress={onLongPress}
       disabled={!onPress && !onLongPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityHint={onPress ? 'Obre el moviment per editar-lo' : onLongPress ? 'Mantén premut per esborrar' : undefined}
+      accessibilityHint={onPress ? t('openMovementHint') : onLongPress ? t('longPressDeleteHint') : undefined}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
       <View style={[styles.icon, { backgroundColor: tile }]}>
         <Icon name={icon} size={18} color={fg} />

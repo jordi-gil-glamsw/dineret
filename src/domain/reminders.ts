@@ -1,6 +1,7 @@
 import { balancesByContact } from './balances.ts';
 import { formatMoney } from './money.ts';
 import type { Contact, Id, Movement } from './types.ts';
+import { t } from '../i18n/messages/domain.ts';
 
 /** Reminders fire at this local hour on the due date. */
 export const REMINDER_HOUR = 10;
@@ -59,8 +60,8 @@ export function planReminders(contacts: Contact[], movements: Movement[], now: D
         contactId: contact.id,
         dueDate,
         fireAt,
-        title: balance > 0 ? `${contact.name} et deu ${amount}` : `Deus ${amount} a ${contact.name}`,
-        body: 'Avui és la data límit que vau acordar.',
+        title: t(balance > 0 ? 'reminderOwed' : 'reminderOwe', { name: contact.name, amount }),
+        body: t('reminderBody'),
         url: `/persona/${contact.id}`,
       });
     }

@@ -4,6 +4,9 @@ import { describe, it } from 'node:test';
 
 import { planReminders, upcomingDueDates } from './reminders.ts';
 import type { Contact, Movement } from './types.ts';
+import { setLocale } from '../i18n/core.ts';
+
+setLocale('ca');
 
 const laia: Contact = { id: 'laia', name: 'Laia', createdAt: '2026-11-01T00:00:00.000Z' };
 const pau: Contact = { id: 'pau', name: 'Pau', createdAt: '2026-11-01T00:00:00.000Z' };
@@ -75,6 +78,23 @@ describe('planReminders', () => {
       ],
     );
     assert.equal(plan[0].fireAt.getHours(), 10);
+  });
+
+  it('writes the messages in the app language', () => {
+    const movs = [debt('laia', 'owed', 5000, '2026-11-30'), debt('pau', 'owe', 4500, '2026-11-24')];
+    try {
+      setLocale('es');
+      assert.deepEqual(
+        planReminders([laia, pau], movs, now).map((r) => r.title),
+        ['Debes 45,00 € a Pau', 'Laia te debe 50,00 €'],
+      );
+      setLocale('en');
+      const plan = planReminders([laia, pau], movs, now);
+      assert.deepEqual(plan.map((r) => r.title), ['You owe Pau 45,00 €', 'Laia owes you 50,00 €']);
+      assert.equal(plan[0].body, 'Today is the due date you agreed on.');
+    } finally {
+      setLocale('ca');
+    }
   });
 
   it('keeps today until 10:00 and skips it afterwards', () => {

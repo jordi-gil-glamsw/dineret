@@ -17,6 +17,8 @@ import { exactDifference, expenseMovements, expenseProblem, expenseShareMessage,
 import { centsToInput, formatMoney, parseAmount } from '@/domain/money';
 import type { GroupExpense, Wallet } from '@/domain/types';
 import { defaultWallet, walletField, walletOf } from '@/domain/wallets';
+import { t } from '@/i18n/messages/expense';
+import { t as tn } from '@/i18n/messages/newMovement';
 import { confirm, shareText } from '@/lib/dialogs';
 import { addExpense, deleteExpense, updateExpense, useContacts, useExpense, useGroup, useWalletView } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -26,9 +28,9 @@ type Split = 'equal' | 'exact';
 
 const PROBLEMS = {
   amount: null, // the amount field shows its own hint
-  nobody: 'Marca qui hi era.',
+  nobody: 'problemNobody',
   sum: null, // shown with the exact amounts
-  notMine: 'Ovia només guarda els teus deutes i aquesta despesa no en crea cap. Si hi eres, marca’t a «Qui hi era?».',
+  notMine: 'problemNotMine',
 } as const;
 
 /** New group expense (?grup=) or edit one (?id=). Split in equal parts or by exact amounts. */
@@ -67,9 +69,9 @@ export default function ExpenseSheet() {
   if (!group || (params.id && !existing)) {
     return (
       <View style={[styles.root, styles.content]}>
-        <SheetHeader title="Despesa" onCancel={() => router.back()} />
+        <SheetHeader title={t('title')} onCancel={() => router.back()} />
         <AppText variant="body" color={colors.textMuted}>
-          Aquesta despesa ja no existeix.
+          {t('notFound')}
         </AppText>
       </View>
     );
@@ -88,6 +90,7 @@ export default function ExpenseSheet() {
     ...(split === 'exact' ? { split: 'exact' as const, shares: exactShares } : {}),
   };
   const problem = expenseProblem(draft);
+  const problemKey = problem ? PROBLEMS[problem] : null;
   const canSave = problem === null;
   const shares = expenseShares(draft);
   const difference = split === 'exact' ? exactDifference(draft) : 0;
@@ -95,7 +98,7 @@ export default function ExpenseSheet() {
     ...draft,
     id: existing?.id ?? '',
     groupId: group.id,
-    concept: concept.trim() || 'Despesa',
+    concept: concept.trim() || t('defaultConcept'),
     date,
     createdAt: existing?.createdAt ?? '',
   };
@@ -104,15 +107,15 @@ export default function ExpenseSheet() {
   const iOwe = debts.filter((d) => d.direction === 'owe').reduce((s, d) => s + d.amountCents, 0);
 
   const toggle = (who: string) => setSelected((s) => (s.includes(who) ? s.filter((x) => x !== who) : [...s, who]));
-  const label = (who: string | null) => (who === null || who === ME ? 'Tu' : (names.get(who) ?? '—'));
+  const label = (who: string | null) => (who === null || who === ME ? t('you') : (names.get(who) ?? '—'));
 
   const changeSplit = (next: Split) => {
     if (next === 'exact') {
       // Start from the equal parts, so only the differences need typing.
       const equal = expenseShares({ ...draft, split: 'equal' });
-      setExactText((t) => ({
+      setExactText((prev) => ({
         ...Object.fromEntries([...equal].map(([p, cents]) => [p, amount > 0 ? centsToInput(cents) : ''])),
-        ...Object.fromEntries(Object.entries(t).filter(([, v]) => v.trim() !== '')),
+        ...Object.fromEntries(Object.entries(prev).filter(([, v]) => v.trim() !== '')),
       }));
     }
     setSplit(next);
@@ -122,7 +125,7 @@ export default function ExpenseSheet() {
     if (!canSave) return;
     const fields = {
       groupId: group.id,
-      concept: concept.trim() || 'Despesa',
+      concept: concept.trim() || t('defaultConcept'),
       amountCents: amount,
       date,
       paidBy,
@@ -146,7 +149,7 @@ export default function ExpenseSheet() {
 
   const onDelete = async () => {
     if (!existing) return;
-    if (await confirm('Esborrar la despesa', `«${existing.concept}» · ${formatMoney(existing.amountCents)}. Els deutes que generava desapareixeran.`, 'Esborra', true)) {
+    if (await confirm(t('deleteTitle'), t('deleteMessage', { concept: existing.concept, amount: formatMoney(existing.amountCents) }), t('deleteConfirm'), true)) {
       router.back();
       deleteExpense(existing.id);
     }
@@ -158,11 +161,11 @@ export default function ExpenseSheet() {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <SheetHeader title={existing ? 'Edita la despesa' : 'Nova despesa'} onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
+      <SheetHeader title={existing ? t('editTitle') : t('newTitle')} onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
 
       <View style={styles.amountBox}>
         <AppText variant="caption" color={colors.textMuted}>
-          {group.name} · Quant ha costat?
+          {t('howMuch', { group: group.name })}
         </AppText>
         <View style={styles.amountRow}>
           <TextInput
@@ -171,7 +174,7 @@ export default function ExpenseSheet() {
             placeholder="0,00"
             placeholderTextColor={colors.textFaint}
             keyboardType="decimal-pad"
-            accessibilityLabel="Import total en euros"
+            accessibilityLabel={t('amountA11y')}
             autoFocus={!existing}
             style={styles.amountInput}
           />
@@ -179,16 +182,16 @@ export default function ExpenseSheet() {
         </View>
         {amountText.length > 0 && parseAmount(amountText) === null ? (
           <AppText variant="small" color={colors.danger}>
-            Escriu un import vàlid, per exemple 96,50
+            {tn('invalidAmount', { example: '96,50' })}
           </AppText>
         ) : null}
       </View>
 
       <FieldGroup>
-        <TextField label="Concepte" value={concept} onChangeText={setConcept} placeholder="Dinar, sopar, compra…" />
-        <TextField label="Nota" value={note} onChangeText={setNote} placeholder="Opcional" multiline />
-        <FieldRow label="Data" last>
-          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel="Data de la despesa" />
+        <TextField label={tn('concept')} value={concept} onChangeText={setConcept} placeholder={t('conceptPlaceholder')} />
+        <TextField label={tn('note')} value={note} onChangeText={setNote} placeholder={tn('optional')} multiline />
+        <FieldRow label={tn('date')} last>
+          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel={t('dateA11y')} />
         </FieldRow>
       </FieldGroup>
 
@@ -196,7 +199,7 @@ export default function ExpenseSheet() {
 
       <View style={{ gap: space.sm }}>
         <AppText variant="captionStrong" color={colors.textMuted}>
-          Qui ha pagat?
+          {t('whoPaid')}
         </AppText>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.payers} keyboardShouldPersistTaps="handled">
           {[null, ...pool].map((who) => {
@@ -211,7 +214,7 @@ export default function ExpenseSheet() {
                 style={[styles.payer, isSelected && styles.payerSelected]}>
                 <Avatar name={label(who)} size={32} />
                 <AppText variant="small" numberOfLines={1} style={{ maxWidth: 64 }}>
-                  {who === null ? 'Tu' : label(who).split(' ')[0]}
+                  {who === null ? t('you') : label(who).split(' ')[0]}
                 </AppText>
               </Pressable>
             );
@@ -221,15 +224,15 @@ export default function ExpenseSheet() {
 
       <View style={{ gap: space.sm }}>
         <AppText variant="captionStrong" color={colors.textMuted}>
-          Qui hi era?
+          {t('whoWasThere')}
         </AppText>
         <SegmentedControl
-          accessibilityLabel="Com es reparteix"
+          accessibilityLabel={t('splitA11y')}
           value={split}
           onChange={changeSplit}
           options={[
-            { value: 'equal', label: 'A parts iguals' },
-            { value: 'exact', label: 'Per imports' },
+            { value: 'equal', label: t('splitEqual') },
+            { value: 'exact', label: t('splitExact') },
           ]}
         />
         <View style={styles.list}>
@@ -253,12 +256,12 @@ export default function ExpenseSheet() {
                   <View style={styles.exactBox}>
                     <TextInput
                       value={exactText[who] ?? ''}
-                      onChangeText={(t) => setExactText((x) => ({ ...x, [who]: t }))}
+                      onChangeText={(text) => setExactText((x) => ({ ...x, [who]: text }))}
                       placeholder="0,00"
                       placeholderTextColor={colors.textFaint}
                       keyboardType="decimal-pad"
                       selectTextOnFocus
-                      accessibilityLabel={`Import de ${label(who)}`}
+                      accessibilityLabel={t('personAmountA11y', { name: label(who) })}
                       style={styles.exactInput}
                     />
                     <AppText variant="body" color={colors.textMuted}>
@@ -277,41 +280,41 @@ export default function ExpenseSheet() {
         {split === 'exact' && amount > 0 && difference !== 0 ? (
           <AppText variant="caption" color={colors.danger} accessibilityRole="alert">
             {difference < 0
-              ? `Falten ${formatMoney(-difference)} per arribar a ${formatMoney(amount)}.`
-              : `Sobren ${formatMoney(difference)}: la suma passa de ${formatMoney(amount)}.`}
+              ? t('missing', { difference: formatMoney(-difference), amount: formatMoney(amount) })
+              : t('excess', { difference: formatMoney(difference), amount: formatMoney(amount) })}
           </AppText>
         ) : null}
       </View>
 
-      {problem && PROBLEMS[problem] ? (
+      {problemKey ? (
         <AppText variant="caption" color={colors.danger} accessibilityRole="alert">
-          {PROBLEMS[problem]}
+          {t(problemKey)}
         </AppText>
       ) : canSave ? (
         <View style={styles.summary}>
           {owedToMe > 0 ? (
             <AppText variant="bodyStrong" color={colors.owedToMe}>
-              Et deuen {formatMoney(owedToMe)} entre {debts.length} {debts.length === 1 ? 'persona' : 'persones'}
+              {t('owedToMe', { amount: formatMoney(owedToMe), count: debts.length })}
             </AppText>
           ) : null}
           {iOwe > 0 && paidBy ? (
             <AppText variant="bodyStrong" color={colors.iOwe}>
-              Deus {formatMoney(iOwe)} a {label(paidBy)}
+              {t('iOwe', { amount: formatMoney(iOwe), name: label(paidBy) })}
             </AppText>
           ) : null}
           <AppText variant="small" color={colors.textMuted}>
             {split === 'equal' && shares.size > 1 && amount % shares.size !== 0
-              ? 'Els cèntims que no es poden repartir els assumeix qui ha pagat.'
-              : 'Ho veuràs al saldo de cada persona.'}
+              ? t('leftoverCents')
+              : t('seeBalance')}
           </AppText>
         </View>
       ) : null}
 
-      <Button label={existing ? 'Desa la despesa' : 'Afegeix la despesa'} onPress={save} disabled={!canSave} />
+      <Button label={existing ? t('save') : t('add')} onPress={save} disabled={!canSave} />
       {canSave || existing ? (
-        <Button label="Comparteix amb el grup" icon="share" variant="secondary" onPress={onShare} />
+        <Button label={t('share')} icon="share" variant="secondary" onPress={onShare} />
       ) : null}
-      {existing ? <Button label="Esborra la despesa" variant="danger" icon="trash" onPress={onDelete} /> : null}
+      {existing ? <Button label={t('delete')} variant="danger" icon="trash" onPress={onDelete} /> : null}
     </ScrollView>
   );
 }

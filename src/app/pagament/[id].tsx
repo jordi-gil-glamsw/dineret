@@ -18,6 +18,8 @@ import { centsToInput, formatMoney, parseAmount } from '@/domain/money';
 import { PAYMENT_METHOD_LABELS, type PaymentMethod, type Wallet, type WalletView } from '@/domain/types';
 import { inWallet, walletField } from '@/domain/wallets';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
+import { t as tn } from '@/i18n/messages/newMovement';
+import { t } from '@/i18n/messages/payment';
 import { addMovement, useAllExpenses, useAllMovements, useContact, useContacts, useGroup, useSettings, useWalletView } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
@@ -72,13 +74,13 @@ export default function PaymentSheet() {
   if (!contact || balance === 0) {
     return (
       <View style={[styles.root, styles.content]}>
-        <SheetHeader title="Pagament" onCancel={() => router.back()} />
+        <SheetHeader title={t('title')} onCancel={() => router.back()} />
         {/* With wallets, the other one may still have something pending. */}
         {contact ? <WalletField value={wallet} onChange={setWallet} /> : null}
         <AppText variant="body" color={colors.textMuted}>
           {wallets && contact
-            ? 'No hi ha cap deute pendent amb aquesta persona en aquesta cartera.'
-            : 'No hi ha cap deute pendent amb aquesta persona.'}
+            ? t('nothingPendingInWallet')
+            : t('nothingPending')}
         </AppText>
       </View>
     );
@@ -86,7 +88,7 @@ export default function PaymentSheet() {
 
   const firstName = contact.name.split(' ')[0];
   const theyPay = balance > 0; // they owe me → they pay me
-  const title = theyPay ? `${firstName} et paga` : `Pagues a ${firstName}`;
+  const title = theyPay ? t('theyPay', { name: firstName }) : t('youPay', { name: firstName });
 
   const confirm = () => {
     if (!valid || amount === null) return;
@@ -97,10 +99,10 @@ export default function PaymentSheet() {
       amountCents: amount,
       method,
       concept: group
-        ? `Liquidació · ${group.name}`
+        ? t('conceptSettlement', { group: group.name })
         : theyPay
-          ? `Pagament rebut (${PAYMENT_METHOD_LABELS[method]})`
-          : `Pagament fet (${PAYMENT_METHOD_LABELS[method]})`,
+          ? t('conceptReceived', { method: PAYMENT_METHOD_LABELS[method] })
+          : t('conceptMade', { method: PAYMENT_METHOD_LABELS[method] }),
       ...(group ? { groupId: group.id } : {}),
       ...(wallets ? walletField(wallet) : {}),
       date,
@@ -112,20 +114,20 @@ export default function PaymentSheet() {
 
   const result = !valid
     ? preset === 'other' && amount !== null && amount > outstanding
-      ? `L’import supera el deute (${formatMoney(outstanding)})`
-      : 'Escriu l’import del pagament'
+      ? t('exceedsDebt', { amount: formatMoney(outstanding) })
+      : t('enterAmount')
     : remaining === 0
       ? group
-        ? `Quedareu al dia amb ${firstName} en aquest grup`
-        : `Quedareu al dia amb ${firstName}`
+        ? t('settledInGroup', { name: firstName })
+        : t('settled', { name: firstName })
       : theyPay
-        ? `Encara et deurà ${formatMoney(remaining)}`
-        : `Encara li deuràs ${formatMoney(remaining)}`;
+        ? t('theyWillStillOwe', { amount: formatMoney(remaining) })
+        : t('youWillStillOwe', { amount: formatMoney(remaining) });
 
   const presets: { value: Preset; title: string; label: string }[] = [
-    { value: 'all', title: formatMoney(outstanding, { compact: true }), label: 'Tot' },
-    { value: 'half', title: formatMoney(half, { compact: true }), label: 'La meitat' },
-    { value: 'other', title: '…', label: 'Una altra' },
+    { value: 'all', title: formatMoney(outstanding, { compact: true }), label: t('presetAll') },
+    { value: 'half', title: formatMoney(half, { compact: true }), label: t('presetHalf') },
+    { value: 'other', title: '…', label: t('presetOther') },
   ];
 
   return (
@@ -134,7 +136,7 @@ export default function PaymentSheet() {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <SheetHeader title="Registrar pagament" onCancel={() => router.back()} />
+      <SheetHeader title={t('header')} onCancel={() => router.back()} />
 
       <WalletField
         value={wallet}
@@ -149,7 +151,9 @@ export default function PaymentSheet() {
           {title}
         </AppText>
         <AppText variant="caption" color={colors.textMuted}>
-          {group ? `Pendent de «${group.name}»` : 'Deute pendent'}: {formatMoney(outstanding)}
+          {group
+            ? t('pendingFromGroup', { group: group.name, amount: formatMoney(outstanding) })
+            : t('pendingDebt', { amount: formatMoney(outstanding) })}
         </AppText>
       </View>
 
@@ -164,7 +168,7 @@ export default function PaymentSheet() {
                 if (p.value === 'other' && !otherText) setOtherText(centsToInput(half));
               }}
               accessibilityRole="button"
-              accessibilityLabel={`${p.label} ${p.value === 'other' ? '' : p.title}`}
+              accessibilityLabel={p.value === 'other' ? p.label : `${p.label} ${p.title}`}
               accessibilityState={{ selected }}
               style={[styles.preset, selected && styles.presetSelected]}>
               <AppText variant="amount">{p.title}</AppText>
@@ -182,7 +186,7 @@ export default function PaymentSheet() {
             value={otherText}
             onChangeText={setOtherText}
             keyboardType="decimal-pad"
-            accessibilityLabel="Import del pagament"
+            accessibilityLabel={t('amountA11y')}
             autoFocus
             selectTextOnFocus
             style={styles.otherInput}
@@ -193,7 +197,7 @@ export default function PaymentSheet() {
 
       <View style={{ gap: space.sm }}>
         <AppText variant="captionStrong" color={colors.textMuted}>
-          {theyPay ? 'Com t’ha pagat?' : 'Com li pagues?'}
+          {theyPay ? t('howTheyPaid') : t('howYouPay')}
         </AppText>
         <View style={styles.methods}>
           {METHODS.map((m) => (
@@ -203,10 +207,10 @@ export default function PaymentSheet() {
       </View>
 
       <FieldGroup>
-        <FieldRow label="Data">
-          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel="Data del pagament" />
+        <FieldRow label={tn('date')}>
+          <DateField value={date} onChange={setDate} maximum={today} accessibilityLabel={t('dateA11y')} />
         </FieldRow>
-        <TextField label="Nota" value={note} onChangeText={setNote} placeholder="Opcional" multiline last />
+        <TextField label={tn('note')} value={note} onChangeText={setNote} placeholder={tn('optional')} multiline last />
       </FieldGroup>
 
       <ReceiptField value={receipt} onChange={setReceipt} />
@@ -219,7 +223,7 @@ export default function PaymentSheet() {
       </View>
 
       <Button
-        label={valid && amount !== null ? `Confirma ${formatMoney(amount)}` : 'Confirma el pagament'}
+        label={valid && amount !== null ? t('confirmAmount', { amount: formatMoney(amount) }) : t('confirm')}
         onPress={confirm}
         disabled={!valid}
       />

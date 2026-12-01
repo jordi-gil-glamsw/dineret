@@ -12,6 +12,7 @@ import { SheetHeader } from '@/components/SheetHeader';
 import { GoogleButton } from '@/features/account/GoogleButton';
 import { AuthCancelled, authErrorMessage, sendEmailCode, verifyEmailCode } from '@/features/account/auth';
 import { signInWithGoogle } from '@/features/account/oauth';
+import { t } from '@/i18n/messages/account';
 import { completeOnboarding, readState } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { fonts, radius, space, sheetMaxWidth } from '@/theme/tokens';
@@ -65,17 +66,17 @@ export default function AccountSheet() {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <SheetHeader title="Compte" onCancel={() => router.back()} />
+      <SheetHeader title={t('title')} onCancel={() => router.back()} />
 
       {step === 'choose' ? (
         <>
           <View style={styles.hero}>
             <Image source={require('../../assets/images/logo.svg')} style={styles.logo} contentFit="contain" accessibilityElementsHidden />
             <AppText variant="largeTitle" accessibilityRole="header" style={styles.center}>
-              Guarda-ho al núvol
+              {t('heroTitle')}
             </AppText>
             <AppText variant="body" color={colors.textMuted} style={[styles.center, styles.lead]}>
-              Inicia sessió o crea un compte per tenir les dades a tots els teus dispositius. El que ja tens apuntat aquí s’hi afegirà.
+              {t('heroLead')}
             </AppText>
           </View>
 
@@ -85,23 +86,23 @@ export default function AccountSheet() {
             <View style={styles.divider} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <View style={styles.rule} />
               <AppText variant="small" color={colors.textFaint}>
-                o
+                {t('or')}
               </AppText>
               <View style={styles.rule} />
             </View>
 
-            <Button label="Entra amb el correu" variant="secondary" icon="mail" onPress={() => setStep('email')} disabled={busy} />
+            <Button label={t('withEmail')} variant="secondary" icon="mail" onPress={() => setStep('email')} disabled={busy} />
           </View>
         </>
       ) : (
         <View style={styles.intro}>
           <AppText variant="largeTitle" accessibilityRole="header">
-            {step === 'code' ? 'Revisa el correu' : 'Entra amb el correu'}
+            {step === 'code' ? t('checkEmail') : t('withEmail')}
           </AppText>
           <AppText variant="body" color={colors.textMuted}>
             {step === 'code'
-              ? `Hem enviat un codi a ${email.trim()}. Escriu-lo aquí per entrar.`
-              : 'T’enviarem un codi d’un sol ús: no cal cap contrasenya.'}
+              ? t('codeSent', { email: email.trim() })
+              : t('codeExplain')}
           </AppText>
         </View>
       )}
@@ -110,10 +111,10 @@ export default function AccountSheet() {
         <View style={styles.actions}>
           <FieldGroup>
             <TextField
-              label="Correu"
+              label={t('email')}
               value={email}
               onChangeText={setEmail}
-              placeholder="nom@exemple.cat"
+              placeholder={t('emailPlaceholder')}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -125,8 +126,8 @@ export default function AccountSheet() {
               last
             />
           </FieldGroup>
-          <Button label="Envia’m un codi" onPress={sendCode} disabled={busy || !isEmail(email)} />
-          <Button label="Altres opcions" variant="ghost" onPress={() => setStep('choose')} disabled={busy} />
+          <Button label={t('sendCode')} onPress={sendCode} disabled={busy || !isEmail(email)} />
+          <Button label={t('otherOptions')} variant="ghost" onPress={() => setStep('choose')} disabled={busy} />
         </View>
       ) : null}
 
@@ -134,21 +135,21 @@ export default function AccountSheet() {
         <View style={styles.actions}>
           <TextInput
             value={code}
-            onChangeText={(t) => setCode(t.replace(/\D/g, ''))}
+            onChangeText={(text) => setCode(text.replace(/\D/g, ''))}
             placeholder="000000"
             placeholderTextColor={colors.textFaint}
             keyboardType="number-pad"
             autoComplete="one-time-code"
             textContentType="oneTimeCode"
             maxLength={10}
-            accessibilityLabel="Codi de verificació"
+            accessibilityLabel={t('verificationCode')}
             autoFocus
             style={styles.codeInput}
           />
-          <Button label="Entra" onPress={verify} disabled={busy || !isCode(code)} />
-          <Button label="Torna a enviar el codi" variant="ghost" onPress={sendCode} disabled={busy} />
+          <Button label={t('signIn')} onPress={verify} disabled={busy || !isCode(code)} />
+          <Button label={t('resendCode')} variant="ghost" onPress={sendCode} disabled={busy} />
           <Button
-            label="Canvia el correu"
+            label={t('changeEmail')}
             variant="ghost"
             onPress={() => {
               setCode('');
@@ -168,7 +169,7 @@ export default function AccountSheet() {
       <View style={styles.note}>
         <Icon name="lock" size={14} color={colors.textFaint} style={styles.noteIcon} />
         <AppText variant="small" color={colors.textMuted} style={styles.noteText}>
-          Només tu pots veure les teves dades. Pots eliminar el compte quan vulguis des d’Ajustos.
+          {t('privacyNote')}
         </AppText>
       </View>
     </ScrollView>

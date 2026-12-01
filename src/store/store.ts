@@ -4,6 +4,8 @@ import { balancesByContact, totals } from '@/domain/balances';
 import { expenseMovements } from '@/domain/groups';
 import type { Contact, DebtMovement, Group, GroupExpense, Id, Movement, PaymentMovement, Wallet, WalletView } from '@/domain/types';
 import { inWallet } from '@/domain/wallets';
+import { getLocaleTag } from '@/i18n/core';
+import { t } from '@/i18n/messages/store';
 import { cleanupLocalReceipts, deleteLocalReceipt } from '@/features/receipts/receipts';
 import {
   emptyRecords,
@@ -130,8 +132,8 @@ function setState(update: (s: AppState) => AppState): void {
   else if (!warnedSaveFailed) {
     warnedSaveFailed = true;
     notify(
-      'No s’han pogut desar les dades',
-      'Aquest dispositiu no deixa guardar més dades (pot ser el mode privat o que l’espai és ple). Els canvis d’ara es perdran en tancar l’app si no tens un compte per sincronitzar-los.',
+      t('saveFailedTitle'),
+      t('saveFailedBody'),
     );
   }
   listeners.forEach((l) => l());
@@ -249,7 +251,7 @@ export function useContactsWithBalance() {
     () =>
       contacts
         .map((c) => ({ ...c, balance: balances.get(c.id) ?? 0 }))
-        .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance) || a.name.localeCompare(b.name, 'ca')),
+        .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance) || a.name.localeCompare(b.name, getLocaleTag())),
     [contacts, balances],
   );
 }

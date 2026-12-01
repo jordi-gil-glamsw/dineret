@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { signOut } from '@/features/account/auth';
 import { useSession } from '@/features/account/session';
+import { t } from '@/i18n/messages/sync';
 import { confirm } from '@/lib/dialogs';
 import { completeOnboarding, readLocalData, subscribe } from '@/store/store';
 
@@ -31,14 +32,11 @@ function confirmDroppingOtherAccount(userId: string): Promise<boolean> {
 async function askDroppingOtherAccount(userId: string): Promise<boolean> {
   const other = otherAccountData(readLocalData(), userId);
   if (!other) return true;
-  const loss =
-    other.unsynced > 0
-      ? 'Hi ha canvis que encara no s’han desat a l’altre compte i es perdran.'
-      : 'Continuen desades a l’altre compte.';
+  const loss = other.unsynced > 0 ? t('otherAccountLoss') : t('otherAccountSafe');
   const ok = await confirm(
-    'Dades d’un altre compte',
-    `Aquest dispositiu té dades d’un altre compte. Si continues, s’esborraran d’aquest dispositiu i es carregaran les d’aquest compte. ${loss}\n\nSi cancel·les, es tancarà la sessió i les dades es quedaran com estan.`,
-    'Continua',
+    t('otherAccountTitle'),
+    t('otherAccountBody', { loss }),
+    t('continue'),
     true,
   );
   if (ok) confirmAccountSwitch(userId);

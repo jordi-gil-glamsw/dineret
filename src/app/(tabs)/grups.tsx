@@ -10,13 +10,11 @@ import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { groupBalances, groupNet } from '@/domain/groups';
 import { formatMoney } from '@/domain/money';
 import type { Group } from '@/domain/types';
+import { getLocaleTag } from '@/i18n/core';
+import { t } from '@/i18n/messages/groups';
 import { useContacts, useExpenses, useGroups, useMovements } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { balanceColor, radius, space, touchTarget } from '@/theme/tokens';
-
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
-}
 
 function GroupRow({ group, expenseCount, net }: { group: Group; expenseCount: number; net: number }) {
   const colors = useColors();
@@ -26,7 +24,7 @@ function GroupRow({ group, expenseCount, net }: { group: Group; expenseCount: nu
     <Pressable
       onPress={() => router.push({ pathname: '/grup/[id]', params: { id: group.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${group.name}, ${plural(people, 'persona', 'persones')}`}
+      accessibilityLabel={t('rowA11y', { name: group.name, people: t('people', { count: people }) })}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.75 }]}>
       <View style={styles.icon}>
         <Icon name="group" size={20} color={colors.accentText} />
@@ -36,7 +34,7 @@ function GroupRow({ group, expenseCount, net }: { group: Group; expenseCount: nu
           {group.name}
         </AppText>
         <AppText variant="small" color={colors.textMuted} numberOfLines={1}>
-          {plural(people, 'persona', 'persones')} · {plural(expenseCount, 'despesa', 'despeses')}
+          {t('people', { count: people })} · {t('expenses', { count: expenseCount })}
         </AppText>
       </View>
       <View style={styles.right}>
@@ -44,7 +42,7 @@ function GroupRow({ group, expenseCount, net }: { group: Group; expenseCount: nu
           {formatMoney(net, { sign: 'always', currency: false })}
         </AppText>
         <AppText variant="small" color={colors.textMuted}>
-          {net > 0 ? 'et deuen' : net < 0 ? 'deus' : 'quadrat'}
+          {net > 0 ? t('owedToYou') : net < 0 ? t('youOwe') : t('settled')}
         </AppText>
       </View>
     </Pressable>
@@ -69,16 +67,16 @@ export default function GroupsScreen() {
         const last = own.reduce((max, e) => (e.date > max ? e.date : max), g.createdAt.slice(0, 10));
         return { group: g, expenseCount: own.length, net: groupNet(groupBalances(own, payments, exists)), last };
       })
-      .sort((a, b) => b.last.localeCompare(a.last) || a.group.name.localeCompare(b.group.name, 'ca'));
+      .sort((a, b) => b.last.localeCompare(a.last) || a.group.name.localeCompare(b.group.name, getLocaleTag()));
   }, [groups, expenses, contacts, movements]);
 
   const create = () => router.push('/editar-grup');
 
   return (
     <Screen
-      title="Grups"
+      title={t('title')}
       titleAccessory={
-        <Pressable onPress={create} accessibilityRole="button" accessibilityLabel="Nou grup" style={styles.addButton}>
+        <Pressable onPress={create} accessibilityRole="button" accessibilityLabel={t('newGroup')} style={styles.addButton}>
           <Icon name="add" size={20} color={colors.onAccent} />
         </Pressable>
       }>
@@ -86,9 +84,9 @@ export default function GroupsScreen() {
 
       {rows.length === 0 ? (
         <EmptyState
-          title="Encara no tens cap grup"
-          message="Crea un grup per als dinars amb la colla o un viatge. Apunta qui paga cada despesa i Ovia la reparteix a parts iguals."
-          action={<Button label="Crea un grup" icon="add" onPress={create} style={{ marginTop: space.sm }} />}
+          title={t('emptyTitle')}
+          message={t('emptyMessage')}
+          action={<Button label={t('create')} icon="add" onPress={create} style={{ marginTop: space.sm }} />}
         />
       ) : (
         <View style={styles.list}>
@@ -96,7 +94,7 @@ export default function GroupsScreen() {
             <GroupRow key={r.group.id} group={r.group} expenseCount={r.expenseCount} net={r.net} />
           ))}
           <AppText variant="small" color={colors.textFaint}>
-            L’import és el que queda pendent de cada grup, comptant les liquidacions.
+            {t('footnote')}
           </AppText>
         </View>
       )}

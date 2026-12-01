@@ -4,6 +4,7 @@ import { ActivityIndicator, View, type StyleProp } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
+import { t } from '@/i18n/messages/receipts';
 import { signedReceiptUrl } from '@/sync/receiptStorage';
 import { makeStyles, useColors } from '@/theme/theme';
 
@@ -46,7 +47,7 @@ type Props = {
   accessibilityLabel?: string;
 };
 
-export function ReceiptImage({ name, style, contentFit = 'cover', accessibilityLabel = 'Foto del tiquet' }: Props) {
+export function ReceiptImage({ name, style, contentFit = 'cover', accessibilityLabel = t('photo') }: Props) {
   const { uri, loading } = useReceiptUri(name);
   const colors = useColors();
   const styles = useStyles();
@@ -62,7 +63,7 @@ export function ReceiptImage({ name, style, contentFit = 'cover', accessibilityL
         <>
           <Icon name="photo" size={20} color={colors.textMuted} />
           <AppText variant="small" color={colors.textMuted} style={styles.center}>
-            No disponible
+            {t('unavailable')}
           </AppText>
         </>
       )}

@@ -5,6 +5,7 @@
  * the push order relies on (movements.contact_id, expenses.group_id). Everything else goes
  * into `payload` and its column is sent as null.
  */
+import { t } from '../i18n/messages/crypto.ts';
 import type { Table } from '../sync/merge.ts';
 
 import { utf8Encode } from './encoding.ts';
@@ -80,7 +81,7 @@ export async function openRow(codec: Codec | null, table: Table, row: Row, userI
   if (row.deleted_at) return { row, plain: false };
   const payload = row.payload;
   if (typeof payload !== 'string') return { row, plain: true };
-  if (!codec) throw new Error('Aquest dispositiu no té la clau per llegir les dades del compte.');
+  if (!codec) throw new Error(t('noDeviceKey'));
   const secret = await openJson<Record<string, unknown>>(codec, payload, rowAad(table, row.id, userId), `${table}/${row.id}`);
   return { row: { ...row, ...secret }, plain: false };
 }

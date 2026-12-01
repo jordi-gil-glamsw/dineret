@@ -7,6 +7,7 @@ import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { FieldGroup, TextField } from '@/components/Field';
 import { SheetHeader } from '@/components/SheetHeader';
+import { t } from '@/i18n/messages/contact';
 import { renameContact, useContact } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { sheetMaxWidth, space } from '@/theme/tokens';
@@ -24,9 +25,9 @@ export default function EditContactSheet() {
   if (!contact) {
     return (
       <View style={[styles.root, styles.content]}>
-        <SheetHeader title="Persona" onCancel={() => router.back()} />
+        <SheetHeader title={t('person')} onCancel={() => router.back()} />
         <AppText variant="body" color={colors.textMuted}>
-          Aquesta persona ja no existeix.
+          {t('gone')}
         </AppText>
       </View>
     );
@@ -39,7 +40,7 @@ export default function EditContactSheet() {
     if (!canSave) return;
     const result = renameContact(contact.id, trimmed);
     if (result === 'duplicate') {
-      setError(`Ja tens una persona que es diu «${trimmed}».`);
+      setError(t('duplicate', { name: trimmed }));
       return;
     }
     router.back();
@@ -51,7 +52,7 @@ export default function EditContactSheet() {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <SheetHeader title="Edita la persona" onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
+      <SheetHeader title={t('title')} onCancel={() => router.back()} onConfirm={save} confirmDisabled={!canSave} />
 
       <View style={styles.avatar}>
         <Avatar name={trimmed || contact.name} size={64} />
@@ -59,13 +60,13 @@ export default function EditContactSheet() {
 
       <FieldGroup>
         <TextField
-          label="Nom"
+          label={t('name')}
           value={name}
-          onChangeText={(t) => {
-            setName(t);
+          onChangeText={(text) => {
+            setName(text);
             setError(null);
           }}
-          placeholder="Nom de la persona"
+          placeholder={t('namePlaceholder')}
           autoCapitalize="words"
           returnKeyType="done"
           onSubmitEditing={save}

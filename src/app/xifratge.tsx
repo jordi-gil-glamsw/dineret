@@ -11,6 +11,8 @@ import { useEncryptionStatus } from '@/crypto/encryption';
 import { formatRecoveryCode } from '@/crypto/envelope';
 import { useSession } from '@/features/account/session';
 import { beginNewCode, beginSetup, resetAndBeginSetup, unlock, type PendingCode } from '@/features/encryption/flows';
+import { t } from '@/i18n/messages/encryption';
+import { t as tc } from '@/i18n/messages/common';
 import { confirm, shareText } from '@/lib/dialogs';
 import { syncNow } from '@/sync/sync';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -61,7 +63,7 @@ export default function EncryptionSheet() {
   if (!userId) {
     return (
       <Shell insets={insets.bottom}>
-        <Intro title="Xifratge" text="Inicia sessió per xifrar les dades del teu compte." />
+        <Intro title={t('title')} text={t('signInFirst')} />
       </Shell>
     );
   }
@@ -73,18 +75,18 @@ export default function EncryptionSheet() {
       return (
         <Shell insets={insets.bottom} onCancel={() => setNewCode(null)}>
           <Intro
-            title="El teu codi de recuperació"
-            text="Desa’l en un lloc segur (un gestor de contrasenyes, o en paper). El necessitaràs per veure les dades en un dispositiu nou."
+            title={t('yourCodeTitle')}
+            text={t('yourCodeText')}
           />
           <View style={styles.codeBox}>
-            <AppText selectable style={styles.code} accessibilityLabel={`Codi: ${pending.code.split('').join(' ')}`}>
+            <AppText selectable style={styles.code} accessibilityLabel={t('codeA11y', { code: pending.code.split('').join(' ') })}>
               {pending.code}
             </AppText>
           </View>
-          <Warning text="Ningú més el té, ni nosaltres. Si el perds i no tens cap dispositiu amb la sessió oberta, no podràs recuperar les dades." />
+          <Warning text={t('nobodyElse')} />
           <View style={styles.actions}>
-            <Button label="Desa o comparteix el codi" variant="secondary" icon="share" onPress={() => shareText(`Codi de recuperació d’Ovia: ${pending.code}`)} />
-            <Button label="Ja l’he desat" onPress={() => setNewCode({ ...newCode, step: 'check' })} />
+            <Button label={t('saveOrShare')} variant="secondary" icon="share" onPress={() => shareText(t('shareText', { code: pending.code }))} />
+            <Button label={t('saved')} onPress={() => setNewCode({ ...newCode, step: 'check' })} />
           </View>
         </Shell>
       );
@@ -96,27 +98,27 @@ export default function EncryptionSheet() {
         const result = await pending.commit();
         setNewCode(null);
         if (result === 'exists') {
-          setError('Un altre dispositiu ha activat el xifratge mentrestant. Introdueix el codi que hi vas obtenir.');
+          setError(t('otherDeviceEnabled'));
           return;
         }
-        setDone(purpose === 'setup' ? 'Xifratge activat. Les dades s’estan tornant a desar xifrades.' : 'Codi nou desat. L’anterior ja no funciona.');
+        setDone(purpose === 'setup' ? t('enabledDone') : t('replacedDone'));
       });
     return (
-      <Shell insets={insets.bottom} onCancel={() => setNewCode({ ...newCode, step: 'show' })} cancelLabel="Enrere">
-        <Intro title="Comprova el codi" text="Escriu els 4 últims caràcters del codi que acabes de desar." />
+      <Shell insets={insets.bottom} onCancel={() => setNewCode({ ...newCode, step: 'show' })} cancelLabel={tc('back')}>
+        <Intro title={t('checkTitle')} text={t('checkText')} />
         <TextInput
           value={input}
-          onChangeText={(t) => setInput(t.replace(/[^0-9a-z]/gi, '').slice(0, 4))}
+          onChangeText={(text) => setInput(text.replace(/[^0-9a-z]/gi, '').slice(0, 4))}
           placeholder="XXXX"
           placeholderTextColor={colors.textFaint}
           autoCapitalize="characters"
           autoCorrect={false}
-          accessibilityLabel="Els 4 últims caràcters del codi"
+          accessibilityLabel={t('checkA11y')}
           autoFocus
           style={styles.codeInput}
         />
         <Button
-          label={purpose === 'setup' ? 'Activa el xifratge' : 'Fes servir aquest codi'}
+          label={purpose === 'setup' ? t('enable') : t('useThisCode')}
           onPress={commit}
           disabled={busy || !matches}
         />
@@ -130,24 +132,24 @@ export default function EncryptionSheet() {
   if (status === 'unknown') {
     body = <ActivityIndicator color={colors.textMuted} style={{ marginTop: space.xxl }} />;
   } else if (status === 'unavailable') {
-    body = <Intro title="Xifratge" text="El servidor encara no està preparat per xifrar les dades." />;
+    body = <Intro title={t('title')} text={t('unavailable')} />;
   } else if (status === 'off') {
     body = (
       <>
         <Intro
-          title="Xifra les teves dades"
-          text="Els noms, imports, conceptes i notes es xifraran en aquest dispositiu abans d’enviar-los. Al servidor només hi haurà dades il·legibles: ni nosaltres les podrem veure."
+          title={t('offTitle')}
+          text={t('offText')}
         />
-        <Warning text="Obtindràs un codi de recuperació. Sense el codi no podràs obrir les dades en un dispositiu nou. Un cop activat, el xifratge no es pot desactivar." />
+        <Warning text={t('offWarning')} />
         <Button
-          label="Activa el xifratge"
+          label={t('enable')}
           icon="lock"
           disabled={busy}
           onPress={async () => {
             const ok = await confirm(
-              'Activar el xifratge',
-              'Un cop activat no es pot desactivar. Si perds el codi de recuperació i no tens cap dispositiu amb la sessió oberta, les dades del núvol no es podran recuperar.',
-              'Activa',
+              t('enableConfirmTitle'),
+              t('enableConfirmMessage'),
+              t('enableConfirmAction'),
             );
             if (ok) await run(async () => show(await beginSetup(userId), 'setup'));
           }}
@@ -159,8 +161,8 @@ export default function EncryptionSheet() {
     body = (
       <>
         <Intro
-          title="Introdueix el codi de recuperació"
-          text="Les dades del teu compte estan xifrades. Escriu el codi que vas desar quan vas activar el xifratge per veure-les en aquest dispositiu."
+          title={t('lockedTitle')}
+          text={t('lockedText')}
         />
         <TextInput
           value={input}
@@ -169,29 +171,29 @@ export default function EncryptionSheet() {
           placeholderTextColor={colors.textFaint}
           autoCapitalize="characters"
           autoCorrect={false}
-          accessibilityLabel="Codi de recuperació"
+          accessibilityLabel={t('recoveryCode')}
           style={[styles.codeInput, styles.codeInputLong]}
         />
         <Button
-          label="Desbloqueja"
+          label={t('unlock')}
           onPress={() =>
             run(async () => {
-              if (!code || !(await unlock(userId, code))) throw new Error('El codi no és correcte.');
+              if (!code || !(await unlock(userId, code))) throw new Error(t('wrongCode'));
               setInput('');
-              setDone('Dispositiu desbloquejat. S’estan carregant les dades.');
+              setDone(t('unlocked'));
             })
           }
           disabled={busy || !code}
         />
         <Button
-          label="He perdut el codi"
+          label={t('lostCode')}
           variant="ghost"
           disabled={busy}
           onPress={async () => {
             const ok = await confirm(
-              'Començar de nou',
-              'S’esborraran totes les dades del teu compte al núvol i es crearà un codi nou. Les dades que hi hagi en aquest dispositiu es tornaran a desar. Si tens un altre dispositiu amb la sessió oberta, millor genera-hi un codi nou des d’Ajustos → Xifratge.',
-              'Esborra i comença de nou',
+              t('resetTitle'),
+              t('resetMessage'),
+              t('resetAction'),
               true,
             );
             if (ok) await run(async () => show(await resetAndBeginSetup(userId), 'setup'));
@@ -203,18 +205,18 @@ export default function EncryptionSheet() {
     body = (
       <>
         <Intro
-          title="Dades xifrades"
-          text="Les dades del teu compte es xifren en aquest dispositiu abans d’enviar-les. Al servidor no es poden llegir."
+          title={t('onTitle')}
+          text={t('onText')}
         />
         <Button
-          label="Genera un codi de recuperació nou"
+          label={t('newCode')}
           variant="secondary"
           disabled={busy}
           onPress={async () => {
             const ok = await confirm(
-              'Codi nou',
-              'Es crearà un codi de recuperació nou i l’actual deixarà de funcionar.',
-              'Continua',
+              t('newCodeTitle'),
+              t('newCodeMessage'),
+              t('continue'),
             );
             if (ok) await run(async () => show(await beginNewCode(userId), 'replace'));
           }}
@@ -254,7 +256,7 @@ function Shell({
       contentContainerStyle={[styles.content, { paddingBottom: insets + space.xl }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <SheetHeader title="Xifratge" onCancel={onCancel} cancelLabel={cancelLabel} />
+      <SheetHeader title={t('title')} onCancel={onCancel} cancelLabel={cancelLabel} />
       {children}
     </ScrollView>
   );

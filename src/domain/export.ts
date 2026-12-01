@@ -1,13 +1,14 @@
 import { signedEffect } from './balances';
 import type { Contact, Movement } from './types';
 import { PAYMENT_METHOD_LABELS, WALLET_LABELS } from './types';
+import { t } from '../i18n/messages/domain.ts';
 
 function csvCell(value: string): string {
   return /[";\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
 /**
- * Semicolon-separated CSV (opens correctly in Excel with Catalan/Spanish locale).
+ * Semicolon-separated CSV (opens correctly in Excel with Catalan/Spanish locale). Headers in the app language.
  * withWallet: add a "Cartera" column (personal / family card).
  */
 export function movementsToCsv(
@@ -16,12 +17,21 @@ export function movementsToCsv(
   { withWallet = false }: { withWallet?: boolean } = {},
 ): string {
   const names = new Map(contacts.map((c) => [c.id, c.name]));
-  const header = ['Data', 'Persona', 'Tipus', 'Concepte', 'Mètode', 'Import', 'Efecte sobre el saldo', ...(withWallet ? ['Cartera'] : [])];
+  const header = [
+    t('csvDate'),
+    t('csvPerson'),
+    t('csvType'),
+    t('csvConcept'),
+    t('csvMethod'),
+    t('csvAmount'),
+    t('csvEffect'),
+    ...(withWallet ? [t('csvWallet')] : []),
+  ];
   const rows = movements.map((m) => {
     const type =
       m.kind === 'debt'
-        ? m.direction === 'owed' ? 'Em deu' : 'Li dec'
-        : m.direction === 'in' ? 'Pagament rebut' : 'Pagament fet';
+        ? m.direction === 'owed' ? t('csvOwed') : t('csvOwe')
+        : m.direction === 'in' ? t('csvPaymentIn') : t('csvPaymentOut');
     const method = m.kind === 'payment' ? PAYMENT_METHOD_LABELS[m.method] : '';
     return [
       m.date,

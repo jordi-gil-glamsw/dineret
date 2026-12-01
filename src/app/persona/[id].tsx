@@ -15,6 +15,7 @@ import { formatShortDate, todayISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { upcomingDueDates } from '@/domain/reminders';
 import type { Movement } from '@/domain/types';
+import { t } from '@/i18n/messages/person';
 import { confirm, shareText } from '@/lib/dialogs';
 import { deleteContact, deleteMovement, useContact, useMovements } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -25,12 +26,12 @@ function buildShareMessage(name: string, balance: number, movements: Movement[])
   const amount = formatMoney(balance, { sign: 'never' });
   const head =
     balance > 0
-      ? `Hola ${firstName}! Segons el meu registre em deus ${amount}:`
-      : `Hola ${firstName}! Segons el meu registre et dec ${amount}:`;
+      ? t('shareOwedToMe', { name: firstName, amount })
+      : t('shareIOwe', { name: firstName, amount });
   const lines = sortNewestFirst(movements)
     .slice(0, 10)
     .map((m) => {
-      const verb = m.kind === 'payment' ? ' (pagament)' : '';
+      const verb = m.kind === 'payment' ? t('sharePayment') : '';
       return `• ${formatShortDate(m.date)} · ${m.concept}${verb}: ${formatMoney(m.amountCents)}`;
     });
   return [head, ...lines].join('\n');
@@ -55,21 +56,21 @@ export default function PersonScreen() {
     return (
       <Screen topInset={false}>
         <Stack.Screen options={{ title: '' }} />
-        <EmptyState title="Persona no trobada" message="Potser s'ha esborrat." />
+        <EmptyState title={t('notFound')} message={t('notFoundMessage')} />
       </Screen>
     );
   }
 
-  const label = balance > 0 ? 'Et deu' : balance < 0 ? 'Li deus' : 'Esteu al dia';
+  const label = balance > 0 ? t('owesYou') : balance < 0 ? t('youOwe') : t('settled');
 
   const onDeleteMovement = async (m: Movement) => {
-    if (await confirm('Esborrar moviment', `«${m.concept}» · ${formatMoney(m.amountCents)}`, 'Esborra', true)) {
+    if (await confirm(t('deleteMovementTitle'), `«${m.concept}» · ${formatMoney(m.amountCents)}`, t('deleteAction'), true)) {
       deleteMovement(m.id);
     }
   };
 
   const onDeleteContact = async () => {
-    if (await confirm(`Esborrar ${contact.name}`, 'S’esborraran també tots els seus moviments i deixarà de comptar a les despeses de grup.', 'Esborra', true)) {
+    if (await confirm(t('deleteContactTitle', { name: contact.name }), t('deleteContactMessage'), t('deleteAction'), true)) {
       router.back();
       deleteContact(contact.id);
     }
@@ -84,12 +85,12 @@ export default function PersonScreen() {
             <Pressable
               onPress={() => router.push({ pathname: '/contacte/[id]', params: { id: contact.id } })}
               accessibilityRole="button"
-              accessibilityLabel={`Edita ${contact.name}`}
+              accessibilityLabel={t('editName', { name: contact.name })}
               hitSlop={8}
               // Native headers add their own margin; the web header does not.
               style={Platform.OS === 'web' ? { paddingHorizontal: space.lg } : undefined}>
               <AppText variant="bodyStrong" color={colors.accentText}>
-                Edita
+                {t('edit')}
               </AppText>
             </Pressable>
           ),
@@ -116,10 +117,10 @@ export default function PersonScreen() {
             <ProgressBar ratio={progress.ratio} onHero />
             <View style={styles.progressLabels}>
               <AppText variant="small" color={colors.heroMuted}>
-                Retornat {formatMoney(progress.returned)}
+                {t('returned', { amount: formatMoney(progress.returned) })}
               </AppText>
               <AppText variant="small" color={colors.heroMuted}>
-                Total {formatMoney(progress.total)}
+                {t('total', { amount: formatMoney(progress.total) })}
               </AppText>
             </View>
           </View>
@@ -128,7 +129,7 @@ export default function PersonScreen() {
           <View style={styles.due}>
             <Icon name="calendar" size={16} color={colors.heroMuted} />
             <AppText variant="small" color={colors.heroMuted}>
-              Data límit acordada: {formatShortDate(nextDue)}
+              {t('dueDate', { date: formatShortDate(nextDue) })}
             </AppText>
           </View>
         ) : null}
@@ -136,7 +137,7 @@ export default function PersonScreen() {
 
       <View style={styles.actions}>
         <Button
-          label={balance > 0 ? 'Cobrar' : 'Pagar'}
+          label={balance > 0 ? t('collect') : t('pay')}
           icon="check"
           stacked
           disabled={balance === 0}
@@ -144,7 +145,7 @@ export default function PersonScreen() {
           onPress={() => router.push({ pathname: '/pagament/[id]', params: { id: contact.id } })}
         />
         <Button
-          label="Afegir"
+          label={t('add')}
           icon="add"
           stacked
           variant="secondary"
@@ -152,7 +153,7 @@ export default function PersonScreen() {
           onPress={() => router.push({ pathname: '/nou', params: { contactId: contact.id } })}
         />
         <Button
-          label="Compartir"
+          label={t('share')}
           icon="share"
           stacked
           variant="secondary"
@@ -162,9 +163,9 @@ export default function PersonScreen() {
         />
       </View>
 
-      <SectionHeader title="Moviments" />
+      <SectionHeader title={t('movements')} />
       {movements.length === 0 ? (
-        <EmptyState title="Sense moviments" message="Afegeix el primer deute amb aquesta persona." />
+        <EmptyState title={t('noMovements')} message={t('noMovementsMessage')} />
       ) : (
         <View>
           <ListGroup>
@@ -179,12 +180,12 @@ export default function PersonScreen() {
             ))}
           </ListGroup>
           <AppText variant="small" color={colors.textFaint} style={{ marginTop: space.sm }}>
-            Toca un moviment per editar-lo. Mantén-lo premut per esborrar-lo.
+            {t('hint')}
           </AppText>
         </View>
       )}
 
-      <Button label={`Esborra ${contact.name}`} variant="danger" icon="trash" onPress={onDeleteContact} style={{ marginTop: space.xl }} />
+      <Button label={t('deleteContact', { name: contact.name })} variant="danger" icon="trash" onPress={onDeleteContact} style={{ marginTop: space.xl }} />
     </Screen>
   );
 }

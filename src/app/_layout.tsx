@@ -1,3 +1,6 @@
+// Must run first: sets the app language from the device before any other module renders text.
+import { useDeviceLocale } from '@/i18n/device';
+
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque';
 import { useFonts } from 'expo-font';
@@ -13,6 +16,7 @@ import { RootErrorBoundary } from '@/features/updates/RootErrorBoundary';
 import { useWebUpdateCheck } from '@/features/updates/webUpdates';
 import { useOnboarded, useSettings } from '@/store/store';
 import { SyncManager } from '@/sync/SyncManager';
+import { LOCALE_TAGS } from '@/i18n/core';
 import { useColors, useScheme } from '@/theme/theme';
 import { fonts, type ColorScheme, type Palette } from '@/theme/tokens';
 
@@ -80,6 +84,7 @@ export default function RootLayout() {
     BricolageGrotesque_600SemiBold,
     BricolageGrotesque_700Bold,
   });
+  const locale = useDeviceLocale();
   const onboarded = useOnboarded();
   const isClient = useIsClient();
   useWebUpdateCheck();
@@ -96,6 +101,11 @@ export default function RootLayout() {
   }, [colors.bg]);
 
   useEffect(() => {
+    // The server renders a generic shell; tell the browser the real language once on the client.
+    if (Platform.OS === 'web') document.documentElement.lang = LOCALE_TAGS[locale];
+  }, [locale]);
+
+  useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
 
@@ -106,7 +116,10 @@ export default function RootLayout() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <SyncManager />
       <ReminderManager />
+        {/* Keyed on the language: text is read from the i18n module, not from props, so a change
+            of device language (Android, while running) has to remount the screens. */}
         <Stack
+          key={locale}
           screenOptions={{
             headerStyle: { backgroundColor: colors.bg },
             headerTintColor: colors.text,

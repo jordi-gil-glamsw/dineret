@@ -7,6 +7,7 @@ import { AppLogo } from '@/components/AppLogo';
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
 import { useIsDesktop } from '@/hooks/useIsDesktop';
+import { t as tTabs } from '@/i18n/messages/tabs';
 import { safeBottom } from '@/lib/safeArea';
 import { useOnboarded } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -18,12 +19,12 @@ import { fonts, radius, space } from '@/theme/tokens';
  * a sidebar on desktop, a bottom bar on narrow (phone) browsers.
  */
 
-const TABS: { name: string; href: '/' | '/persones' | '/grups' | '/activitat' | '/ajustos'; label: string; icon: IconName }[] = [
-  { name: 'index', href: '/', label: 'Inici', icon: 'home' },
-  { name: 'persones', href: '/persones', label: 'Persones', icon: 'people' },
-  { name: 'grups', href: '/grups', label: 'Grups', icon: 'group' },
-  { name: 'activitat', href: '/activitat', label: 'Activitat', icon: 'chart' },
-  { name: 'ajustos', href: '/ajustos', label: 'Ajustos', icon: 'settings' },
+const TABS: { name: string; href: '/' | '/persones' | '/grups' | '/activitat' | '/ajustos'; label: 'home' | 'people' | 'groups' | 'activity' | 'settings'; icon: IconName }[] = [
+  { name: 'index', href: '/', label: 'home', icon: 'home' },
+  { name: 'persones', href: '/persones', label: 'people', icon: 'people' },
+  { name: 'grups', href: '/grups', label: 'groups', icon: 'group' },
+  { name: 'activitat', href: '/activitat', label: 'activity', icon: 'chart' },
+  { name: 'ajustos', href: '/ajustos', label: 'settings', icon: 'settings' },
 ];
 
 type ItemProps = Omit<TabTriggerSlotProps, 'ref'> & { label: string; icon: IconName; compact?: boolean };
@@ -69,7 +70,7 @@ export default function WebTabsLayout() {
   const triggers = (compact: boolean) =>
     TABS.map((t) => (
       <TabTrigger key={t.name} name={t.name} asChild>
-        <NavItem label={t.label} icon={t.icon} compact={compact} />
+        <NavItem label={tTabs(t.label)} icon={t.icon} compact={compact} />
       </TabTrigger>
     ));
 

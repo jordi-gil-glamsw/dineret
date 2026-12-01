@@ -12,6 +12,8 @@
  * Every ciphertext is "v1." + base64(iv ‖ ciphertext ‖ tag), authenticated with an AAD that
  * binds it to its place (account, key or row), so blobs can't be swapped around.
  */
+import { t } from '../i18n/messages/crypto.ts';
+
 import { base32Decode, base32Encode, base64ToBytes, bytesToBase64, concatBytes, utf8Decode, utf8Encode } from './encoding.ts';
 
 /** AES-GCM bound to one key. Sealed bytes = iv (12) ‖ ciphertext ‖ tag (16). */
@@ -35,7 +37,7 @@ const FORMAT = 'v1';
 /** Data written by a newer app version (unknown format): this one must not touch it. */
 export class UnsupportedFormatError extends Error {
   constructor(version: string) {
-    super(`Format de xifratge desconegut (${version || 'cap'}). Actualitza l’app.`);
+    super(t('unsupportedFormat', { version: version || t('unsupportedNone') }));
     this.name = 'UnsupportedFormatError';
   }
 }
@@ -43,7 +45,7 @@ export class UnsupportedFormatError extends Error {
 /** Wrong key or tampered data. */
 export class DecryptError extends Error {
   constructor(what: string) {
-    super(`No s’han pogut desxifrar les dades (${what}).`);
+    super(t('decryptFailed', { what }));
     this.name = 'DecryptError';
   }
 }

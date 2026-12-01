@@ -16,6 +16,9 @@ import {
   splitEqually,
 } from './groups.ts';
 import type { GroupExpense, Movement } from './types.ts';
+import { setLocale } from '../i18n/core.ts';
+
+setLocale('ca');
 
 const exists = () => true;
 
@@ -216,5 +219,24 @@ describe('share messages', () => {
       ['Colla · com quedem', '• Anna em deu 25,00 €', '• Jo dec 1,00 € a Pau', '', 'Despeses:', '• 20 nov. Dinar: 100,00 € (vaig pagar jo)'].join('\n'),
     );
     assert.match(groupShareMessage('Colla', [], new Map(), nameOf), /Estem en paus/);
+  });
+
+  it('writes the summary in the app language', () => {
+    const b = new Map([['anna', 2500], ['pau', -100]]);
+    try {
+      setLocale('es');
+      assert.equal(
+        groupShareMessage('Colla', [dinner()], b, nameOf),
+        ['Colla · cómo quedamos', '• Anna me debe 25,00 €', '• Yo debo 1,00 € a Pau', '', 'Gastos:', '• 20 nov. Dinar: 100,00 € (pagué yo)'].join('\n'),
+      );
+      setLocale('en');
+      assert.match(expenseShareMessage(dinner({ paidBy: 'pau' }), nameOf), /Pau paid/);
+      assert.equal(
+        groupShareMessage('Colla', [dinner()], b, nameOf),
+        ['Colla · where we stand', '• Anna owes me 25,00 €', '• I owe Pau 1,00 €', '', 'Expenses:', '• 20 Nov Dinar: 100,00 € (I paid)'].join('\n'),
+      );
+    } finally {
+      setLocale('ca');
+    }
   });
 });

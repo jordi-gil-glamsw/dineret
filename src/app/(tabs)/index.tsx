@@ -13,6 +13,7 @@ import { sortNewestFirst } from '@/domain/balances';
 import { formatMoney } from '@/domain/money';
 import { DesktopHome } from '@/features/desktop/DesktopHome';
 import { useIsDesktop } from '@/hooks/useIsDesktop';
+import { t } from '@/i18n/messages/home';
 import { useContactsWithBalance, useMovements, useTotals } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -48,18 +49,18 @@ function MobileHome() {
       <View style={styles.hero}>
         <View style={styles.heroTop}>
           <AppText variant="captionStrong" color={colors.heroMuted}>
-            Balanç net
+            {t('netBalance')}
           </AppText>
           <View style={styles.badge}>
             <AppText variant="captionStrong" color={colors.onAccent}>
-              {pending.length === 1 ? '1 persona' : `${pending.length} persones`}
+              {t('pendingPeople', { count: pending.length })}
             </AppText>
           </View>
         </View>
         <AppText
           variant="hero"
           color={colors.heroText}
-          accessibilityLabel={`Balanç net ${formatMoney(totals.net, { sign: 'always' })}`}>
+          accessibilityLabel={t('netBalanceA11y', { amount: formatMoney(totals.net, { sign: 'always' }) })}>
           {netInt}
           <AppText variant="hero" color={colors.heroMuted}>
             ,{netDec} €
@@ -69,7 +70,7 @@ function MobileHome() {
         <View style={styles.splitLabels}>
           <View style={styles.splitItem}>
             <AppText variant="caption" color={colors.heroMuted}>
-              Em deuen
+              {t('owedToMe')}
             </AppText>
             <AppText variant="heading" color={colors.heroOwedToMe}>
               {formatMoney(totals.owedToMe)}
@@ -77,7 +78,7 @@ function MobileHome() {
           </View>
           <View style={[styles.splitItem, styles.splitRight]}>
             <AppText variant="caption" color={colors.heroMuted}>
-              Dec
+              {t('iOwe')}
             </AppText>
             <AppText variant="heading" color={colors.heroIOwe}>
               {formatMoney(totals.iOwe)}
@@ -88,13 +89,13 @@ function MobileHome() {
 
       <View style={styles.actions}>
         <Button
-          label="Em deuen"
+          label={t('owedToMe')}
           icon="owedToMe"
           style={styles.action}
           onPress={() => router.push({ pathname: '/nou', params: { direction: 'owed' } })}
         />
         <Button
-          label="Dec"
+          label={t('iOwe')}
           icon="iOwe"
           variant="secondary"
           style={styles.action}
@@ -103,11 +104,11 @@ function MobileHome() {
       </View>
 
       <SectionHeader
-        title="Pendents"
+        title={t('pending')}
         accessory={
           <Link href="/persones">
             <AppText variant="captionStrong" color={colors.accentText}>
-              Veure tots
+              {t('seeAll')}
             </AppText>
           </Link>
         }
@@ -115,8 +116,8 @@ function MobileHome() {
 
       {pending.length === 0 ? (
         <EmptyState
-          title="Tot al dia"
-          message="No tens cap deute pendent. Apunta'n un amb els botons de dalt."
+          title={t('allClearTitle')}
+          message={t('allClearMessage')}
         />
       ) : (
         <ListGroup>

@@ -2,6 +2,7 @@ import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 
 import { planReminders } from '@/domain/reminders';
+import { subscribeLocale } from '@/i18n/core';
 import { readAllMovements, readState, subscribe } from '@/store/store';
 
 import {
@@ -50,11 +51,17 @@ export function ReminderManager() {
       clearTimeout(timer);
       timer = setTimeout(() => refreshReminders().catch(() => {}), DEBOUNCE_MS);
     });
+    // The texts are written when scheduled: rewrite them when the device language changes.
+    const stopLocale = subscribeLocale(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => refreshReminders().catch(() => {}), DEBOUNCE_MS);
+    });
     const stopTaps = observeReminderTaps((url) => router.push(url as Href));
 
     return () => {
       clearTimeout(timer);
       unsubscribe();
+      stopLocale();
       stopTaps();
     };
   }, []);

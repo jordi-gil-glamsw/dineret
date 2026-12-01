@@ -7,18 +7,19 @@ import { Icon } from '@/components/Icon';
 import { PersonRow } from '@/components/PersonRow';
 import { EmptyState, ListGroup, Screen } from '@/components/Screen';
 import { WalletSwitcher } from '@/components/WalletSwitcher';
+import { t } from '@/i18n/messages/people';
 import { useContactsWithBalance } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { fonts, radius, space, touchTarget } from '@/theme/tokens';
 
 type Filter = 'all' | 'owed' | 'owe' | 'settled';
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'Tots' },
-  { value: 'owed', label: 'Em deuen' },
-  { value: 'owe', label: 'Dec' },
-  { value: 'settled', label: 'Al dia' },
-];
+const FILTERS = [
+  { value: 'all', label: 'filterAll' },
+  { value: 'owed', label: 'filterOwed' },
+  { value: 'owe', label: 'filterOwe' },
+  { value: 'settled', label: 'filterSettled' },
+] as const satisfies readonly { value: Filter; label: string }[];
 
 function normalize(s: string) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -44,12 +45,12 @@ export default function PeopleScreen() {
 
   return (
     <Screen
-      title="Persones"
+      title={t('title')}
       titleAccessory={
         <Pressable
           onPress={() => router.push('/nou')}
           accessibilityRole="button"
-          accessibilityLabel="Nou moviment amb una persona nova"
+          accessibilityLabel={t('addA11y')}
           style={styles.addButton}>
           <Icon name="add" size={20} color={colors.onAccent} />
         </Pressable>
@@ -61,9 +62,9 @@ export default function PeopleScreen() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Cerca per nom"
+          placeholder={t('search')}
           placeholderTextColor={colors.textFaint}
-          accessibilityLabel="Cerca per nom"
+          accessibilityLabel={t('search')}
           style={styles.searchInput}
           autoCorrect={false}
           clearButtonMode="while-editing"
@@ -73,17 +74,17 @@ export default function PeopleScreen() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
         {FILTERS.map((f) => (
-          <Chip key={f.value} label={f.label} selected={filter === f.value} onPress={() => setFilter(f.value)} />
+          <Chip key={f.value} label={t(f.label)} selected={filter === f.value} onPress={() => setFilter(f.value)} />
         ))}
       </ScrollView>
 
       {visible.length === 0 ? (
         <EmptyState
-          title={people.length === 0 ? 'Encara no hi ha ningú' : 'Cap resultat'}
+          title={people.length === 0 ? t('emptyTitle') : t('noResultsTitle')}
           message={
             people.length === 0
-              ? 'Les persones es creen quan apuntes el primer moviment amb elles.'
-              : 'Prova amb un altre nom o filtre.'
+              ? t('emptyMessage')
+              : t('noResultsMessage')
           }
         />
       ) : (

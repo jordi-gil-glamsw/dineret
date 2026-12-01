@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { ReceiptImage } from '@/features/receipts/ReceiptImage';
+import { t as tc } from '@/i18n/messages/common';
+import { t } from '@/i18n/messages/receiptViewer';
 import { darkColors, space, touchTarget } from '@/theme/tokens';
 
 /** Full-screen receipt photo. Always black, like a photo viewer, so its chrome uses the dark palette. */
@@ -17,11 +19,11 @@ export default function ReceiptViewer() {
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
       <View style={styles.bar}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Tanca" hitSlop={8} style={styles.close}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tc('close')} hitSlop={8} style={styles.close}>
           <Icon name="close" size={22} color={darkColors.text} />
         </Pressable>
         <AppText variant="bodyStrong" color={darkColors.text}>
-          Tiquet
+          {t('title')}
         </AppText>
         <View style={styles.close} />
       </View>

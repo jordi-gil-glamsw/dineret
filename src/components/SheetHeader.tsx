@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { t as tc } from '@/i18n/messages/common';
 import { useColors } from '@/theme/theme';
 import { touchTarget } from '@/theme/tokens';
 
@@ -18,7 +19,7 @@ type Props = {
  * In-content header for form sheets: Cancel · Title · Save (iOS pattern).
  * Drawn in content because Android form sheets don't render native headers.
  */
-export function SheetHeader({ title, onCancel, cancelLabel = 'Cancel·la', onConfirm, confirmLabel = 'Desa', confirmDisabled }: Props) {
+export function SheetHeader({ title, onCancel, cancelLabel = tc('cancel'), onConfirm, confirmLabel = tc('save'), confirmDisabled }: Props) {
   const colors = useColors();
   return (
     <View style={styles.row}>

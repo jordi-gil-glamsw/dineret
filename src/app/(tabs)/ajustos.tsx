@@ -22,6 +22,9 @@ import {
   sendTestReminder,
   type ReminderPermission,
 } from '@/features/reminders/notifications';
+import { getLocaleTag } from '@/i18n/core';
+import { t as tc } from '@/i18n/messages/common';
+import { t } from '@/i18n/messages/settings';
 import { confirm, notify, shareText } from '@/lib/dialogs';
 import {
   eraseAllData,
@@ -88,9 +91,9 @@ async function toggleReminders(next: boolean) {
   const permission = await requestReminderPermission();
   if (permission !== 'granted') {
     const ok = await confirm(
-      'Notificacions desactivades',
-      'Per rebre els recordatoris, permet les notificacions de Ovia als ajustos del dispositiu.',
-      'Obre els ajustos',
+      t('notificationsOffTitle'),
+      t('notificationsOffMessage'),
+      t('openSettings'),
     );
     if (ok) Linking.openSettings();
     return;
@@ -101,21 +104,21 @@ async function toggleReminders(next: boolean) {
 /** Development only: a real planned reminder (or a sample) in 5 seconds. */
 async function testReminder() {
   if ((await requestReminderPermission()) !== 'granted') {
-    notify('Sense permís', 'Permet les notificacions per provar els recordatoris.');
+    notify(t('noPermissionTitle'), t('noPermissionMessage'));
     return;
   }
   const { contacts, movements } = readState();
   // Plan as if it were far in the past, so every pending due date counts.
   const sample = planReminders(contacts, movements, new Date(2000, 0, 1))[0];
   await sendTestReminder(sample);
-  notify('Recordatori programat', 'Arribarà d’aquí a 5 segons. Surt de l’app per veure’l com a notificació.');
+  notify(t('testScheduledTitle'), t('testScheduledMessage'));
 }
 
 async function exportCsv() {
   const { contacts, settings } = readState();
   const movements = readAllMovements();
   if (movements.length === 0) {
-    notify('Res a exportar', 'Encara no hi ha cap moviment.');
+    notify(t('nothingToExportTitle'), t('nothingToExportMessage'));
     return;
   }
   await shareText(movementsToCsv(contacts, movements, { withWallet: settings.wallets }), `ovia-${toISODate(new Date())}.csv`);
@@ -124,75 +127,84 @@ async function exportCsv() {
 async function askLoadSample() {
   const { movements, expenses } = readState();
   const hasData = movements.length + expenses.length > 0;
-  if (hasData && !(await confirm('Carregar dades d’exemple', 'Se substituiran les dades actuals.', 'Substitueix', true))) return;
+  if (hasData && !(await confirm(t('loadSampleTitle'), t('loadSampleMessage'), t('replace'), true))) return;
   loadSampleData();
 }
 
 async function askErase(signedIn: boolean) {
   const message = signedIn
-    ? 'S’esborraran d’aquest dispositiu i del teu compte. Aquesta acció no es pot desfer.'
-    : 'Aquesta acció no es pot desfer.';
-  if (await confirm('Esborrar totes les dades', message, 'Esborra', true)) eraseAllData();
+    ? t('eraseMessageSignedIn')
+    : t('eraseMessage');
+  if (await confirm(t('eraseTitle'), message, t('erase'), true)) eraseAllData();
 }
 
 async function askSignOut() {
   const unsynced = await hasUnsyncedChanges();
-  const warning = unsynced ? 'Hi ha canvis que encara no s’han pogut desar al compte i es perdran. ' : '';
+  const warning = unsynced ? t('signOutUnsyncedWarning') : '';
   const ok = await confirm(
-    'Tancar la sessió',
-    `${warning}Les dades es queden al teu compte i s’esborraran d’aquest dispositiu.`,
-    'Tanca la sessió',
+    t('signOutTitle'),
+    t('signOutMessage', { warning }),
+    t('signOut'),
     true,
   );
   if (!ok) return;
   try {
     await signOut();
   } catch (e) {
-    notify('No s’ha pogut tancar la sessió', authErrorMessage(e));
+    notify(t('signOutFailed'), authErrorMessage(e));
   }
 }
 
 async function askDeleteAccount() {
   const ok = await confirm(
-    'Eliminar el compte',
-    'S’eliminaran el compte i totes les dades, al núvol i en aquest dispositiu. No es pot desfer.',
-    'Elimina el compte',
+    t('deleteAccountTitle'),
+    t('deleteAccountMessage'),
+    t('deleteAccount'),
     true,
   );
   if (!ok) return;
   try {
     await deleteAccount();
   } catch (e) {
-    notify('No s’ha pogut eliminar el compte', authErrorMessage(e));
+    notify(t('deleteAccountFailed'), authErrorMessage(e));
   }
 }
 
-const APPEARANCE_OPTIONS: { value: Appearance; label: string }[] = [
-  { value: 'system', label: 'Sistema' },
-  { value: 'light', label: 'Clar' },
-  { value: 'dark', label: 'Fosc' },
-];
+function appearanceOptions(): { value: Appearance; label: string }[] {
+  return [
+    { value: 'system', label: t('appearanceSystem') },
+    { value: 'light', label: t('appearanceLight') },
+    { value: 'dark', label: t('appearanceDark') },
+  ];
+}
 
-const ENCRYPTION_LABELS: Record<EncryptionStatus, string> = {
-  unknown: '',
-  unavailable: '',
-  off: 'Desactivat',
-  locked: 'Cal el codi',
-  unlocked: 'Activat',
-};
+function encryptionLabel(status: EncryptionStatus): string {
+  switch (status) {
+    case 'off':
+      return t('encryptionOff');
+    case 'locked':
+      return t('encryptionLocked');
+    case 'unlocked':
+      return t('encryptionOn');
+    default:
+      return '';
+  }
+}
 
 function formatSyncedAt(iso: string): string {
   const d = new Date(iso);
-  const time = d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
-  return toISODate(d) === toISODate(new Date()) ? `avui a les ${time}` : `${formatShortDate(toISODate(d))}, ${time}`;
+  const time = d.toLocaleTimeString(getLocaleTag(), { hour: '2-digit', minute: '2-digit' });
+  return toISODate(d) === toISODate(new Date())
+    ? t('syncedTodayAt', { time })
+    : t('syncedOnDate', { date: formatShortDate(toISODate(d)), time });
 }
 
 function syncLabel(status: SyncStatus, meta: SyncMeta, encryption: EncryptionStatus): string {
-  if (encryption === 'locked') return 'Introdueix el codi de recuperació per sincronitzar';
-  if (status.state === 'syncing') return 'Sincronitzant…';
-  if (status.state === 'error') return 'No s’ha pogut sincronitzar. Ho tornarem a provar.';
-  if (hasLocalChanges(meta)) return 'Hi ha canvis pendents de sincronitzar';
-  return meta.lastSyncedAt ? `Sincronitzat ${formatSyncedAt(meta.lastSyncedAt)}` : 'Sincronitzat';
+  if (encryption === 'locked') return t('syncLocked');
+  if (status.state === 'syncing') return t('syncing');
+  if (status.state === 'error') return t('syncError');
+  if (hasLocalChanges(meta)) return t('syncPending');
+  return meta.lastSyncedAt ? t('syncedAt', { when: formatSyncedAt(meta.lastSyncedAt) }) : t('synced');
 }
 
 function AccountCard() {
@@ -235,16 +247,16 @@ function AccountCard() {
   const content = (
     <>
       <View style={styles.accountAvatar}>
-        <AppText variant="bodyStrong">Jo</AppText>
+        <AppText variant="bodyStrong">{tc('me')}</AppText>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <AppText variant="bodyStrong">{Platform.OS === 'web' ? 'Dades en aquest navegador' : 'Dades en aquest dispositiu'}</AppText>
+        <AppText variant="bodyStrong">{Platform.OS === 'web' ? t('localDataWeb') : t('localDataDevice')}</AppText>
         <AppText variant="small" color={cloudEnabled ? colors.accentText : colors.textMuted}>
           {cloudEnabled
             ? Platform.OS === 'web'
-              ? 'El navegador les pot esborrar. Inicia sessió per no perdre-les'
-              : 'Inicia sessió per sincronitzar-les'
-            : 'Sense compte: no se sincronitzen'}
+              ? t('localHintWeb')
+              : t('localHintDevice')
+            : t('localHintNoCloud')}
         </AppText>
       </View>
       {cloudEnabled ? <Icon name="chevronRight" size={14} color={colors.textMuted} /> : null}
@@ -255,7 +267,7 @@ function AccountCard() {
     <Pressable
       onPress={() => router.push('/compte')}
       accessibilityRole="button"
-      accessibilityLabel="Inicia sessió per sincronitzar les dades"
+      accessibilityLabel={t('signInA11y')}
       style={({ pressed }) => [styles.account, pressed && { opacity: 0.7 }]}>
       {content}
     </Pressable>
@@ -288,55 +300,55 @@ export default function SettingsScreen() {
   }, [checkPermission]);
 
   return (
-    <Screen title="Ajustos">
+    <Screen title={t('title')}>
       <AccountCard />
 
       {session ? (
-        <Section title="Compte">
-          <Row label="Sincronitza ara" icon="sync" onPress={() => syncNow()} />
+        <Section title={t('sectionAccount')}>
+          <Row label={t('syncNow')} icon="sync" onPress={() => syncNow()} />
           {showEncryption ? (
             <Row
-              label="Xifratge"
+              label={t('encryption')}
               icon="lock"
               onPress={() => router.push('/xifratge')}
               right={
                 <View style={styles.rowValue}>
                   <AppText variant="caption" color={encryption === 'locked' ? colors.accentText : colors.textMuted}>
-                    {ENCRYPTION_LABELS[encryption]}
+                    {encryptionLabel(encryption)}
                   </AppText>
                   <Icon name="chevronRight" size={14} color={colors.textMuted} />
                 </View>
               }
             />
           ) : null}
-          <Row label="Tanca la sessió" icon="signOut" onPress={askSignOut} />
-          <Row label="Elimina el compte" icon="deleteAccount" onPress={askDeleteAccount} danger last />
+          <Row label={t('signOut')} icon="signOut" onPress={askSignOut} />
+          <Row label={t('deleteAccount')} icon="deleteAccount" onPress={askDeleteAccount} danger last />
         </Section>
       ) : null}
 
-      <Section title="Aparença">
+      <Section title={t('sectionAppearance')}>
         <View style={styles.groupPadded}>
           <SegmentedControl
-            accessibilityLabel="Aparença"
+            accessibilityLabel={t('sectionAppearance')}
             value={settings.appearance}
             onChange={(appearance) => updateSettings({ appearance })}
-            options={APPEARANCE_OPTIONS}
+            options={appearanceOptions()}
           />
         </View>
       </Section>
 
       {remindersSupported ? (
-        <Section title="Recordatoris">
-          {__DEV__ ? <Row label="Prova un recordatori (5 s)" icon="bell" onPress={testReminder} /> : null}
+        <Section title={t('sectionReminders')}>
+          {__DEV__ ? <Row label={t('testReminder')} icon="bell" onPress={testReminder} /> : null}
           <Row
-            label="Avisa'm el dia límit"
+            label={t('remindOnDueDate')}
             icon="bell"
             last
             right={
               <Switch
                 value={settings.reminders && reminderPermission === 'granted'}
                 onValueChange={(next) => toggleReminders(next).then(checkPermission)}
-                accessibilityLabel="Avisa'm el dia de la data límit"
+                accessibilityLabel={t('remindOnDueDateA11y')}
                 trackColor={{ true: colors.success, false: colors.surfaceMuted }}
               />
             }
@@ -346,21 +358,21 @@ export default function SettingsScreen() {
       {remindersSupported ? (
         <AppText variant="small" color={colors.textMuted} style={styles.footnote}>
           {reminderPermission === 'denied'
-            ? 'Les notificacions estan desactivades als ajustos del dispositiu.'
-            : 'A les 10:00 del dia acordat, si encara queda alguna cosa pendent.'}
+            ? t('remindersDenied')
+            : t('remindersHint')}
         </AppText>
       ) : null}
 
-      <Section title="Carteres">
+      <Section title={t('sectionWallets')}>
         <Row
-          label="Separa la targeta familiar"
+          label={t('separateFamilyCard')}
           icon="wallet"
           last
           right={
             <Switch
               value={settings.wallets}
               onValueChange={(wallets) => updateSettings({ wallets })}
-              accessibilityLabel="Separa els deutes de la targeta familiar"
+              accessibilityLabel={t('separateFamilyCardA11y')}
               trackColor={{ true: colors.success, false: colors.surfaceMuted }}
             />
           }
@@ -368,18 +380,18 @@ export default function SettingsScreen() {
       </Section>
       <AppText variant="small" color={colors.textMuted} style={styles.footnote}>
         {settings.wallets
-          ? 'Cada moviment és Personal o Família. Tria a dalt de cada pantalla quina cartera vols veure.'
-          : 'Porta per separat els deutes dels teus diners i els de la targeta familiar compartida.'}
+          ? t('walletsOnHint')
+          : t('walletsOffHint')}
       </AppText>
 
-      <Section title="Dades">
-        <Row label="Exporta a CSV" icon="export" onPress={exportCsv} />
-        <Row label="Carrega dades d'exemple" icon="receipt" onPress={askLoadSample} />
-        <Row label="Esborra totes les dades" icon="trash" onPress={() => askErase(!!session)} danger last />
+      <Section title={t('sectionData')}>
+        <Row label={t('exportCsv')} icon="export" onPress={exportCsv} />
+        <Row label={t('loadSample')} icon="receipt" onPress={askLoadSample} />
+        <Row label={t('eraseAll')} icon="trash" onPress={() => askErase(!!session)} danger last />
       </Section>
 
-      <Section title="Informació">
-        <Row label="Política de privacitat" icon="lock" onPress={() => router.push('/privacitat')} last />
+      <Section title={t('sectionInfo')}>
+        <Row label={t('privacyPolicy')} icon="lock" onPress={() => router.push('/privacitat')} last />
       </Section>
 
       <AppText variant="small" color={colors.textMuted} style={{ textAlign: 'center' }}>

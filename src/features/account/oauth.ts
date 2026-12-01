@@ -2,12 +2,13 @@
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 
+import { t } from '@/i18n/messages/account';
 import { supabase } from '@/lib/supabase';
 
 import { AuthCancelled } from './errors';
 
 function client() {
-  if (!supabase) throw new Error('Els comptes no estan configurats en aquesta versió.');
+  if (!supabase) throw new Error(t('notConfigured'));
   return supabase;
 }
 
@@ -34,7 +35,7 @@ export async function createSessionFromUrl(url: string): Promise<void> {
   }
   const access_token = params.get('access_token');
   const refresh_token = params.get('refresh_token');
-  if (!access_token || !refresh_token) throw new Error('No s’ha pogut completar l’inici de sessió.');
+  if (!access_token || !refresh_token) throw new Error(t('signInFailed'));
   const { error } = await client().auth.setSession({ access_token, refresh_token });
   if (error) throw error;
 }

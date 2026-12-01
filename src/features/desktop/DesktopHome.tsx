@@ -16,6 +16,8 @@ import { formatShortDate, todayISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { upcomingDueDates } from '@/domain/reminders';
 import type { Movement } from '@/domain/types';
+import { t } from '@/i18n/messages/desktop';
+import { t as tHome } from '@/i18n/messages/home';
 import { useContactsWithBalance, useMovements, useTotals } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { balanceColor, fonts, radius, space } from '@/theme/tokens';
@@ -71,21 +73,21 @@ export function DesktopHome() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Cerca una persona"
+            placeholder={t('searchPerson')}
             placeholderTextColor={colors.textFaint}
-            accessibilityLabel="Cerca una persona"
+            accessibilityLabel={t('searchPerson')}
             style={styles.searchInput}
           />
         </View>
         <View style={styles.toolbarActions}>
           <Button
-            label="Registrar pagament"
+            label={t('recordPayment')}
             variant="secondary"
             disabled={!selected || selected.balance === 0}
             onPress={() => selected && router.push({ pathname: '/pagament/[id]', params: { id: selected.id } })}
           />
           <Button
-            label="Nou moviment"
+            label={t('newEntry')}
             icon="add"
             onPress={() =>
               router.push({ pathname: '/nou', params: selected ? { contactId: selected.id } : {} })
@@ -102,7 +104,7 @@ export function DesktopHome() {
       <View style={styles.hero}>
         <View style={styles.heroNet}>
           <AppText variant="captionStrong" color={colors.heroMuted}>
-            Balanç net
+            {tHome('netBalance')}
           </AppText>
           <AppText variant="hero" color={colors.heroText}>
             {formatMoney(totals.net, { sign: 'always' })}
@@ -112,7 +114,7 @@ export function DesktopHome() {
         <View style={styles.heroSplit}>
           <View style={styles.heroSplitItem}>
             <AppText variant="caption" color={colors.heroMuted}>
-              Em deuen · {totals.peopleOwingMe} {totals.peopleOwingMe === 1 ? 'persona' : 'persones'}
+              {t('owedToMeCount', { count: totals.peopleOwingMe })}
             </AppText>
             <AppText variant="amountLarge" color={colors.heroOwedToMe}>
               {formatMoney(totals.owedToMe)}
@@ -120,7 +122,7 @@ export function DesktopHome() {
           </View>
           <View style={styles.heroSplitItem}>
             <AppText variant="caption" color={colors.heroMuted}>
-              Dec · {totals.peopleIOwe} {totals.peopleIOwe === 1 ? 'persona' : 'persones'}
+              {t('iOweCount', { count: totals.peopleIOwe })}
             </AppText>
             <AppText variant="amountLarge" color={colors.heroIOwe}>
               {formatMoney(totals.iOwe)}
@@ -132,7 +134,7 @@ export function DesktopHome() {
       <View style={styles.columns}>
         <View style={[styles.panel, styles.tablePanel]}>
           <AppText variant="heading" accessibilityRole="header" style={styles.panelTitle}>
-            Persones
+            {t('people')}
           </AppText>
           {people.length === 0 ? (
             <EmptyTable />
@@ -140,16 +142,16 @@ export function DesktopHome() {
             <View accessibilityRole="list">
               <View style={[styles.tr, styles.thead]}>
                 <AppText variant="captionStrong" color={colors.textMuted} style={styles.colName}>
-                  Nom
+                  {t('colName')}
                 </AppText>
                 <AppText variant="captionStrong" color={colors.textMuted} style={styles.colLast}>
-                  Últim moviment
+                  {t('colLast')}
                 </AppText>
                 <AppText variant="captionStrong" color={colors.textMuted} style={styles.colDue}>
-                  Data límit
+                  {t('colDue')}
                 </AppText>
                 <AppText variant="captionStrong" color={colors.textMuted} style={styles.colAmount}>
-                  Saldo
+                  {t('colBalance')}
                 </AppText>
               </View>
               {visible.map((p) => (
@@ -164,7 +166,7 @@ export function DesktopHome() {
               ))}
               {visible.length === 0 ? (
                 <AppText variant="caption" color={colors.textMuted} style={styles.noResults}>
-                  Cap persona coincideix amb «{query.trim()}».
+                  {t('noMatch', { query: query.trim() })}
                 </AppText>
               ) : null}
             </View>
@@ -191,7 +193,11 @@ function PersonTableRow({ person, last, due, selected, onPress }: {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${person.name}, ${balanceLabel(person.balance)} ${formatMoney(person.balance, { sign: 'never' })}`}
+      accessibilityLabel={t('rowA11y', {
+        name: person.name,
+        label: balanceLabel(person.balance),
+        amount: formatMoney(person.balance, { sign: 'never' }),
+      })}
       style={(state) => [
         styles.tr,
         styles.row,
@@ -210,7 +216,7 @@ function PersonTableRow({ person, last, due, selected, onPress }: {
         {due ? formatShortDate(due) : '—'}
       </AppText>
       <AppText variant="amount" color={balanceColor(person.balance, colors)} style={styles.colAmount}>
-        {person.balance === 0 ? 'al dia' : formatMoney(person.balance, { sign: 'always' })}
+        {person.balance === 0 ? t('settledShort') : formatMoney(person.balance, { sign: 'always' })}
       </AppText>
     </Pressable>
   );
@@ -225,7 +231,7 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
   const styles = useStyles();
 
   return (
-    <View style={[styles.panel, styles.detail]} accessibilityLabel={`Detall de ${person.name}`}>
+    <View style={[styles.panel, styles.detail]} accessibilityLabel={t('detailA11y', { name: person.name })}>
       <View style={styles.detailHeader}>
         <Avatar name={person.name} size={48} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -234,7 +240,7 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
           </AppText>
           <Link href={{ pathname: '/persona/[id]', params: { id: person.id } }}>
             <AppText variant="captionStrong" color={colors.accentText}>
-              Obre la fitxa
+              {t('openProfile')}
             </AppText>
           </Link>
         </View>
@@ -242,7 +248,7 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
 
       <View style={{ gap: 4 }}>
         <AppText variant="caption" color={colors.textMuted}>
-          {person.balance === 0 ? 'Esteu al dia' : theyOwe ? 'Et deu' : 'Li deus'}
+          {person.balance === 0 ? t('allSettled') : theyOwe ? t('theyOwe') : t('youOwe')}
         </AppText>
         <AppText variant="amountLarge" color={balanceColor(person.balance, colors)}>
           {formatMoney(Math.abs(person.balance))}
@@ -254,11 +260,11 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
           <ProgressBar ratio={progress.ratio} />
           <View style={styles.progressLabels}>
             <AppText variant="small" color={colors.textMuted}>
-              Retornat {formatMoney(progress.returned)}
+              {t('returned', { amount: formatMoney(progress.returned) })}
             </AppText>
             {due ? (
               <AppText variant="small" color={colors.textMuted}>
-                Límit {formatShortDate(due)}
+                {t('dueOn', { date: formatShortDate(due) })}
               </AppText>
             ) : null}
           </View>
@@ -276,7 +282,7 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
         {movements.length > 8 ? (
           <Link href={{ pathname: '/persona/[id]', params: { id: person.id } }}>
             <AppText variant="captionStrong" color={colors.accentText}>
-              Veure els {movements.length} moviments
+              {t('seeAllEntries', { count: movements.length })}
             </AppText>
           </Link>
         ) : null}
@@ -285,13 +291,13 @@ function DetailPanel({ person, movements, today }: { person: Person; movements: 
       <View style={{ gap: space.sm }}>
         {person.balance !== 0 ? (
           <Button
-            label={theyOwe ? `Cobrar de ${firstName}` : `Pagar a ${firstName}`}
+            label={theyOwe ? t('collectFrom', { name: firstName }) : t('payTo', { name: firstName })}
             icon="payment"
             onPress={() => router.push({ pathname: '/pagament/[id]', params: { id: person.id } })}
           />
         ) : null}
         <Button
-          label="Afegir moviment"
+          label={t('addEntry')}
           variant="secondary"
           icon="add"
           onPress={() => router.push({ pathname: '/nou', params: { contactId: person.id } })}
@@ -306,9 +312,9 @@ function EmptyTable() {
   const styles = useStyles();
   return (
     <View style={styles.empty}>
-      <AppText variant="heading">Encara no hi ha ningú</AppText>
+      <AppText variant="heading">{t('emptyTitle')}</AppText>
       <AppText variant="caption" color={colors.textMuted} style={{ textAlign: 'center' }}>
-        Apunta el primer deute amb «Nou moviment».
+        {t('emptyMessage')}
       </AppText>
     </View>
   );

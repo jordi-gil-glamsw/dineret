@@ -1,8 +1,8 @@
-/** Date helpers working on ISO dates (YYYY-MM-DD) in the device's local time zone. Catalan labels. */
+/** Date helpers working on ISO dates (YYYY-MM-DD) in the device's local time zone. Labels in the app language. */
+import { t } from '../i18n/messages/dates.ts';
 
-const MONTHS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
-const MONTHS_SHORT = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
-const WEEKDAYS = ['diumenge', 'dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte'];
+const names = (key: 'months' | 'monthsShort' | 'weekdays') => t(key).split(',');
+const capitalize = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
 export function toISODate(d: Date): string {
   const y = d.getFullYear();
@@ -26,32 +26,30 @@ export function addDays(iso: string, days: number): string {
   return toISODate(d);
 }
 
-/** "22 nov." */
+/** "22 nov." (ca/es), "22 Nov" (en). */
 export function formatShortDate(iso: string): string {
   const d = parseISODate(iso);
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+  return `${d.getDate()} ${names('monthsShort')[d.getMonth()]}`;
 }
 
 /** Label for a date field: "Avui", "Ahir", "Demà", "22 nov." or "22 nov. 2025" (other years). */
 export function formatFieldDate(iso: string, today: string = todayISO()): string {
-  if (iso === today) return 'Avui';
-  if (iso === addDays(today, -1)) return 'Ahir';
-  if (iso === addDays(today, 1)) return 'Demà';
+  if (iso === today) return t('today');
+  if (iso === addDays(today, -1)) return t('yesterday');
+  if (iso === addDays(today, 1)) return t('tomorrow');
   const short = formatShortDate(iso);
   return iso.slice(0, 4) === today.slice(0, 4) ? short : `${short} ${iso.slice(0, 4)}`;
 }
 
 /** "Avui", "Ahir" or "Dijous, 20 nov." */
 export function formatDayHeading(iso: string, today: string = todayISO()): string {
-  if (iso === today) return 'Avui';
-  if (iso === addDays(today, -1)) return 'Ahir';
+  if (iso === today) return t('today');
+  if (iso === addDays(today, -1)) return t('yesterday');
   const d = parseISODate(iso);
-  const weekday = WEEKDAYS[d.getDay()];
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${formatShortDate(iso)}`;
+  return `${capitalize(names('weekdays')[d.getDay()])}, ${formatShortDate(iso)}`;
 }
 
 /** "Novembre 2026" (month is 1-12). */
 export function formatMonth(year: number, month: number): string {
-  const name = MONTHS[month - 1];
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${year}`;
+  return `${capitalize(names('months')[month - 1])} ${year}`;
 }

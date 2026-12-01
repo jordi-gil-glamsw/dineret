@@ -53,7 +53,13 @@
         }
       ],
       "expo-secure-store",
-      "expo-system-ui"
+      "expo-system-ui",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["ca", "es", "en"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

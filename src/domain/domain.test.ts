@@ -6,6 +6,10 @@ import { balanceOf, balancesByContact, monthSummary, settlementProgress, totals 
 import { addDays, formatDayHeading, formatMonth } from './dates.ts';
 import { formatMoney, parseAmount } from './money.ts';
 import type { Movement } from './types.ts';
+import { setLocale } from '../i18n/core.ts';
+
+// Expected texts below are Catalan unless a test switches language.
+setLocale('ca');
 
 describe('parseAmount', () => {
   it('parses Catalan and dotted formats into cents', () => {
@@ -84,6 +88,21 @@ describe('dates', () => {
     assert.equal(formatDayHeading('2026-11-20', '2026-11-22'), 'Divendres, 20 nov.');
     assert.equal(formatMonth(2026, 11), 'Novembre 2026');
     assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  });
+
+  it('formats headings in Spanish and English', () => {
+    try {
+      setLocale('es');
+      assert.equal(formatDayHeading('2026-11-22', '2026-11-22'), 'Hoy');
+      assert.equal(formatDayHeading('2026-11-19', '2026-11-22'), 'Jueves, 19 nov.');
+      assert.equal(formatMonth(2026, 11), 'Noviembre 2026');
+      setLocale('en');
+      assert.equal(formatDayHeading('2026-11-21', '2026-11-22'), 'Yesterday');
+      assert.equal(formatDayHeading('2026-11-19', '2026-11-22'), 'Thursday, 19 Nov');
+      assert.equal(formatMonth(2026, 11), 'November 2026');
+    } finally {
+      setLocale('ca');
+    }
   });
 });
 

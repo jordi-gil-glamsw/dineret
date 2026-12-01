@@ -14,6 +14,8 @@ import { formatShortDate } from '@/domain/dates';
 import { expenseShares, groupBalances, groupNet, groupShareMessage, ME, myNetEffect } from '@/domain/groups';
 import { formatMoney } from '@/domain/money';
 import type { GroupExpense } from '@/domain/types';
+import { getLocaleTag } from '@/i18n/core';
+import { t } from '@/i18n/messages/group';
 import { shareText } from '@/lib/dialogs';
 import { useBalances, useContacts, useExpenses, useGroup, useMovements } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -27,7 +29,7 @@ function ExpenseRow({ expense, payerName, net }: { expense: GroupExpense; payerN
     <Pressable
       onPress={() => router.push({ pathname: '/despesa', params: { id: expense.id } })}
       accessibilityRole="button"
-      accessibilityHint="Obre la despesa per editar-la"
+      accessibilityHint={t('openExpenseHint')}
       style={({ pressed }) => [styles.expense, pressed && { opacity: 0.7 }]}>
       <View style={styles.expenseIcon}>
         <Icon name="receipt" size={18} color={colors.textMuted} />
@@ -37,8 +39,8 @@ function ExpenseRow({ expense, payerName, net }: { expense: GroupExpense; payerN
           {expense.concept}
         </AppText>
         <AppText variant="small" color={colors.textMuted} numberOfLines={1}>
-          {formatShortDate(expense.date)} · {formatMoney(expense.amountCents)} · {payerName} · {people} pers.
-          {expense.split === 'exact' ? ' · per imports' : ''}
+          {t('expenseMeta', { date: formatShortDate(expense.date), amount: formatMoney(expense.amountCents), payer: payerName, count: people })}
+          {expense.split === 'exact' ? t('byAmounts') : ''}
         </AppText>
       </View>
       <AppText variant="amount" color={balanceColor(net, colors)}>
@@ -54,14 +56,14 @@ function MemberRow({ member, groupId }: { member: Member; groupId: string }) {
   const colors = useColors();
   const styles = useStyles();
   const { id, name, total, fromGroup } = member;
-  const label = fromGroup > 0 ? 'et deu' : fromGroup < 0 ? 'li deus' : 'al dia';
+  const label = fromGroup > 0 ? t('memberOwesYou') : fromGroup < 0 ? t('memberYouOwe') : t('memberSettled');
   // Two sibling pressables (not nested): the row opens the person, the pill settles.
   return (
     <View style={styles.member}>
       <Pressable
         onPress={() => router.push({ pathname: '/persona/[id]', params: { id } })}
         accessibilityRole="button"
-        accessibilityLabel={`${name}, d’aquest grup ${label} ${formatMoney(fromGroup, { sign: 'never' })}`}
+        accessibilityLabel={t('memberA11y', { name, status: label, amount: formatMoney(fromGroup, { sign: 'never' }) })}
         style={({ pressed }) => [styles.memberMain, pressed && { opacity: 0.75 }]}>
         <Avatar name={name} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -69,7 +71,7 @@ function MemberRow({ member, groupId }: { member: Member; groupId: string }) {
             {name}
           </AppText>
           <AppText variant="small" color={colors.textMuted} numberOfLines={1}>
-            Saldo total {formatMoney(total, { sign: 'always' })}
+            {t('totalBalance', { amount: formatMoney(total, { sign: 'always' }) })}
           </AppText>
         </View>
       </Pressable>
@@ -81,17 +83,17 @@ function MemberRow({ member, groupId }: { member: Member; groupId: string }) {
           <Pressable
             onPress={() => router.push({ pathname: '/pagament/[id]', params: { id, grup: groupId } })}
             accessibilityRole="button"
-            accessibilityLabel={`Liquida amb ${name}`}
+            accessibilityLabel={t('settleA11y', { name })}
             hitSlop={6}
             style={({ pressed }) => [styles.settle, pressed && { opacity: 0.7 }]}>
             <Icon name="check" size={12} color={colors.onAccent} />
             <AppText variant="small" color={colors.onAccent} style={{ fontWeight: '600' }}>
-              Liquida
+              {t('settle')}
             </AppText>
           </Pressable>
         ) : (
           <AppText variant="small" color={colors.textMuted}>
-            al dia
+            {t('memberSettled')}
           </AppText>
         )}
       </View>
@@ -134,7 +136,7 @@ export default function GroupScreen() {
     return (
       <Screen topInset={false}>
         <Stack.Screen options={{ title: '' }} />
-        <EmptyState title="Grup no trobat" message="Potser s'ha esborrat." />
+        <EmptyState title={t('notFoundTitle')} message={t('notFoundMessage')} />
       </Screen>
     );
   }
@@ -144,9 +146,9 @@ export default function GroupScreen() {
   const members: Member[] = memberIds
     .filter((m) => names.has(m))
     .map((m) => ({ id: m, name: names.get(m)!, total: balances.get(m) ?? 0, fromGroup: fromGroup.get(m) ?? 0 }))
-    .sort((a, b) => Math.abs(b.fromGroup) - Math.abs(a.fromGroup) || a.name.localeCompare(b.name, 'ca'));
+    .sort((a, b) => Math.abs(b.fromGroup) - Math.abs(a.fromGroup) || a.name.localeCompare(b.name, getLocaleTag()));
 
-  const payerName = (e: GroupExpense) => (e.paidBy === null ? 'Has pagat tu' : `Ha pagat ${(names.get(e.paidBy) ?? '—').split(' ')[0]}`);
+  const payerName = (e: GroupExpense) => (e.paidBy === null ? t('youPaid') : t('paidBy', { name: (names.get(e.paidBy) ?? '—').split(' ')[0] }));
   const share = () => shareText(groupShareMessage(group.name, expenses, fromGroup, (cid) => names.get(cid)));
 
   return (
@@ -158,11 +160,11 @@ export default function GroupScreen() {
             <Pressable
               onPress={() => router.push({ pathname: '/editar-grup', params: { id: group.id } })}
               accessibilityRole="button"
-              accessibilityLabel={`Edita ${group.name}`}
+              accessibilityLabel={t('editA11y', { name: group.name })}
               hitSlop={8}
               style={Platform.OS === 'web' ? { paddingHorizontal: space.lg } : undefined}>
               <AppText variant="bodyStrong" color={colors.accentText}>
-                Edita
+                {t('edit')}
               </AppText>
             </Pressable>
           ),
@@ -176,7 +178,7 @@ export default function GroupScreen() {
         <AppText
           variant="captionStrong"
           color={stats.net > 0 ? colors.heroOwedToMe : stats.net < 0 ? colors.heroIOwe : colors.heroMuted}>
-          {stats.net > 0 ? 'Del grup, et deuen' : stats.net < 0 ? 'Del grup, deus' : 'Grup quadrat'}
+          {stats.net > 0 ? t('heroOwedToMe') : stats.net < 0 ? t('heroIOwe') : t('heroSettled')}
         </AppText>
         <AppText variant="amountLarge" color={colors.heroText} style={{ fontSize: 46, lineHeight: 52 }}>
           {formatMoney(stats.net, { sign: 'never' })}
@@ -184,7 +186,7 @@ export default function GroupScreen() {
         <View style={styles.stats}>
           <View style={styles.stat}>
             <AppText variant="small" color={colors.heroMuted}>
-              Total gastat
+              {t('totalSpent')}
             </AppText>
             <AppText variant="bodyStrong" color={colors.heroText}>
               {formatMoney(stats.total)}
@@ -192,7 +194,7 @@ export default function GroupScreen() {
           </View>
           <View style={styles.stat}>
             <AppText variant="small" color={colors.heroMuted}>
-              La teva part
+              {t('yourShare')}
             </AppText>
             <AppText variant="bodyStrong" color={colors.heroText}>
               {formatMoney(stats.mine)}
@@ -203,15 +205,15 @@ export default function GroupScreen() {
 
       <View style={styles.actions}>
         <Button
-          label="Nova despesa"
+          label={t('newExpense')}
           icon="add"
           style={{ flex: 1 }}
           onPress={() => router.push({ pathname: '/despesa', params: { grup: group.id } })}
         />
-        <Button label="Comparteix" icon="share" variant="secondary" style={{ flex: 1 }} onPress={share} />
+        <Button label={t('share')} icon="share" variant="secondary" style={{ flex: 1 }} onPress={share} />
       </View>
 
-      <SectionHeader title="Persones" />
+      <SectionHeader title={t('people')} />
       {members.length > 0 ? (
         <ListGroup>
           {members.map((m) => (
@@ -220,12 +222,12 @@ export default function GroupScreen() {
         </ListGroup>
       ) : null}
       <AppText variant="small" color={colors.textFaint}>
-        L’import és el que queda pendent d’aquest grup. «Liquida» registra el pagament i també baixa el saldo total de la persona.
+        {t('peopleHint')}
       </AppText>
 
-      <SectionHeader title="Despeses" />
+      <SectionHeader title={t('expenses')} />
       {expenses.length === 0 ? (
-        <EmptyState title="Sense despeses" message="Apunta el primer dinar o compra compartida i es repartirà entre els que hi éreu." />
+        <EmptyState title={t('emptyTitle')} message={t('emptyMessage')} />
       ) : (
         <ListGroup>
           {expenses.map((e) => (
@@ -236,7 +238,7 @@ export default function GroupScreen() {
 
       {payments.length > 0 ? (
         <>
-          <SectionHeader title="Pagaments del grup" />
+          <SectionHeader title={t('payments')} />
           <ListGroup>
             {sortNewestFirst(payments).map((m) => (
               <MovementRow

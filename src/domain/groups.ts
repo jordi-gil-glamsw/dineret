@@ -6,6 +6,7 @@ import { signedEffect } from './balances.ts';
 import { formatShortDate } from './dates.ts';
 import { formatMoney } from './money.ts';
 import type { DebtMovement, GroupExpense, Id, Movement } from './types.ts';
+import { t } from '../i18n/messages/domain.ts';
 
 /** Stands for "me" among the people sharing an expense. */
 export const ME = 'me';
@@ -123,18 +124,23 @@ const first = (name: string) => name.split(' ')[0];
 /** Message to send the people of an expense: what it cost and each one's part. */
 export function expenseShareMessage(e: GroupExpense, nameOf: (id: Id) => string | undefined): string {
   const shares = expenseShares(e);
-  const who = (p: string) => (p === ME ? 'Jo' : first(nameOf(p) ?? '—'));
-  const payer = e.paidBy === null ? 'ho vaig pagar jo' : `ho va pagar ${first(nameOf(e.paidBy) ?? '—')}`;
-  const how = e.split === 'exact' ? ' per imports' : ' a parts iguals';
+  const who = (p: string) => (p === ME ? t('me') : first(nameOf(p) ?? '—'));
+  const payer = e.paidBy === null ? t('iPaid') : t('paidBy', { name: first(nameOf(e.paidBy) ?? '—') });
+  const how = e.split === 'exact' ? t('byAmounts') : t('equalParts');
   // With exact amounts, someone can be ticked with nothing to pay: leave them out.
   const lines = [...shares].filter(([, cents]) => cents > 0 || e.split !== 'exact').map(([p, cents]) => `• ${who(p)}: ${formatMoney(cents)}`);
   const ask =
     e.paidBy === null
-      ? ['', 'Quan pugueu, feu-me Bizum. Gràcies!']
+      ? ['', t('askBizum')]
       : shares.has(ME)
-        ? ['', `${first(nameOf(e.paidBy) ?? '')}, ara et faig Bizum de ${formatMoney(shares.get(ME)!)}.`]
+        ? ['', t('willBizum', { name: first(nameOf(e.paidBy) ?? ''), amount: formatMoney(shares.get(ME)!) })]
         : [];
-  return [`${e.concept} · ${formatShortDate(e.date)}`, `Total ${formatMoney(e.amountCents)}, ${payer}. Repartit${how}:`, ...lines, ...ask].join('\n');
+  return [
+    `${e.concept} · ${formatShortDate(e.date)}`,
+    t('expenseTotal', { amount: formatMoney(e.amountCents), payer, how }),
+    ...lines,
+    ...ask,
+  ].join('\n');
 }
 
 /** Message with how a group stands with me and its latest expenses. */
@@ -147,17 +153,17 @@ export function groupShareMessage(
   const pending = [...balances].filter(([, v]) => v !== 0).sort((a, b) => b[1] - a[1]);
   const status =
     pending.length === 0
-      ? ['Estem en paus, ningú deu res.']
+      ? [t('allSettled')]
       : pending.map(([id, v]) => {
           const name = first(nameOf(id) ?? '—');
-          return v > 0 ? `• ${name} em deu ${formatMoney(v)}` : `• Jo dec ${formatMoney(-v)} a ${name}`;
+          return v > 0 ? t('owesMe', { name, amount: formatMoney(v) }) : t('iOwe', { name, amount: formatMoney(-v) });
         });
   const latest = [...expenses]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 10)
     .map((e) => {
-      const payer = e.paidBy === null ? 'vaig pagar jo' : `va pagar ${first(nameOf(e.paidBy) ?? '—')}`;
+      const payer = e.paidBy === null ? t('iPaidShort') : t('paidByShort', { name: first(nameOf(e.paidBy) ?? '—') });
       return `• ${formatShortDate(e.date)} ${e.concept}: ${formatMoney(e.amountCents)} (${payer})`;
     });
-  return [`${groupName} · com quedem`, ...status, ...(latest.length ? ['', 'Despeses:', ...latest] : [])].join('\n');
+  return [t('groupTitle', { name: groupName }), ...status, ...(latest.length ? ['', t('expensesHeading'), ...latest] : [])].join('\n');
 }

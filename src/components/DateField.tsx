@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import { formatFieldDate, parseISODate, toISODate } from '@/domain/dates';
+import { t as tc } from '@/i18n/messages/common';
 import { makeStyles, useColors, useScheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 
@@ -57,8 +58,8 @@ export function DateField({ value, onChange, minimum, maximum, accessibilityLabe
         <DateTimePicker
           {...common}
           presentation="dialog"
-          positiveButton={{ label: 'D’acord' }}
-          negativeButton={{ label: 'Cancel·la' }}
+          positiveButton={{ label: tc('ok') }}
+          negativeButton={{ label: tc('cancel') }}
           onChange={(event, date) => {
             setOpen(false);
             if (event.type === 'set' && date) onChange(toISODate(date));

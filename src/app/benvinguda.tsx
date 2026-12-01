@@ -6,6 +6,7 @@ import { AppLogo } from '@/components/AppLogo';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { cloudEnabled } from '@/features/account/session';
+import { t } from '@/i18n/messages/welcome';
 import { safeBottom } from '@/lib/safeArea';
 import { completeOnboarding, loadSampleData } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -25,20 +26,20 @@ export default function WelcomeScreen() {
 
       <View style={styles.hero}>
         <AppText variant="hero" accessibilityRole="header">
-          Qui et deu què.{'\n'}
+          {t('heroLine1')}{'\n'}
           <AppText variant="hero" color={colors.iOwe}>
-            I què deus tu.
+            {t('heroLine2')}
           </AppText>
         </AppText>
         <AppText variant="body" color={colors.textMuted} style={styles.lead}>
-          Apunta els deutes amb amics i família, liquida&apos;ls a poc a poc i tingues la cartera sempre al dia.
+          {t('lead')}
         </AppText>
       </View>
 
       <View style={styles.actions}>
-        <Button label="Comença" onPress={completeOnboarding} />
+        <Button label={t('start')} onPress={completeOnboarding} />
         <Button
-          label="Prova-ho amb dades d'exemple"
+          label={t('trySample')}
           variant="secondary"
           onPress={() => {
             loadSampleData();
@@ -46,12 +47,12 @@ export default function WelcomeScreen() {
           }}
         />
         {cloudEnabled ? (
-          <Button label="Ja tinc un compte" variant="ghost" onPress={() => router.push('/compte')} />
+          <Button label={t('haveAccount')} variant="ghost" onPress={() => router.push('/compte')} />
         ) : null}
         <AppText variant="small" color={colors.textMuted} style={styles.note}>
           {cloudEnabled
-            ? 'Pots començar sense compte: les dades es guarden en aquest dispositiu i les podràs sincronitzar més endavant.'
-            : 'Les dades es guarden només en aquest dispositiu.'}
+            ? t('noteCloud')
+            : t('noteLocal')}
         </AppText>
       </View>
     </View>

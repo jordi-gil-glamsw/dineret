@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 
+import { t } from '@/i18n/messages/account';
 import { supabase } from '@/lib/supabase';
 
 /** Whether this build has Supabase keys. Without them, account features are hidden. */
@@ -39,5 +40,5 @@ export function useSession(): SessionState {
 /** Display name: Google full name if known, otherwise the email. */
 export function accountName(session: Session): string {
   const meta = session.user.user_metadata as { full_name?: string; name?: string } | undefined;
-  return meta?.full_name || meta?.name || session.user.email || 'El meu compte';
+  return meta?.full_name || meta?.name || session.user.email || t('myAccount');
 }
