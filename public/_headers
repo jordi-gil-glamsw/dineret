@@ -1,0 +1,11 @@
+# Cloudflare Pages response headers (copied to dist/ by the export; other hosts ignore it).
+
+# Bundles and assets have a content hash in their name: a new deploy changes the name.
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Polled by open tabs to notice a new deploy (src/features/updates/webUpdates.web.ts).
+/version.json
+  Cache-Control: no-store

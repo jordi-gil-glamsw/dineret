@@ -163,8 +163,23 @@ Fet:
 
 - Web publicat a https://jordi-gil-ovia.expo.app (EAS Hosting). Per tornar-lo a publicar: `npm run deploy:web`
   (cal `.env.local` amb les variables de Supabase, i haver fet `npx eas-cli@latest login`).
-  Fa servir `web.output: "server"` perquè les rutes dinàmiques (`/persona/<id>`, `/grup/<id>`…)
-  funcionin en entrar-hi directament o en recarregar
+  Fa servir `web.output: "single"` (SPA): totes les rutes serveixen el mateix `index.html`, de manera que
+  les rutes dinàmiques (`/persona/<id>`, `/grup/<id>`…) funcionen en entrar-hi directament o en recarregar.
+  La plantilla és `public/index.html` (manifest, icones i mode standalone per a la pantalla d'inici).
+  `dist/` es pot publicar a qualsevol hosting estàtic, sempre que reenviï les rutes desconegudes a
+  `/index.html`
+
+- Cloudflare Pages (projecte `ovia`, configurat a `wrangler.toml`): `npm run deploy:cloudflare` exporta i
+  publica a producció (cal `.env.local`). Pages ja serveix `index.html` a qualsevol ruta perquè no hi ha
+  cap `404.html`; `public/_headers` fixa la memòria cau (bundles immutables, `version.json` sense cache).
+  Per provar-ho en local amb l'emulador de Pages: `npm run export:web && npx wrangler@4.170.0 pages dev`.
+  Primera vegada:
+  1. `npx wrangler@4.170.0 login`
+  2. `npx wrangler@4.170.0 pages project create ovia --production-branch master`
+  3. `npm run deploy:cloudflare`
+  4. Domini propi: Workers & Pages → ovia → Custom domains
+  5. Supabase → Authentication → URL Configuration: afegeix `https://<domini>` a Redirect URLs
+     (el login web torna a `window.location.origin`)
 
 Pendent:
 
