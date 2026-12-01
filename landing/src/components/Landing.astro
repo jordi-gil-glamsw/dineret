@@ -1,0 +1,540 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import PhoneMock from './PhoneMock.astro';
+import StoreButtons from './StoreButtons.astro';
+import { config } from '../config';
+import { routes, type Locale } from '../i18n/locales';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Ovia',
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'iOS, Android, Web',
+  description: t.meta.description,
+  url: new URL(routes.home[locale], config.site).href,
+  inLanguage: locale,
+};
+---
+
+<Base locale={locale} page="home" title={t.meta.title} description={t.meta.description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <span class="eyebrow">{t.hero.eyebrow}</span>
+      <h1 set:html={t.hero.title} />
+      <p class="lead">{t.hero.lead}</p>
+      <div class="ctas">
+        <a class="btn btn-primary big" href={config.webAppUrl}>
+          {t.hero.ctaWeb}
+          <Icon name="arrow-right" size={18} />
+        </a>
+        <StoreButtons locale={locale} />
+      </div>
+      <p class="fine">{t.hero.platforms}</p>
+    </div>
+    <PhoneMock locale={locale} />
+  </section>
+
+  <section id="funcions" class="features wrap" aria-labelledby="features-title">
+    <header class="section-head">
+      <h2 id="features-title">{t.features.title}</h2>
+      <p>{t.features.lead}</p>
+    </header>
+    <ul class="grid">
+      {
+        t.features.items.map((f, i) => (
+          <li class={`card c${i % 4}`}>
+            <span class="ico">
+              <Icon name={f.icon} />
+            </span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="how wrap" aria-labelledby="how-title">
+    <h2 id="how-title">{t.how.title}</h2>
+    <ol>
+      {
+        t.how.steps.map((s, i) => (
+          <li>
+            <span class="num">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="privacy" aria-labelledby="privacy-title">
+    <div class="wrap privacy-inner">
+      <div class="privacy-copy">
+        <span class="eyebrow on-ink">{t.privacy.eyebrow}</span>
+        <h2 id="privacy-title">{t.privacy.title}</h2>
+        <p>{t.privacy.lead}</p>
+        <a class="more" href={routes.privacy[locale]}>
+          {t.privacy.link}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+      <ul>
+        {
+          t.privacy.items.map((f) => (
+            <li>
+              <span class="ico">
+                <Icon name={f.icon} />
+              </span>
+              <div>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="faq wrap" aria-labelledby="faq-title">
+    <h2 id="faq-title">{t.faq.title}</h2>
+    <div class="qs">
+      {
+        t.faq.items.map((f) => (
+          <details>
+            <summary>
+              {f.q}
+              <Icon name="chevron" size={20} />
+            </summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="final wrap" aria-labelledby="cta-title">
+    <div class="final-card">
+      <h2 id="cta-title">{t.cta.title}</h2>
+      <p>{t.cta.lead}</p>
+      <div class="ctas center">
+        <a class="btn btn-dark big" href={config.webAppUrl}>
+          {t.hero.ctaWeb}
+          <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+    gap: 32px;
+    padding-top: clamp(32px, 7vw, 88px);
+    padding-bottom: clamp(24px, 5vw, 64px);
+  }
+
+  .hero-copy {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+
+  h1 {
+    font-size: clamp(42px, 6.6vw, 76px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  h1 :global(em) {
+    font-style: normal;
+    background: linear-gradient(transparent 62%, var(--accent) 62%, var(--accent) 92%, transparent 92%);
+    padding: 0 0.06em;
+    margin: 0 -0.06em;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    h1 :global(em) {
+      background: none;
+      color: var(--accent);
+    }
+  }
+
+  .lead {
+    font-size: clamp(17px, 1.6vw, 20px);
+    color: var(--text-muted);
+    max-width: 34em;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .ctas.center {
+    justify-content: center;
+  }
+
+  .big {
+    min-height: 54px;
+    padding: 0 26px;
+    font-size: 17px;
+  }
+
+  .fine {
+    font-size: 14px;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+      text-align: left;
+    }
+  }
+
+  /* Sections */
+  section + section {
+    margin-top: clamp(64px, 10vw, 120px);
+  }
+
+  .section-head {
+    display: grid;
+    gap: 12px;
+    max-width: 640px;
+    margin-bottom: 36px;
+  }
+
+  h2 {
+    font-size: clamp(32px, 4.4vw, 50px);
+  }
+
+  .section-head p {
+    font-size: 18px;
+    color: var(--text-muted);
+  }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 22px;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .card h3 {
+    font-size: 19px;
+    margin-top: 6px;
+  }
+
+  .card p {
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  .ico {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  .c0 .ico {
+    background: var(--hero);
+    color: var(--hero-progress);
+  }
+  .c1 .ico {
+    background: var(--owed-to-me-soft);
+    color: var(--owed-to-me);
+  }
+  .c2 .ico {
+    background: var(--i-owe-soft);
+    color: var(--i-owe);
+  }
+  .c3 .ico {
+    background: var(--surface-muted);
+    color: var(--text);
+  }
+
+  /* How it works */
+  .how h2 {
+    margin-bottom: 32px;
+  }
+
+  .how ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    counter-reset: step;
+  }
+
+  .how li {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    padding: 26px 24px;
+    border-radius: var(--radius-xl);
+    border: 1px dashed var(--border-strong);
+  }
+
+  .num {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 700 18px/1 var(--font-display);
+  }
+
+  .how h3 {
+    font-size: 22px;
+  }
+
+  .how p {
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 760px) {
+    .how ol {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Privacy band: always dark ink, like the app icon */
+  .privacy {
+    background: var(--ink);
+    color: var(--ink-text);
+    padding: clamp(56px, 8vw, 96px) 0;
+    border-block: 1px solid var(--border);
+  }
+
+  .privacy-inner {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .privacy-copy {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  .privacy-copy > p {
+    font-size: 18px;
+    color: var(--ink-muted);
+    max-width: 30em;
+  }
+
+  .eyebrow.on-ink {
+    color: var(--ink-muted);
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .more:hover {
+    text-decoration: underline;
+  }
+
+  .privacy ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .privacy li {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.05);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .privacy li .ico {
+    flex: none;
+    background: rgb(200 241 105 / 0.14);
+    color: var(--accent);
+  }
+
+  .privacy h3 {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  .privacy li p {
+    color: var(--ink-muted);
+    font-size: 15px;
+  }
+
+  @media (max-width: 860px) {
+    .privacy-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* FAQ */
+  .faq {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .qs {
+    display: grid;
+    gap: 10px;
+  }
+
+  details {
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+    padding: 16px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary :global(svg) {
+    flex: none;
+    color: var(--text-faint);
+    transition: transform 0.2s ease;
+  }
+
+  details[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  details p {
+    padding: 0 20px 20px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 860px) {
+    .faq {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  /* Final call to action */
+  .final-card {
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    text-align: center;
+    padding: clamp(40px, 7vw, 80px) 24px;
+    border-radius: var(--radius-xxl);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .final-card h2 {
+    max-width: 16em;
+  }
+
+  .final-card p {
+    font-size: 18px;
+    max-width: 32em;
+    color: rgb(24 24 27 / 0.75);
+  }
+
+  .final-card .ctas {
+    margin-top: 8px;
+  }
+
+  .btn-dark {
+    background: #18181b;
+    color: #f3f2ee;
+  }
+
+  .btn-dark:hover {
+    transform: translateY(-1px);
+    background: #000;
+  }
+
+  .final-card :global(:focus-visible) {
+    outline-color: #18181b;
+  }
+</style>

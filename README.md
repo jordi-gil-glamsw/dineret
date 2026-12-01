@@ -88,6 +88,7 @@ src/
   sync/                Sincronització (regles pures a merge.ts, amb proves)
   lib/supabase.ts      Client de Supabase (null si no hi ha claus)
   theme/tokens.ts      Colors, tipografia i espaiats del disseny
+landing/               Web de presentació (Astro); reutilitza la política de privacitat de l'app. Vegeu landing/README.md
 supabase/migrations/   Esquema de base de dades amb seguretat per fila
 supabase/functions/    Funció per eliminar el compte
 ```
