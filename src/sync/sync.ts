@@ -72,9 +72,14 @@ type Row = { id: string } & Record<string, unknown>;
 /** How this round reads and writes rows: in clear, or encrypted with the account's key. */
 type Channel = { userId: string; codec: Codec | null; withReceipt: boolean };
 
+/**
+ * A pushed record exists on this device, so it's alive in the account too: `deleted_at` is
+ * cleared. Otherwise a record deleted earlier (e.g. "erase all data", then a backup restored)
+ * would stay deleted on the server, and the next pull would remove it from the device again.
+ */
 async function upsert(ch: Channel, table: Table, rows: object[]) {
   if (!supabase) return;
-  for (const part of chunks(rows as Row[])) {
+  for (const part of chunks((rows as Row[]).map((r) => ({ ...r, deleted_at: null })))) {
     const { codec } = ch;
     const sent = codec ? await Promise.all(part.map((r) => sealRow(codec, table, r, ch.userId))) : part;
     const { error } = await supabase.from(table).upsert(sent);
