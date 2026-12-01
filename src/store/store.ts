@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { balancesByContact, totals } from '@/domain/balances';
@@ -20,11 +21,13 @@ import {
 
 import { notify } from '@/lib/dialogs';
 
-import { loadRaw, saveRaw, sharedAcrossTabs, watchRaw } from './persist';
+import { loadDoc, reloadIfChanged, saveDoc, watchDoc } from './persist';
+import type { Doc } from './sqliteDoc';
 import { buildSampleData } from './sample';
 
 /**
- * Local-first app state: a single JSON document persisted on the device.
+ * Local-first app state: one document, kept in memory and persisted on the device
+ * (native: SQLite rows, only the changed records are written; web: localStorage).
  * Components read it through the hooks below; writes go through the actions.
  * Every write also records what changed in `sync`, so src/sync can push it to the account.
  */
@@ -54,9 +57,6 @@ export type AppState = {
   sync: SyncMeta;
 };
 
-const STORAGE_KEY = 'ovia:state:v1';
-const LEGACY_STORAGE_KEY = 'debtmate:state:v1';
-
 const initialState: AppState = {
   version: 1,
   onboarded: false,
@@ -66,36 +66,26 @@ const initialState: AppState = {
 };
 
 let state: AppState | null = null;
-/** The stored JSON `state` was read from or written as, to notice other tabs' writes. */
-let lastRaw: string | null = null;
 let warnedSaveFailed = false;
 const listeners = new Set<() => void>();
 
-function load(): AppState {
-  // Dades desades abans del canvi de nom (l'app es deia DebtMate): es llegeixen un cop i
-  // la primera escriptura ja les deixa sota la clau nova.
-  const raw = loadRaw(STORAGE_KEY) ?? loadRaw(LEGACY_STORAGE_KEY);
-  lastRaw = raw;
-  return parse(raw);
-}
-
-function parse(raw: string | null): AppState {
-  if (!raw) return initialState;
-  try {
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    return {
-      ...initialState,
-      ...parsed,
-      settings: { ...initialState.settings, ...parsed.settings },
-      sync: normalizeSyncMeta(parsed.sync),
-    };
-  } catch {
-    return initialState;
-  }
+/**
+ * Records keep their object when they don't change (persist.ts writes only the ones that did),
+ * so the stored arrays are taken as they are.
+ */
+function parse(doc: Doc | null): AppState {
+  if (!doc) return initialState;
+  const parsed = doc as Partial<AppState>;
+  return {
+    ...initialState,
+    ...parsed,
+    settings: { ...initialState.settings, ...parsed.settings },
+    sync: normalizeSyncMeta(parsed.sync),
+  };
 }
 
 function getState(): AppState {
-  if (state === null) state = load();
+  if (state === null) state = parse(loadDoc());
   return state;
 }
 
@@ -104,16 +94,15 @@ function getState(): AppState {
  * write here never overwrites the other tab's changes. True when the state changed.
  */
 function refreshFromStorage(): boolean {
-  if (!sharedAcrossTabs || state === null) return false;
-  const raw = loadRaw(STORAGE_KEY);
-  if (raw === null || raw === lastRaw) return false;
-  lastRaw = raw;
-  state = parse(raw);
+  if (state === null) return false;
+  const doc = reloadIfChanged();
+  if (doc === null) return false;
+  state = parse(doc);
   return true;
 }
 
 // Keep this tab's screens up to date with what other tabs write.
-watchRaw(STORAGE_KEY, () => {
+watchDoc(() => {
   if (refreshFromStorage()) listeners.forEach((l) => l());
 });
 
@@ -126,10 +115,7 @@ function setState(update: (s: AppState) => AppState): void {
     return;
   }
   state = next;
-  const raw = JSON.stringify(next);
-  // On failure lastRaw keeps matching what's stored, so it isn't mistaken for another tab's write.
-  if (saveRaw(STORAGE_KEY, raw)) lastRaw = raw;
-  else if (!warnedSaveFailed) {
+  if (!saveDoc(next as unknown as Doc) && !warnedSaveFailed) {
     warnedSaveFailed = true;
     notify(
       t('saveFailedTitle'),
@@ -150,12 +136,9 @@ function useSelect<T>(selector: (s: AppState) => T): T {
   return useSyncExternalStore(subscribe, get, get);
 }
 
+/** Random UUID v4 (cryptographically secure): it's also the row's primary key in the account. */
 export function newId(): Id {
-  // RFC 4122 v4-shaped id; good enough for local records and compatible with the uuid columns.
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
+  return Crypto.randomUUID();
 }
 
 // ─── Read hooks ────────────────────────────────────────────────────────────────
@@ -170,8 +153,11 @@ function allMovements(s: AppState): Movement[] {
     return derived.all;
   }
   const ids = new Set(s.contacts.map((c) => c.id));
+  // A movement whose person is gone (deleted on another device while this one was offline)
+  // counts for nobody: keep it out of lists and totals until the sync removes it.
+  const stored = s.movements.every((m) => ids.has(m.contactId)) ? s.movements : s.movements.filter((m) => ids.has(m.contactId));
   const fromExpenses = s.expenses.flatMap((e) => expenseMovements(e, (id) => ids.has(id)));
-  const all = fromExpenses.length === 0 ? s.movements : [...s.movements, ...fromExpenses];
+  const all = fromExpenses.length === 0 ? stored : [...stored, ...fromExpenses];
   derived = { contacts: s.contacts, movements: s.movements, expenses: s.expenses, all };
   return all;
 }

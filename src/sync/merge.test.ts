@@ -201,6 +201,50 @@ describe('applyRemote', () => {
   });
 });
 
+describe('applyRemote: movements of a deleted person', () => {
+  const gone = { deleted_at: '2026-11-23T09:00:00.000Z', updated_at: '2026-11-23T09:00:00.000Z' };
+  const movementRow = (m: Movement): MovementRow => ({ ...movementToRow(m), updated_at: '2026-11-23T10:00:00.000Z', deleted_at: null });
+
+  it('drops an unpushed movement when its person was deleted on another device, and pushes the deletion', () => {
+    // Offline, this device added a debt for Laia; meanwhile another device deleted her.
+    let d = data({ contacts: [laia], movements: [debt] });
+    d = { ...d, sync: markChanged(d.sync, 'movements', ['m1']) };
+    d = applyRemote(d, { contacts: [remoteContact({ id: 'c1', ...gone })] });
+    assert.deepEqual(d.contacts, []);
+    assert.deepEqual(d.movements, []);
+    assert.deepEqual(d.sync.pending.movements, []);
+    assert.deepEqual(d.sync.deleted.movements, ['m1']);
+  });
+
+  it('drops a pulled movement whose person this device deleted and has not pushed yet', () => {
+    let d = data();
+    d = { ...d, sync: markDeleted(d.sync, 'contacts', ['c1']) };
+    d = applyRemote(d, { movements: [movementRow(debt)] });
+    assert.deepEqual(d.movements, []);
+    assert.deepEqual(d.sync.deleted.movements, ['m1']);
+  });
+
+  it('removes the photo of a dropped movement from the account', () => {
+    let d = data({ contacts: [laia], movements: [{ ...debt, receipt: 'a.jpg' }] });
+    d = applyRemote(d, { contacts: [remoteContact({ id: 'c1', ...gone })] });
+    assert.deepEqual(d.sync.receipts.remove, ['a.jpg']);
+  });
+
+  it('keeps movements of a person whose deletion lost to a local edit', () => {
+    let d = data({ contacts: [laia], movements: [debt] });
+    d = { ...d, sync: markChanged(d.sync, 'contacts', ['c1']) };
+    d = applyRemote(d, { contacts: [remoteContact({ id: 'c1', ...gone })] });
+    assert.deepEqual(d.movements, [debt]);
+    assert.deepEqual(d.sync.deleted.movements, []);
+  });
+
+  it('keeps a pulled movement whose person just has not arrived yet', () => {
+    const d = applyRemote(data(), { movements: [movementRow(payment)] });
+    assert.deepEqual(d.movements, [payment]);
+    assert.deepEqual(d.sync.deleted.movements, []);
+  });
+});
+
 describe('receipt photos', () => {
   it('leaves the photo column out while photos are disabled', async () => {
     const { movementToRow } = await import('./merge.ts');

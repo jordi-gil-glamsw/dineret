@@ -81,7 +81,7 @@ src/
     benvinguda.tsx     Primera obertura
     compte.tsx         Full modal: iniciar sessió / crear compte
   domain/              Lògica pura (sense React): tipus, diners, saldos, dates, exportació CSV
-  store/               Estat local persistent (SQLite a mòbil, localStorage al web)
+  store/               Estat local persistent (SQLite a mòbil, una fila per registre; localStorage al web)
   components/          Components d'interfície
   i18n/                Idiomes (català, castellà, anglès): nucli a core.ts, textos a messages/
   features/account/    Inici de sessió (Apple, Google, correu amb codi) i sessió

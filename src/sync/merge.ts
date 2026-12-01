@@ -466,19 +466,38 @@ export function markPlainRows(data: LocalData, plain: Partial<PerTable<Id[]>>): 
   return sync === data.sync ? data : { ...data, sync };
 }
 
-/** Merges pulled rows into local data and advances the cursors. */
+/**
+ * Merges pulled rows into local data and advances the cursors.
+ *
+ * Movements of a person known to be deleted (the deletion was pulled now, or is still waiting
+ * to be pushed from here) are dropped and their deletion is pushed too. This happens when one
+ * device deletes a person while another, offline, adds a movement for them: without it, that
+ * movement would keep counting in the totals although nobody shows it.
+ */
 export function applyRemote(data: LocalData, rows: Partial<RemoteRows>): LocalData {
   const { pending, deleted } = data.sync;
   const skip = (t: Table) => new Set([...pending[t], ...deleted[t]]);
   const r: RemoteRows = { contacts: [], groups: [], movements: [], expenses: [], ...rows };
+  const skipContacts = skip('contacts');
+  const goneContacts = new Set([
+    ...deleted.contacts,
+    ...r.contacts.filter((c) => c.deleted_at && !skipContacts.has(c.id)).map((c) => c.id),
+  ]);
+  const merged = mergeTable(data.movements, r.movements, skip('movements'), rowToMovement);
+  const orphans = goneContacts.size === 0 ? [] : merged.filter((m) => goneContacts.has(m.contactId));
+  let sync: SyncMeta = {
+    ...data.sync,
+    cursor: mapTables(data.sync.cursor, (cursor, t) => maxCursor(cursor, r[t])),
+  };
+  if (orphans.length > 0) {
+    sync = markDeleted(sync, 'movements', orphans.map((m) => m.id));
+    sync = queueReceipts(sync, [], orphans.map((m) => m.receipt));
+  }
   return {
-    contacts: mergeTable(data.contacts, r.contacts, skip('contacts'), rowToContact),
+    contacts: mergeTable(data.contacts, r.contacts, skipContacts, rowToContact),
     groups: mergeTable(data.groups, r.groups, skip('groups'), rowToGroup),
-    movements: mergeTable(data.movements, r.movements, skip('movements'), rowToMovement),
+    movements: orphans.length === 0 ? merged : merged.filter((m) => !goneContacts.has(m.contactId)),
     expenses: mergeTable(data.expenses, r.expenses, skip('expenses'), rowToExpense),
-    sync: {
-      ...data.sync,
-      cursor: mapTables(data.sync.cursor, (cursor, t) => maxCursor(cursor, r[t])),
-    },
+    sync,
   };
 }
