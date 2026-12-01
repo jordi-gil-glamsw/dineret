@@ -13,7 +13,10 @@ export function notify(title: string, message: string): void {
 /** Uses the Web Share API when available; otherwise downloads a file (with a filename) or copies to the clipboard. */
 export async function shareText(text: string, filename?: string): Promise<void> {
   if (filename) {
-    const blob = new Blob([`﻿${text}`], { type: 'text/csv;charset=utf-8' });
+    // CSV gets a byte order mark so Excel reads it as UTF-8; JSON must not have one.
+    const blob = filename.endsWith('.json')
+      ? new Blob([text], { type: 'application/json;charset=utf-8' })
+      : new Blob([`﻿${text}`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

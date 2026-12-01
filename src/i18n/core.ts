@@ -78,10 +78,21 @@ export function defineMessages<const T extends Record<string, Message>>(messages
   es: Shape<T>;
   en: Shape<T>;
 }) {
-  return function t(key: keyof T & string, params?: Params): string {
+  function t(key: keyof T & string, params?: Params): string {
     const message: Message = messages[current][key] ?? messages[FALLBACK_LOCALE][key];
     if (typeof message === 'string') return interpolate(message, params);
     const count = Number(params?.count ?? 0);
     return interpolate(count === 1 ? message.one : message.other, params);
-  };
+  }
+  /**
+   * The text of a key in every language (e.g. to recognise a CSV exported in another language).
+   * Plural messages give both forms.
+   */
+  function all(key: keyof T & string): string[] {
+    return LOCALES.flatMap((locale) => {
+      const message: Message = messages[locale][key];
+      return typeof message === 'string' ? [message] : [message.one, message.other];
+    });
+  }
+  return Object.assign(t, { all });
 }

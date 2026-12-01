@@ -53,3 +53,32 @@ export function formatDayHeading(iso: string, today: string = todayISO()): strin
 export function formatMonth(year: number, month: number): string {
   return `${capitalize(names('months')[month - 1])} ${year}`;
 }
+
+/** True for a real calendar day written as YYYY-MM-DD (rejects "2026-02-30"). */
+export function isISODate(s: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  return m !== null && isRealDay(Number(m[1]), Number(m[2]), Number(m[3]));
+}
+
+function isRealDay(y: number, m: number, d: number): boolean {
+  if (y < 1900 || y > 2999 || m < 1 || m > 12 || d < 1) return false;
+  // Day 0 of the next month is the last day of this one (UTC: no time zone surprises).
+  return d <= new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/**
+ * Parses a date from a spreadsheet or another app into an ISO date (YYYY-MM-DD).
+ * Accepts ISO ("2026-11-05", also with a time after it), and day first: "05/11/2026",
+ * "5-11-2026", "5.11.2026". Month-first (US) dates aren't supported. Null when invalid.
+ */
+export function parseImportDate(input: string): string | null {
+  const s = input.trim();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ][\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$/.exec(s);
+  const dmy = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})$/.exec(s);
+  let y: number, m: number, d: number;
+  if (iso) [y, m, d] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+  else if (dmy) [y, m, d] = [Number(dmy[4]), Number(dmy[3]), Number(dmy[1])];
+  else return null;
+  return isRealDay(y, m, d) ? `${y}-${pad(m)}-${pad(d)}` : null;
+}

@@ -14,6 +14,7 @@ import { formatShortDate, toISODate } from '@/domain/dates';
 import { movementsToCsv } from '@/domain/export';
 import { planReminders } from '@/domain/reminders';
 import { askSignOut } from '@/features/account/askSignOut';
+import { exportBackup, restoreBackup } from '@/features/backup/backup';
 import { authErrorMessage, deleteAccount } from '@/features/account/auth';
 import { accountName, cloudEnabled, useSession } from '@/features/account/session';
 import {
@@ -369,10 +370,16 @@ export default function SettingsScreen() {
       </AppText>
 
       <Section title={t('sectionData')}>
+        <Row label={t('backupJson')} icon="backup" onPress={exportBackup} />
+        <Row label={t('restoreBackup')} icon="restore" onPress={restoreBackup} />
         <Row label={t('exportCsv')} icon="export" onPress={exportCsv} />
+        <Row label={t('importCsv')} icon="import" onPress={() => router.push('/importar-csv')} />
         <Row label={t('loadSample')} icon="receipt" onPress={askLoadSample} />
         <Row label={t('eraseAll')} icon="trash" onPress={() => askErase(!!session)} danger last />
       </Section>
+      <AppText variant="small" color={colors.textMuted} style={styles.footnote}>
+        {t('dataHint')}
+      </AppText>
 
       <Section title={t('sectionInfo')}>
         <Row label={t('privacyPolicy')} icon="lock" onPress={() => router.push('/privacitat')} last />

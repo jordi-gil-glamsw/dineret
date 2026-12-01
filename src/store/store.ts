@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import { useMemo, useSyncExternalStore } from 'react';
 
+import { COLLECTIONS, mergeRecords, type BackupRecords, type RestoreSummary } from '@/domain/backup';
 import { balancesByContact, totals } from '@/domain/balances';
 import { expenseMovements } from '@/domain/groups';
 import type { Contact, DebtMovement, Group, GroupExpense, Id, Movement, PaymentMovement, Wallet, WalletView } from '@/domain/types';
@@ -433,6 +434,34 @@ export function eraseAllData(): void {
   const photos = receiptsOf(getState().movements);
   setState((s) => ({ ...s, ...emptyRecords, sync: tombstoneAll(s) }));
   forgetLocalReceipts(photos);
+}
+
+/**
+ * Adds or replaces records by id (a restored backup, an imported CSV) in one state update.
+ * Existing ids are replaced, new ones added, nothing is deleted; records equal to what's
+ * already there are left alone, so importing the same thing twice changes nothing.
+ * Everything added or replaced is marked for sync (and no longer as deleted, if it was).
+ * Receipt photo names are kept as they are; their files aren't part of a backup.
+ */
+export function importRecords(incoming: Partial<BackupRecords>): RestoreSummary {
+  let summary: RestoreSummary | null = null;
+  setState((s) => {
+    const merged = mergeRecords(s, incoming);
+    summary = merged.summary;
+    if (COLLECTIONS.every((c) => merged.changed[c].length === 0)) return s;
+    let sync = s.sync;
+    for (const c of COLLECTIONS) {
+      const ids = merged.changed[c];
+      if (ids.length === 0) continue;
+      const revived = new Set(ids);
+      sync = markChanged(sync, c, ids);
+      if (sync.deleted[c].some((id) => revived.has(id))) {
+        sync = { ...sync, deleted: { ...sync.deleted, [c]: sync.deleted[c].filter((id) => !revived.has(id)) } };
+      }
+    }
+    return { ...s, ...merged.records, sync };
+  });
+  return summary!;
 }
 
 /** Snapshot for non-React code (export, share). */

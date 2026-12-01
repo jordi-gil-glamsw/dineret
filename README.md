@@ -17,7 +17,7 @@ Ordres útils:
 
 | Ordre | Què fa |
 |---|---|
-| `npm test` | Proves unitàries del domini (càlcul de saldos, imports, dates) |
+| `npm test` | Proves unitàries del domini (càlcul de saldos, imports, dates, importació i còpies) |
 | `npm run typecheck` | Comprovació de tipus TypeScript |
 | `npm run lint` | ESLint |
 | `npx expo-doctor` | Diagnòstic de dependències i configuració |
@@ -80,6 +80,7 @@ src/
     pagament/[id].tsx  Full modal: registrar pagament
     benvinguda.tsx     Primera obertura
     compte.tsx         Full modal: iniciar sessió / crear compte
+    importar-csv.tsx   Full modal: importar moviments d'un CSV
   domain/              Lògica pura (sense React): tipus, diners, saldos, dates, exportació CSV
   store/               Estat local persistent (SQLite a mòbil, una fila per registre; localStorage al web)
   components/          Components d'interfície
@@ -113,6 +114,14 @@ Fet:
 - Cerca i filtres de persones; esborrar moviments i persones
 - Compartir el resum d'un deute (WhatsApp, Missatges…)
 - Exportar a CSV; dades d'exemple
+- Còpia de seguretat en JSON (`src/domain/backup.ts`): desa tots els registres amb els seus ids i es
+  restaura fusionant per id (els existents se substitueixen, els nous s'afegeixen, no s'esborra res;
+  restaurar-la dues vegades no canvia res). El fitxer es valida a fons abans de tocar res
+- Importar un CSV (`src/domain/csv.ts`, `src/domain/csvImport.ts`, full `importar-csv`): separador `;` o `,`,
+  imports en format català o anglès i dates ISO o dd/mm/aaaa. Reconeix sol l'exportació de l'app en
+  qualsevol dels tres idiomes; si no, es trien les columnes a mà (columna de tipus o import amb signe).
+  Mostra una previsualització (files vàlides, errors per línia, persones noves) i salta els moviments
+  que ja hi són, de manera que tornar a importar el mateix fitxer no afegeix res
 - App en català, castellà i anglès: segueix l'idioma del dispositiu i, si no és cap d'aquests, anglès
 - Comptes opcionals (Apple, Google, correu amb codi), sincronització entre dispositius i eliminació del compte
 

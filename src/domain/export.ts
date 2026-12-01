@@ -1,6 +1,6 @@
-import { signedEffect } from './balances';
-import type { Contact, Movement } from './types';
-import { PAYMENT_METHOD_LABELS, WALLET_LABELS } from './types';
+import { signedEffect } from './balances.ts';
+import type { Contact, Movement } from './types.ts';
+import { PAYMENT_METHOD_LABELS, WALLET_LABELS } from './types.ts';
 import { t } from '../i18n/messages/domain.ts';
 
 function csvCell(value: string): string {

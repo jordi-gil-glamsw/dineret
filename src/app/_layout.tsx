@@ -143,6 +143,7 @@ export default function RootLayout() {
             <Stack.Screen name="grup/[id]" options={{ title: '' }} />
             <Stack.Screen name="editar-grup" options={{ ...sheet, sheetAllowedDetents: [1] }} />
             <Stack.Screen name="despesa" options={{ ...sheet, sheetAllowedDetents: [1] }} />
+            <Stack.Screen name="importar-csv" options={{ ...sheet, sheetAllowedDetents: [1] }} />
           </Stack.Protected>
           <Stack.Protected guard={!onboarded} redirectTo="/">
             <Stack.Screen name="benvinguda" options={{ headerShown: false }} />
