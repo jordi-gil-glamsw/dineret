@@ -4,27 +4,29 @@
  * added, nothing is ever deleted). Restoring the same file twice changes nothing the second time.
  *
  * File shape (version 1):
- *   { format: 'ovia-backup', version: 1, exportedAt, contacts, groups, movements, expenses }
+ *   { format: 'ovia-backup', version: 1, exportedAt, contacts, recurring, groups, movements, expenses }
+ * (`recurring` was added later in version 1: a file without it is read as having no rules.)
  * Records are stored exactly as in the app state (with their ids). No sync metadata, no settings.
  *
- * Forward compatibility: unknown top-level keys (e.g. a `recurring` array written by a newer
+ * Forward compatibility: unknown top-level keys (e.g. a collection written by a newer
  * app) and unknown fields inside records are ignored, not rejected. Only the fields listed in the
  * SPECS below are copied into the app.
  *
  * Adding a record field (as `phone` on Contact was): the specs are typed against the domain types,
  * so `npm run typecheck` fails until the new field gets a check below.
- * Adding a collection (e.g. `recurring` rules): add its name to COLLECTIONS, a spec to SPECS,
+ * Adding a collection (as `recurring` was): add its name to COLLECTIONS, a spec to SPECS,
  * its reference checks to checkReferences, and its table to the store's importRecords. Keep it
  * optional in validateBackup (files from older versions don't have it) — see the note there.
  */
 import { isISODate } from './dates.ts';
-import type { Contact, Group, GroupExpense, Id, Movement } from './types.ts';
+import type { Contact, Group, GroupExpense, Id, Movement, RecurringRule } from './types.ts';
 
 export const BACKUP_FORMAT = 'ovia-backup';
 export const BACKUP_VERSION = 1;
 
 export type BackupRecords = {
   contacts: Contact[];
+  recurring: RecurringRule[];
   groups: Group[];
   movements: Movement[];
   expenses: GroupExpense[];
@@ -36,12 +38,15 @@ export type Backup = BackupRecords & {
   exportedAt: string;
 };
 
+/** Collections a file may lack (added after version 1 shipped): read as empty. */
+const OPTIONAL_COLLECTIONS: readonly Collection[] = ['recurring'];
+
 /** Record collections, in the order they're validated and merged (referenced ones first). */
-export const COLLECTIONS = ['contacts', 'groups', 'movements', 'expenses'] as const satisfies readonly (keyof BackupRecords)[];
+export const COLLECTIONS = ['contacts', 'recurring', 'groups', 'movements', 'expenses'] as const satisfies readonly (keyof BackupRecords)[];
 export type Collection = (typeof COLLECTIONS)[number];
 
 /**
- * Builds the backup. Movements of a person that no longer exists and expenses of a deleted group
+ * Builds the backup. Movements and recurring rules of a person that no longer exists and expenses of a deleted group
  * (left behind for a moment when another device deletes them) are invisible in the app and would
  * make the file fail validation, so they're left out.
  */
@@ -53,6 +58,7 @@ export function buildBackup(records: BackupRecords, now: Date = new Date()): Bac
     version: BACKUP_VERSION,
     exportedAt: now.toISOString(),
     contacts: records.contacts,
+    recurring: records.recurring.filter((r) => contactIds.has(r.contactId)),
     groups: records.groups,
     movements: records.movements.filter((m) => contactIds.has(m.contactId)),
     expenses: records.expenses.filter((e) => groupIds.has(e.groupId)),
@@ -153,8 +159,9 @@ const movementSpec: Spec<Movement> = {
   note: optionalText,
   receipt: optionalText,
   createdAt: timestamp,
-  // Debts derived from group expenses are computed, never stored (nor backed up).
+  // Debts derived from group expenses and recurring rules are computed, never stored (nor backed up).
   expenseId: absent,
+  ruleId: absent,
   groupId: optional(isId),
   wallet,
   dueDate: (v, r) => (v === undefined ? null : r.kind === 'debt' && typeof v === 'string' && isISODate(v) ? null : 'invalid'),
@@ -181,8 +188,24 @@ const expenseSpec: Spec<GroupExpense> = {
   createdAt: timestamp,
 };
 
+const ruleSpec: Spec<RecurringRule> = {
+  id,
+  contactId: id,
+  direction: required((v) => v === 'owed' || v === 'owe'),
+  amountCents: amount,
+  concept: text,
+  note: optionalText,
+  wallet,
+  frequency: required((v) => v === 'weekly' || v === 'monthly' || v === 'yearly'),
+  startDate: isoDate,
+  endDate: optional((v, r) => typeof v === 'string' && isISODate(v) && v >= (r.startDate as string)),
+  skipped: required((v) => Array.isArray(v) && v.every((d) => typeof d === 'string' && isISODate(d))),
+  createdAt: timestamp,
+};
+
 const SPECS: { [C in Collection]: Spec<BackupRecords[C][number]> } = {
   contacts: contactSpec,
+  recurring: ruleSpec,
   groups: groupSpec,
   movements: movementSpec,
   expenses: expenseSpec,
@@ -232,9 +255,8 @@ export function validateBackup(
 
   const records = {} as BackupRecords;
   for (const collection of COLLECTIONS) {
-    // Version 1 always has these four. A collection added later (e.g. `recurring`) must be
-    // optional here: treat a missing array as empty so older backups stay valid.
-    const list = data[collection];
+    // A collection added after version 1 shipped is optional: older backups stay valid.
+    const list = data[collection] === undefined && OPTIONAL_COLLECTIONS.includes(collection) ? [] : data[collection];
     if (!Array.isArray(list)) {
       errors.push({ path: collection, code: list === undefined ? 'missing' : 'invalid' });
       continue;
@@ -268,6 +290,9 @@ function checkReferences(records: BackupRecords, existing: Pick<BackupRecords, '
   const groupIds = new Set([...existing.groups, ...records.groups].map((g) => g.id));
   records.movements.forEach((m, i) => {
     if (!contactIds.has(m.contactId)) errors.push({ path: `movements[${i}].contactId`, code: 'reference' });
+  });
+  records.recurring.forEach((r, i) => {
+    if (!contactIds.has(r.contactId)) errors.push({ path: `recurring[${i}].contactId`, code: 'reference' });
   });
   records.expenses.forEach((e, i) => {
     if (!groupIds.has(e.groupId)) errors.push({ path: `expenses[${i}].groupId`, code: 'reference' });

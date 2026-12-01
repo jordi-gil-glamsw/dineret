@@ -7,12 +7,12 @@ import { importRecords, readState } from '@/store/store';
 
 /** Saves every record as a JSON file, the same way as the CSV export (share sheet / download). */
 export async function exportBackup(): Promise<void> {
-  const { contacts, groups, movements, expenses } = readState();
-  if (contacts.length + groups.length + movements.length + expenses.length === 0) {
+  const { contacts, recurring, groups, movements, expenses } = readState();
+  if (contacts.length + recurring.length + groups.length + movements.length + expenses.length === 0) {
     notify(t('nothingToBackupTitle'), t('nothingToBackupMessage'));
     return;
   }
-  const backup = buildBackup({ contacts, groups, movements, expenses });
+  const backup = buildBackup({ contacts, recurring, groups, movements, expenses });
   await shareText(backupToJson(backup), `ovia-${toISODate(new Date())}.json`);
 }
 

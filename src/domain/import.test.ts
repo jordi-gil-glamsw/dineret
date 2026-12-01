@@ -7,7 +7,7 @@ import { buildImportRecords, parsePaymentMethod, planCsvImport, recognizeAppExpo
 import { isISODate, parseImportDate } from './dates.ts';
 import { movementsToCsv } from './export.ts';
 import { parseImportAmount } from './money.ts';
-import type { Contact, Movement } from './types.ts';
+import type { Contact, Movement, RecurringRule } from './types.ts';
 import { setLocale } from '../i18n/core.ts';
 
 setLocale('ca');
@@ -232,8 +232,21 @@ describe('planCsvImport', () => {
 
 // ─── JSON backup ──────────────────────────────────────────────────────────────
 
+const rule: RecurringRule = {
+  id: ID(40),
+  contactId: marta.id,
+  direction: 'owed',
+  amountCents: 450,
+  concept: 'Streaming',
+  frequency: 'monthly',
+  startDate: '2026-09-30',
+  skipped: ['2026-10-30'],
+  createdAt: NOW,
+};
+
 const records: BackupRecords = {
   contacts: [marta, pau],
+  recurring: [rule],
   groups: [{ id: ID(20), name: 'Viatge', memberIds: [marta.id, pau.id], createdAt: NOW }],
   movements: [
     ...existingMovements,
@@ -245,7 +258,7 @@ const records: BackupRecords = {
     { id: ID(31), groupId: ID(20), concept: 'Sopar', amountCents: 3000, date: '2026-11-02', paidBy: pau.id, participantIds: [marta.id], includesMe: true, split: 'exact', shares: { me: 2000, [marta.id]: 1000 }, wallet: 'familia', createdAt: NOW },
   ],
 };
-const empty: BackupRecords = { contacts: [], groups: [], movements: [], expenses: [] };
+const empty: BackupRecords = { contacts: [], recurring: [], groups: [], movements: [], expenses: [] };
 const roundTrip = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 describe('backup', () => {
@@ -271,13 +284,44 @@ describe('backup', () => {
 
   it('ignores unknown top-level keys and unknown record fields', () => {
     const data = roundTrip(buildBackup(records));
-    data.recurring = [{ id: 'whatever' }];
+    data.budgets = [{ id: 'whatever' }];
     data.settings = { theme: 'dark' };
     data.contacts[0].nickname = 'Pauet';
     const result = validateBackup(data);
     assert.ok(result.ok);
     assert.equal('nickname' in result.backup.contacts[0], false);
-    assert.equal('recurring' in result.backup, false);
+    assert.equal('budgets' in result.backup, false);
+  });
+
+  it('reads a file without recurring rules (made before they existed) as having none', () => {
+    const data = roundTrip(buildBackup(records));
+    delete data.recurring;
+    const result = validateBackup(data);
+    assert.ok(result.ok);
+    assert.deepEqual(result.backup.recurring, []);
+  });
+
+  it('checks recurring rules: frequency, dates, skipped dates and their person', () => {
+    const data = roundTrip(buildBackup(records));
+    data.recurring.push(
+      { ...rule, id: ID(41), frequency: 'daily' },
+      { ...rule, id: ID(42), endDate: '2026-01-01' },
+      { ...rule, id: ID(43), skipped: ['yesterday'] },
+    );
+    const result = validateBackup(data);
+    assert.equal(result.ok, false);
+    assert.deepEqual(!result.ok && result.errors.map((e) => e.path), ['recurring[1].frequency', 'recurring[2].endDate', 'recurring[3].skipped']);
+    assert.deepEqual(
+      validateBackup({ ...roundTrip(buildBackup(records)), recurring: [{ ...rule, contactId: ID(99) }] }),
+      { ok: false, errors: [{ path: 'recurring[0].contactId', code: 'reference' }] },
+    );
+  });
+
+  it('leaves out recurring rules of deleted people and rejects stored occurrences', () => {
+    assert.deepEqual(buildBackup({ ...records, contacts: [pau] }).recurring, []);
+    const data = roundTrip(buildBackup(records));
+    data.movements[0].ruleId = rule.id;
+    assert.deepEqual(validateBackup(data), { ok: false, errors: [{ path: 'movements[0].ruleId', code: 'invalid' }] });
   });
 
   it('keeps a person’s phone and rejects one not in the stored format', () => {
