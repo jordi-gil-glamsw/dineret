@@ -87,7 +87,7 @@ export default function WebTabsLayout() {
       ) : null}
 
       <View style={styles.main}>
-        <TabSlot />
+        <TabSlot style={styles.slot} />
       </View>
 
       {!desktop ? (
@@ -109,7 +109,11 @@ export default function WebTabsLayout() {
 const useStyles = makeStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.bg },
   row: { flexDirection: 'row' },
-  main: { flex: 1, minWidth: 0 },
+  main: { flex: 1, minWidth: 0, minHeight: 0 },
+  // TabSlot's own container doesn't shrink (flexShrink 0, basis auto): it would grow as tall as
+  // the screen's content, so the screen's ScrollView never has anything to scroll. Keep it at the
+  // height of `main` instead.
+  slot: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 0 },
   hidden: { display: 'none' },
   sidebar: {
     width: 240,
