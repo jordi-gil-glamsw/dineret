@@ -8,7 +8,8 @@ import { AppText } from './AppText';
 
 type Props = {
   title: string;
-  onCancel: () => void;
+  /** Omitted: the left side stays empty (a step that can't be left). */
+  onCancel?: () => void;
   cancelLabel?: string;
   onConfirm?: () => void;
   confirmLabel?: string;
@@ -23,11 +24,15 @@ export function SheetHeader({ title, onCancel, cancelLabel = tc('cancel'), onCon
   const colors = useColors();
   return (
     <View style={styles.row}>
-      <Pressable onPress={onCancel} accessibilityRole="button" style={styles.side} hitSlop={8}>
-        <AppText variant="body" color={colors.textMuted}>
-          {cancelLabel}
-        </AppText>
-      </Pressable>
+      {onCancel ? (
+        <Pressable onPress={onCancel} accessibilityRole="button" style={styles.side} hitSlop={8}>
+          <AppText variant="body" color={colors.textMuted}>
+            {cancelLabel}
+          </AppText>
+        </Pressable>
+      ) : (
+        <View style={styles.side} />
+      )}
       <AppText variant="bodyStrong" accessibilityRole="header" numberOfLines={1} style={styles.title}>
         {title}
       </AppText>

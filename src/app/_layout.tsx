@@ -11,6 +11,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Appearance, Platform } from 'react-native';
 
+import { EncryptionGate } from '@/features/encryption/EncryptionGate';
 import { ReminderManager } from '@/features/reminders/ReminderManager';
 import { RootErrorBoundary } from '@/features/updates/RootErrorBoundary';
 import { useWebUpdateCheck } from '@/features/updates/webUpdates';
@@ -151,6 +152,8 @@ export default function RootLayout() {
           <Stack.Screen name="xifratge" options={{ ...sheet, sheetAllowedDetents: [1] }} />
           <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         </Stack>
+      {/* After the navigator, so it covers every screen. */}
+      <EncryptionGate />
     </ThemeProvider>
   );
 }

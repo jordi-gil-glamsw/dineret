@@ -13,7 +13,8 @@ import { useEncryptionStatus, type EncryptionStatus } from '@/crypto/encryption'
 import { formatShortDate, toISODate } from '@/domain/dates';
 import { movementsToCsv } from '@/domain/export';
 import { planReminders } from '@/domain/reminders';
-import { authErrorMessage, deleteAccount, hasUnsyncedChanges, signOut } from '@/features/account/auth';
+import { askSignOut } from '@/features/account/askSignOut';
+import { authErrorMessage, deleteAccount } from '@/features/account/auth';
 import { accountName, cloudEnabled, useSession } from '@/features/account/session';
 import {
   getReminderPermission,
@@ -136,23 +137,6 @@ async function askErase(signedIn: boolean) {
     ? t('eraseMessageSignedIn')
     : t('eraseMessage');
   if (await confirm(t('eraseTitle'), message, t('erase'), true)) eraseAllData();
-}
-
-async function askSignOut() {
-  const unsynced = await hasUnsyncedChanges();
-  const warning = unsynced ? t('signOutUnsyncedWarning') : '';
-  const ok = await confirm(
-    t('signOutTitle'),
-    t('signOutMessage', { warning }),
-    t('signOut'),
-    true,
-  );
-  if (!ok) return;
-  try {
-    await signOut();
-  } catch (e) {
-    notify(t('signOutFailed'), authErrorMessage(e));
-  }
 }
 
 async function askDeleteAccount() {
