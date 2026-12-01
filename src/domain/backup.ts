@@ -11,7 +11,7 @@
  * app) and unknown fields inside records are ignored, not rejected. Only the fields listed in the
  * SPECS below are copied into the app.
  *
- * Adding a record field (e.g. `phone` on Contact): the specs are typed against the domain types,
+ * Adding a record field (as `phone` on Contact was): the specs are typed against the domain types,
  * so `npm run typecheck` fails until the new field gets a check below.
  * Adding a collection (e.g. `recurring` rules): add its name to COLLECTIONS, a spec to SPECS,
  * its reference checks to checkReferences, and its table to the store's importRecords. Keep it
@@ -125,9 +125,13 @@ const wallet = optional((v) => v === 'personal' || v === 'familia');
 const DIRECTIONS = { debt: ['owed', 'owe'], payment: ['in', 'out'] } as const;
 const METHODS = ['bizum', 'efectiu', 'transferencia', 'altres'];
 
+/** Stored phone format (see domain/phone.ts and migration 0008): E.164 digits without the "+". */
+const phone = optional((v) => typeof v === 'string' && /^[1-9][0-9]{7,14}$/.test(v));
+
 const contactSpec: Spec<Contact> = {
   id,
   name,
+  phone,
   createdAt: timestamp,
 };
 

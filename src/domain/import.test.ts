@@ -273,11 +273,21 @@ describe('backup', () => {
     const data = roundTrip(buildBackup(records));
     data.recurring = [{ id: 'whatever' }];
     data.settings = { theme: 'dark' };
-    data.contacts[0].phone = '+34 600 000 000';
+    data.contacts[0].nickname = 'Pauet';
     const result = validateBackup(data);
     assert.ok(result.ok);
-    assert.equal('phone' in result.backup.contacts[0], false);
+    assert.equal('nickname' in result.backup.contacts[0], false);
     assert.equal('recurring' in result.backup, false);
+  });
+
+  it('keeps a person’s phone and rejects one not in the stored format', () => {
+    const withPhone = { ...records, contacts: [{ ...marta, phone: '34612345678' }, pau] };
+    const result = validateBackup(roundTrip(buildBackup(withPhone)));
+    assert.ok(result.ok);
+    assert.equal(result.backup.contacts[0].phone, '34612345678');
+    const data = roundTrip(buildBackup(withPhone));
+    data.contacts[0].phone = '+34 612 345 678';
+    assert.deepEqual(validateBackup(data), { ok: false, errors: [{ path: 'contacts[0].phone', code: 'invalid' }] });
   });
 
   it('rejects files that aren’t backups or come from a newer version', () => {
