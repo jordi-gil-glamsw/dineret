@@ -27,6 +27,8 @@ export type SyncMeta = {
   receipts: { upload: string[]; remove: string[] };
   /** Encryption key (public.user_keys.key_id) this data was last synced with; null = none yet. */
   keyId: string | null;
+  /** The synced settings (see sync/settings.ts) changed here and aren't in the account yet. */
+  settingsPending: boolean;
 };
 
 /** The synced part of the app state. */
@@ -54,6 +56,7 @@ export const emptySyncMeta: SyncMeta = {
   lastSyncedAt: null,
   receipts: { upload: [], remove: [] },
   keyId: null,
+  settingsPending: false,
 };
 
 /** Fills in what a SyncMeta saved by an older app version lacks (e.g. tables added later). */
@@ -322,7 +325,8 @@ export function markDeleted(meta: SyncMeta, table: Table, ids: Id[]): SyncMeta {
 export function hasLocalChanges(meta: SyncMeta): boolean {
   return (
     TABLES.some((t) => meta.pending[t].length + meta.deleted[t].length > 0) ||
-    meta.receipts.upload.length + meta.receipts.remove.length > 0
+    meta.receipts.upload.length + meta.receipts.remove.length > 0 ||
+    meta.settingsPending
   );
 }
 

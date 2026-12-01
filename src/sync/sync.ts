@@ -7,7 +7,7 @@ import { keyForSync } from '@/crypto/encryption';
 import type { Codec } from '@/crypto/envelope';
 import { clearedColumns, openRow, sealRow } from '@/crypto/rows';
 import { cleanupLocalReceipts } from '@/features/receipts/receipts';
-import { readLocalData, updateLocalData } from '@/store/store';
+import { adoptSyncedSettings, markSettingsPushed, readLocalData, readSyncedSettings, updateLocalData } from '@/store/store';
 
 import {
   adoptKey,
@@ -29,6 +29,7 @@ import {
   type Table,
 } from './merge';
 import { removeReceipts, uploadReceipts } from './receiptStorage';
+import { planSettingsSync, rowToSettings, settingsToRow, type SettingsRow } from './settings';
 
 /**
  * Network side of the sync (see merge.ts for the rules).
@@ -117,6 +118,33 @@ async function softDelete(ch: Channel, table: Table, ids: string[]) {
   }
 }
 
+/** PostgREST / Postgres error for a table that doesn't exist (migration not applied yet). */
+function isMissingTable(error: { code?: string }): boolean {
+  return error.code === 'PGRST205' || error.code === '42P01';
+}
+
+/** The settings that follow the account (see settings.ts): one row, read and written every round. */
+async function syncSettings(ch: Channel): Promise<void> {
+  if (!supabase) return;
+  const { data, error } = await supabase.from('user_settings').select('owner_id, wallets, payload').maybeSingle();
+  if (error) {
+    // Before 0010_user_settings.sql is applied the records still sync; the settings just stay local.
+    if (isMissingTable(error)) return;
+    throw error;
+  }
+  const remote = data ? await rowToSettings(ch.codec, data as SettingsRow, ch.userId) : null;
+  const local = readSyncedSettings();
+  const plan = planSettingsSync(local.settings, local.pending, remote?.settings ?? null, {
+    remoteNeedsSealing: Boolean(ch.codec && remote?.plain),
+  });
+  if (plan.adopt) adoptSyncedSettings(ch.userId, plan.adopt);
+  if (plan.push) {
+    const { error: pushError } = await supabase.from('user_settings').upsert(await settingsToRow(ch.codec, plan.push, ch.userId));
+    if (pushError) throw pushError;
+    markSettingsPushed(ch.userId, plan.push);
+  }
+}
+
 /** Account whose sync may replace the data another account left on this device. */
 let switchConfirmedFor: string | null = null;
 
@@ -176,6 +204,9 @@ async function syncOnce(): Promise<void> {
     if (ch.codec) merged = markPlainRows(merged, plain);
     return { ...merged, sync: { ...merged.sync, lastSyncedAt: new Date().toISOString() } };
   });
+
+  // 3. Settings that follow the account
+  await syncSettings(ch);
   cleanupReceipts();
 }
 

@@ -57,6 +57,7 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "export:web": "node scripts/export-web.mjs",
     "deploy:web": "npm run export:web && npx eas-cli@latest deploy --prod",
+    "deploy:cloudflare": "npm run export:web && npx wrangler@4.170.0 pages deploy --branch master",
     "typecheck": "tsc --noEmit"
   },
   "private": true

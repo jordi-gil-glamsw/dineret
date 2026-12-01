@@ -45,7 +45,8 @@ export async function reloadIfNewVersion(): Promise<boolean> {
 
 /**
  * Checks for a new deploy whenever the app comes back to the foreground, so the reload never
- * interrupts someone who is using it.
+ * interrupts someone who is using it. On a desktop, going back to a browser window that stayed
+ * visible behind another app fires `focus` but not `visibilitychange`, so both are listened to.
  */
 export function useWebUpdateCheck(): void {
   useEffect(() => {
@@ -59,9 +60,11 @@ export function useWebUpdateCheck(): void {
       if (e.persisted) check(); // restored from the back/forward cache
     };
     document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
     window.addEventListener('pageshow', onPageShow);
     return () => {
       document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
       window.removeEventListener('pageshow', onPageShow);
     };
   }, []);

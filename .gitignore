@@ -42,3 +42,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Cloudflare wrangler local state
+.wrangler/
