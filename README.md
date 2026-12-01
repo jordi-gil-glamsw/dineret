@@ -88,10 +88,13 @@ src/
   sync/                Sincronització (regles pures a merge.ts, amb proves)
   lib/supabase.ts      Client de Supabase (null si no hi ha claus)
   theme/tokens.ts      Colors, tipografia i espaiats del disseny
-landing/               Web de presentació (Astro); reutilitza la política de privacitat de l'app. Vegeu landing/README.md
 supabase/migrations/   Esquema de base de dades amb seguretat per fila
 supabase/functions/    Funció per eliminar el compte
 ```
+
+La web de presentació és un repositori a part (`landing`, germà d'aquest dins de `project.ovia/repos`). Copia
+`src/config/legal.ts`, `src/i18n/core.ts` i `src/i18n/messages/privacy.ts`: si els canvies, executa
+`npm run sync:app` a la landing perquè la política del web quedi igual.
 
 Principis:
 

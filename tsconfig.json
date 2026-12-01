@@ -21,7 +21,6 @@
   "exclude": [
     "node_modules",
     "**/*.test.ts",
-    "supabase/functions",
-    "landing"
+    "supabase/functions"
   ]
 }
