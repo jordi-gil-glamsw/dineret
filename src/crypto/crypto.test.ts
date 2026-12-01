@@ -34,6 +34,7 @@ import {
   type CryptoProvider,
 } from './envelope.ts';
 import { clearedColumns, openRow, sealRow } from './rows.ts';
+import { rowToSettings, settingsToRow } from '../sync/settings.ts';
 
 /** Same layout as expo-crypto's combined format: iv (12) ‖ ciphertext ‖ tag (16). */
 const provider: CryptoProvider = {
@@ -262,5 +263,16 @@ describe('sync with a key', () => {
     const d = markPlainRows(merged, { contacts: ['c1', 'unknown'], movements: [] });
     assert.deepEqual(d.sync.pending.contacts, ['c1']);
     assert.equal(markPlainRows(d, {}), d);
+  });
+});
+
+describe('synced settings encryption', () => {
+  it('seal the settings into payload and open them back, only for the same account', async () => {
+    const codec = await provider.codec(provider.randomBytes(DEK_BYTES));
+    const row = await settingsToRow(codec, { wallets: true }, USER);
+    assert.equal(row.wallets, null);
+    assert.match(row.payload ?? '', /^v[0-9]+\./);
+    assert.deepEqual(await rowToSettings(codec, row, USER), { settings: { wallets: true }, plain: false });
+    await assert.rejects(rowToSettings(codec, row, '22222222-2222-4222-8222-222222222222'));
   });
 });

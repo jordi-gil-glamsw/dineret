@@ -33,6 +33,7 @@ import {
   type LocalData,
   type SyncMeta,
 } from '@/sync/merge';
+import type { SyncedSettings } from '@/sync/settings';
 
 import { notify } from '@/lib/dialogs';
 
@@ -54,7 +55,7 @@ export type Settings = {
   wallets: boolean;
   /** Wallet the screens show (only used while `wallets` is on). */
   walletView: WalletView;
-  /** Light/dark theme: follow the system, or force one. Per device (settings aren't synced). */
+  /** Light/dark theme: follow the system, or force one. Per device (only `wallets` is synced). */
   appearance: Appearance;
 };
 
@@ -542,7 +543,36 @@ export function deleteExpense(id: Id): void {
 }
 
 export function updateSettings(patch: Partial<Settings>): void {
-  setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+  setState((s) => {
+    const settings = { ...s.settings, ...patch };
+    // `wallets` follows the account (sync/settings.ts): push it on the next sync.
+    const synced = settings.wallets !== s.settings.wallets;
+    return { ...s, settings, sync: synced ? { ...s.sync, settingsPending: true } : s.sync };
+  });
+}
+
+/** The settings that follow the account, and whether they changed here since the last push. */
+export function readSyncedSettings(): { settings: SyncedSettings; pending: boolean } {
+  const { settings, sync } = getState();
+  return { settings: { wallets: settings.wallets }, pending: sync.settingsPending };
+}
+
+/** Takes the account's settings, unless a local change is waiting to be pushed. */
+export function adoptSyncedSettings(userId: string, remote: SyncedSettings): void {
+  setState((s) =>
+    s.sync.userId !== userId || s.sync.settingsPending || s.settings.wallets === remote.wallets
+      ? s
+      : { ...s, settings: { ...s.settings, wallets: remote.wallets } },
+  );
+}
+
+/** `pushed` reached the account: nothing left to push, unless it changed again meanwhile. */
+export function markSettingsPushed(userId: string, pushed: SyncedSettings): void {
+  setState((s) =>
+    s.sync.userId !== userId || !s.sync.settingsPending || s.settings.wallets !== pushed.wallets
+      ? s
+      : { ...s, sync: { ...s.sync, settingsPending: false } },
+  );
 }
 
 export function completeOnboarding(): void {

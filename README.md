@@ -45,6 +45,8 @@ Per activar els comptes:
    Després, `0006_wallets.sql` i `0007_encryption.sql` (xifratge d'extrem a extrem; vegeu més avall),
    `0008_contact_phone.sql` (telèfon de cada persona) i `0009_recurring.sql` (deutes recurrents).
    Totes dues calen abans de publicar la versió de l'app que les sincronitza.
+   `0010_user_settings.sql` fa que l'opció de carteres (personal / família) segueixi el compte entre
+   dispositius i navegadors; sense aquesta taula, l'opció queda a cada dispositiu.
 3. Copia `.env.example` a `.env.local` i omple'l amb la URL i la *publishable key*
    (*Project Settings → API Keys*). Reinicia `npx expo start`.
 4. **Correu amb codi**: a *Authentication → Email Templates → Magic Link*, posa el codi al missatge,
