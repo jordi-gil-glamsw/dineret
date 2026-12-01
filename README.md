@@ -136,7 +136,10 @@ Fet:
   Els deutes de cada persona es calculen a partir de les despeses (`src/domain/groups.ts`), no es
   desen a part. També: repartiment per imports concrets, «Liquida» per persona dins del grup (un
   pagament lligat al grup, que també compta al saldo total) i compartir el resum del grup o d’una
-  despesa per WhatsApp
+  despesa per WhatsApp. «Simplifica» (liquidació creuada, `src/domain/settlement.ts`): quan dins d’un grup
+  algú et deu i tu deus a algú altre, proposa que el deutor pagui directament al teu creditor amb menys
+  pagaments; cada pagament directe A → B es desa com dos pagaments del grup (cobrat d’A i pagat a B) amb el
+  mateix concepte, sense canvis a la base de dades
 
 - Web publicat a https://jordi-gil-ovia.expo.app (EAS Hosting). Per tornar-lo a publicar: `npm run deploy:web`
   (cal `.env.local` amb les variables de Supabase, i haver fet `npx eas-cli@latest login`).

@@ -39,6 +39,14 @@ export const t = defineMessages({
     iPaidShort: 'vaig pagar jo',
     paidByShort: 'va pagar {name}',
 
+    planTitle: '{name} · com liquidem',
+    planPays: '{from} paga {amount} a {to}',
+    planPaysMe: '{from} em paga {amount}',
+    planIPay: 'Jo pago {amount} a {to}',
+    planOutro: 'Així ho deixem tot quadrat amb menys pagaments.',
+    settlementConcept: 'Liquidació · {group}',
+    settlementConceptDirect: 'Liquidació · {group} ({from} → {to})',
+
     reminderOwed: '{name} et deu {amount}',
     reminderOwe: 'Deus {amount} a {name}',
     reminderBody: 'Avui és la data límit que vau acordar.',
@@ -80,6 +88,14 @@ export const t = defineMessages({
     iPaidShort: 'pagué yo',
     paidByShort: 'pagó {name}',
 
+    planTitle: '{name} · cómo liquidamos',
+    planPays: '{from} paga {amount} a {to}',
+    planPaysMe: '{from} me paga {amount}',
+    planIPay: 'Yo pago {amount} a {to}',
+    planOutro: 'Así lo dejamos todo cuadrado con menos pagos.',
+    settlementConcept: 'Liquidación · {group}',
+    settlementConceptDirect: 'Liquidación · {group} ({from} → {to})',
+
     reminderOwed: '{name} te debe {amount}',
     reminderOwe: 'Debes {amount} a {name}',
     reminderBody: 'Hoy es la fecha límite que acordasteis.',
@@ -120,6 +136,14 @@ export const t = defineMessages({
     expensesHeading: 'Expenses:',
     iPaidShort: 'I paid',
     paidByShort: '{name} paid',
+
+    planTitle: '{name} · how we settle up',
+    planPays: '{from} pays {to} {amount}',
+    planPaysMe: '{from} pays me {amount}',
+    planIPay: 'I pay {to} {amount}',
+    planOutro: 'That squares everything with fewer payments.',
+    settlementConcept: 'Settlement · {group}',
+    settlementConceptDirect: 'Settlement · {group} ({from} → {to})',
 
     reminderOwed: '{name} owes you {amount}',
     reminderOwe: 'You owe {name} {amount}',

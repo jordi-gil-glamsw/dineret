@@ -13,9 +13,11 @@ import { sortNewestFirst } from '@/domain/balances';
 import { formatShortDate } from '@/domain/dates';
 import { expenseShares, groupBalances, groupNet, groupShareMessage, ME, myNetEffect } from '@/domain/groups';
 import { formatMoney } from '@/domain/money';
+import { canCrossSettle } from '@/domain/settlement';
 import type { GroupExpense } from '@/domain/types';
 import { getLocaleTag } from '@/i18n/core';
 import { t } from '@/i18n/messages/group';
+import { t as ts } from '@/i18n/messages/settlement';
 import { shareText } from '@/lib/dialogs';
 import { useBalances, useContacts, useExpenses, useGroup, useMovements } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -212,6 +214,17 @@ export default function GroupScreen() {
         />
         <Button label={t('share')} icon="share" variant="secondary" style={{ flex: 1 }} onPress={share} />
       </View>
+
+      {/* Only worth it when someone owes me and I owe someone else: otherwise "Liquida" per person is enough. */}
+      {canCrossSettle(fromGroup) ? (
+        <Button
+          label={ts('entry')}
+          icon="payment"
+          variant="secondary"
+          accessibilityHint={ts('entryHint')}
+          onPress={() => router.push({ pathname: '/liquidacio/[id]', params: { id: group.id } })}
+        />
+      ) : null}
 
       <SectionHeader title={t('people')} />
       {members.length > 0 ? (
