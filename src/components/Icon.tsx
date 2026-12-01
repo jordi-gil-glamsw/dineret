@@ -25,6 +25,7 @@ const ICONS = {
   backup: { ios: 'externaldrive', android: 'backup', web: 'backup' },
   restore: { ios: 'clock.arrow.circlepath', android: 'restore', web: 'restore' },
   personAdd: { ios: 'person.badge.plus', android: 'person_add', web: 'person_add' },
+  contacts: { ios: 'person.crop.circle', android: 'contacts', web: 'contacts' },
   receipt: { ios: 'doc.text', android: 'receipt_long', web: 'receipt_long' },
   wallet: { ios: 'creditcard', android: 'credit_card', web: 'credit_card' },
   payment: { ios: 'eurosign.circle', android: 'payments', web: 'payments' },

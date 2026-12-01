@@ -16,6 +16,11 @@ export type Id = string;
 export type Contact = {
   id: Id;
   name: string;
+  /**
+   * Optional (older data has none). International number as digits with the country code and
+   * no "+", e.g. "34612345678": ready for https://wa.me/<phone>. See domain/phone.ts.
+   */
+  phone?: string;
   createdAt: string; // ISO timestamp
 };
 

@@ -258,12 +258,19 @@ function forgetLocalReceipts(names: string[]): void {
   }
 }
 
-/** Returns the existing contact when the name matches (case-insensitive), otherwise creates it. */
-export function addContact(name: string): Contact {
+/**
+ * Returns the existing contact when the name matches (case-insensitive), otherwise creates it.
+ * `phone` (already normalized, see domain/phone.ts) is also set on an existing contact that has none.
+ */
+export function addContact(name: string, phone?: string): Contact {
   const trimmed = name.trim();
   const existing = getState().contacts.find((c) => c.name.toLowerCase() === trimmed.toLowerCase());
-  if (existing) return existing;
-  const contact: Contact = { id: newId(), name: trimmed, createdAt: new Date().toISOString() };
+  if (existing) {
+    if (!phone || existing.phone) return existing;
+    setContactPhone(existing.id, phone);
+    return { ...existing, phone };
+  }
+  const contact: Contact = { id: newId(), name: trimmed, ...(phone ? { phone } : {}), createdAt: new Date().toISOString() };
   setState((s) => ({
     ...s,
     contacts: [...s.contacts, contact],
@@ -284,6 +291,25 @@ export function renameContact(id: Id, name: string): 'ok' | 'duplicate' | 'empty
     sync: markChanged(st.sync, 'contacts', [id]),
   }));
   return 'ok';
+}
+
+/** Sets (normalized, see domain/phone.ts) or removes (undefined) a contact's phone number. */
+export function setContactPhone(id: Id, phone: string | undefined): void {
+  setState((s) => {
+    const current = s.contacts.find((c) => c.id === id);
+    if (!current || current.phone === phone) return s;
+    return {
+      ...s,
+      contacts: s.contacts.map((c) => {
+        if (c.id !== id) return c;
+        if (phone) return { ...c, phone };
+        const next = { ...c };
+        delete next.phone;
+        return next;
+      }),
+      sync: markChanged(s.sync, 'contacts', [id]),
+    };
+  });
 }
 
 export function deleteContact(id: Id): void {

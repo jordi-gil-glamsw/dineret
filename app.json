@@ -24,7 +24,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"]
     },
     "web": {
       "output": "server",
@@ -53,6 +54,12 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Ovia llegeix només el nom i el telèfon de la persona que triïs de l’agenda per afegir-la als teus deutes."
+        }
+      ],
       "expo-system-ui",
       [
         "expo-localization",

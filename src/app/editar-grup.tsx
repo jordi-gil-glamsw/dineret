@@ -10,6 +10,9 @@ import { FieldGroup, TextField } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { ListGroup } from '@/components/Screen';
 import { SheetHeader } from '@/components/SheetHeader';
+import { formatPhone } from '@/domain/phone';
+import { ContactPickerButton } from '@/features/contacts/ContactPickerButton';
+import type { PickedContact } from '@/features/contacts/pickContact';
 import { getLocaleTag } from '@/i18n/core';
 import { t } from '@/i18n/messages/editGroup';
 import { confirm } from '@/lib/dialogs';
@@ -34,6 +37,8 @@ export default function EditGroupSheet() {
   /** People typed in here that don't exist yet; created on save. */
   const [newPeople, setNewPeople] = useState<string[]>([]);
   const [newName, setNewName] = useState('');
+  /** Phones picked from the address book, by lowercase name; set on save. */
+  const [phones, setPhones] = useState<Record<string, string>>({});
 
   const sorted = useMemo(() => [...contacts].sort((a, b) => a.name.localeCompare(b.name, getLocaleTag())), [contacts]);
 
@@ -54,21 +59,37 @@ export default function EditGroupSheet() {
   const toggle = (contactId: string) =>
     setMembers((m) => (m.includes(contactId) ? m.filter((x) => x !== contactId) : [...m, contactId]));
 
-  const addNewPerson = () => {
-    const trimmed = newName.trim();
-    if (!trimmed) return;
+  const phoneOf = (personName: string): string | undefined => phones[personName.trim().toLowerCase()];
+
+  const addPerson = (trimmed: string) => {
     const existing = contacts.find((c) => sameName(c.name, trimmed));
     if (existing) {
       if (!members.includes(existing.id)) setMembers((m) => [...m, existing.id]);
     } else if (!newPeople.some((n) => sameName(n, trimmed))) {
       setNewPeople((p) => [...p, trimmed]);
     }
+  };
+
+  const addNewPerson = () => {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    addPerson(trimmed);
     setNewName('');
+  };
+
+  const onPick = ({ name: picked, phone }: PickedContact) => {
+    if (phone) setPhones((p) => ({ ...p, [picked.toLowerCase()]: phone }));
+    addPerson(picked);
   };
 
   const save = () => {
     if (!canSave) return;
-    const memberIds = [...members, ...newPeople.map((n) => addContact(n).id)];
+    // Known people picked from the address book get the phone if they had none.
+    for (const c of contacts) {
+      const phone = phoneOf(c.name);
+      if (phone && members.includes(c.id)) addContact(c.name, phone);
+    }
+    const memberIds = [...members, ...newPeople.map((n) => addContact(n, phoneOf(n)).id)];
     if (group) updateGroup(group.id, { name, memberIds });
     else {
       const created = addGroup(name, memberIds);
@@ -138,12 +159,22 @@ export default function EditGroupSheet() {
             <Icon name="personAdd" size={18} color={colors.onAccent} />
           </Pressable>
         </View>
+        <ContactPickerButton onPick={onPick} />
 
         {newPeople.length > 0 || sorted.length > 0 ? (
           <ListGroup>
-            {newPeople.map((n) => (
-              <MemberRow key={`new:${n}`} name={n} selected subtitle={t('newTag')} onPress={() => setNewPeople((p) => p.filter((x) => x !== n))} />
-            ))}
+            {newPeople.map((n) => {
+              const phone = phoneOf(n);
+              return (
+                <MemberRow
+                  key={`new:${n}`}
+                  name={n}
+                  selected
+                  subtitle={phone ? `${t('newTag')} · ${formatPhone(phone)}` : t('newTag')}
+                  onPress={() => setNewPeople((p) => p.filter((x) => x !== n))}
+                />
+              );
+            })}
             {sorted.map((c) => (
               <MemberRow key={c.id} name={c.name} selected={members.includes(c.id)} onPress={() => toggle(c.id)} />
             ))}

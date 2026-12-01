@@ -15,8 +15,11 @@ import { SheetHeader } from '@/components/SheetHeader';
 import { WalletField } from '@/components/WalletField';
 import { todayISO } from '@/domain/dates';
 import { parseAmount } from '@/domain/money';
+import { formatPhone } from '@/domain/phone';
 import type { Wallet } from '@/domain/types';
 import { defaultWallet, walletField } from '@/domain/wallets';
+import { ContactPickerButton } from '@/features/contacts/ContactPickerButton';
+import type { PickedContact } from '@/features/contacts/pickContact';
 import { ReceiptField } from '@/features/receipts/ReceiptField';
 import { t } from '@/i18n/messages/newMovement';
 import { addContact, addMovement, useContactsWithBalance, useWalletView } from '@/store/store';
@@ -38,6 +41,8 @@ export default function NewMovementSheet() {
   const [contactId, setContactId] = useState<string | undefined>(params.contactId);
   const [creatingNew, setCreatingNew] = useState(!params.contactId && people.length === 0);
   const [newName, setNewName] = useState('');
+  /** Phone of the person picked from the address book (new, or an existing one by name). */
+  const [picked, setPicked] = useState<{ phone?: string; contactId?: string } | null>(null);
   const [concept, setConcept] = useState('');
   const [note, setNote] = useState('');
   const [receipt, setReceipt] = useState<string | undefined>(undefined);
@@ -52,7 +57,15 @@ export default function NewMovementSheet() {
 
   const save = () => {
     if (!canSave || amount === null) return;
-    const id = creatingNew ? addContact(newName).id : contactId!;
+    const phone = picked?.phone;
+    let id: string;
+    if (creatingNew) id = addContact(newName, phone).id;
+    else {
+      id = contactId!;
+      // Picked from the address book and already known by name: it gets the phone if it had none.
+      const known = people.find((p) => p.id === id);
+      if (known && phone && picked?.contactId === id) addContact(known.name, phone);
+    }
     addMovement({
       kind: 'debt',
       direction,
@@ -66,6 +79,21 @@ export default function NewMovementSheet() {
       ...walletField(wallet),
     });
     router.back();
+  };
+
+  const onPick = (p: PickedContact) => {
+    const known = people.find((c) => c.name.trim().toLowerCase() === p.name.toLowerCase());
+    if (known) {
+      setCreatingNew(false);
+      setContactId(known.id);
+      // A phone they already have is kept (edit it from their screen).
+      setPicked({ phone: known.phone ? undefined : p.phone, contactId: known.id });
+    } else {
+      setCreatingNew(true);
+      setContactId(undefined);
+      setNewName(p.name);
+      setPicked({ phone: p.phone });
+    }
   };
 
   const amountColor = direction === 'owed' ? colors.owedToMe : colors.iOwe;
@@ -123,6 +151,7 @@ export default function NewMovementSheet() {
             onPress={() => {
               setCreatingNew(true);
               setContactId(undefined);
+              setPicked(null);
             }}
             accessibilityRole="button"
             accessibilityLabel={t('newPersonA11y')}
@@ -141,6 +170,7 @@ export default function NewMovementSheet() {
                 onPress={() => {
                   setCreatingNew(false);
                   setContactId(p.id);
+                  setPicked(null);
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={p.name}
@@ -154,11 +184,17 @@ export default function NewMovementSheet() {
             );
           })}
         </ScrollView>
+        <ContactPickerButton onPick={onPick} />
       </View>
 
       <FieldGroup>
         {creatingNew ? (
           <TextField label={t('name')} value={newName} onChangeText={setNewName} placeholder={t('namePlaceholder')} autoCapitalize="words" />
+        ) : null}
+        {picked?.phone ? (
+          <FieldRow label={t('phone')}>
+            <AppText variant="body">{formatPhone(picked.phone)}</AppText>
+          </FieldRow>
         ) : null}
         <TextField label={t('concept')} value={concept} onChangeText={setConcept} placeholder={t('conceptPlaceholder')} />
         <TextField label={t('note')} value={note} onChangeText={setNote} placeholder={t('optional')} multiline />

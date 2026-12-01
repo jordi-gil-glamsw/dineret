@@ -8,6 +8,7 @@ import {
   applyRemote,
   clearPushed,
   collectPush,
+  contactToRow,
   dropMissingReceipts,
   emptyRecords,
   emptySyncMeta,
@@ -16,6 +17,7 @@ import {
   hasLocalChanges,
   normalizeSyncMeta,
   otherAccountData,
+  rowToContact,
   rowToExpense,
   rowToGroup,
   markChanged,
@@ -82,6 +84,19 @@ describe('row mapping', () => {
     // Rows from before migration 0006 have no wallet column: personal.
     const { wallet: _w, ...old } = row;
     assert.equal(rowToMovement(old as MovementRow).wallet, undefined);
+  });
+
+  it('round-trips contacts with and without phone', () => {
+    const withPhone: Contact = { ...laia, phone: '34612345678' };
+    const row: ContactRow = { ...contactToRow(withPhone), updated_at: 'x', deleted_at: null };
+    assert.equal(row.phone, '34612345678');
+    assert.deepEqual(rowToContact(row), withPhone);
+    // No phone is sent as null (so removing it reaches the account) and read back as missing.
+    const plain: ContactRow = { ...contactToRow(laia), updated_at: 'x', deleted_at: null };
+    assert.equal(plain.phone, null);
+    assert.deepEqual(rowToContact(plain), laia);
+    // Rows from before migration 0008 have no phone column.
+    assert.deepEqual(rowToContact(remoteContact()), { id: 'c2', name: 'Pau', createdAt: '2026-11-02T10:00:00.000Z' });
   });
 
   it('respects the database shape rules', () => {

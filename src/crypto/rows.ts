@@ -12,7 +12,7 @@ import { utf8Encode } from './encoding.ts';
 import { openJson, sealJson, type Codec } from './envelope.ts';
 
 export const SECRET_COLUMNS: Record<Table, readonly string[]> = {
-  contacts: ['name'],
+  contacts: ['name', 'phone'],
   groups: ['name', 'member_ids'],
   movements: [
     'kind',

@@ -5,14 +5,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
+import { Button } from '@/components/Button';
 import { FieldGroup, TextField } from '@/components/Field';
 import { SheetHeader } from '@/components/SheetHeader';
+import { formatPhone, normalizePhone } from '@/domain/phone';
+import { deviceCallingCode } from '@/features/contacts/region';
 import { t } from '@/i18n/messages/contact';
-import { renameContact, useContact } from '@/store/store';
+import { renameContact, setContactPhone, useContact } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { sheetMaxWidth, space } from '@/theme/tokens';
 
-/** Edit a person (for now, their name). */
+/** Edit a person: name and phone number (optional). */
 export default function EditContactSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const contact = useContact(id);
@@ -20,6 +23,7 @@ export default function EditContactSheet() {
   const colors = useColors();
   const styles = useStyles();
   const [name, setName] = useState(contact?.name ?? '');
+  const [phoneText, setPhoneText] = useState(contact?.phone ? formatPhone(contact.phone) : '');
   const [error, setError] = useState<string | null>(null);
 
   if (!contact) {
@@ -34,15 +38,19 @@ export default function EditContactSheet() {
   }
 
   const trimmed = name.trim();
-  const canSave = trimmed.length > 0 && trimmed !== contact.name;
+  // Empty = no phone; otherwise it must be a valid number (null = invalid).
+  const phone = phoneText.trim() ? normalizePhone(phoneText, deviceCallingCode()) : undefined;
+  const nameChanged = trimmed !== contact.name;
+  const phoneChanged = phone !== null && phone !== contact.phone;
+  const canSave = trimmed.length > 0 && phone !== null && (nameChanged || phoneChanged);
 
   const save = () => {
     if (!canSave) return;
-    const result = renameContact(contact.id, trimmed);
-    if (result === 'duplicate') {
+    if (nameChanged && renameContact(contact.id, trimmed) === 'duplicate') {
       setError(t('duplicate', { name: trimmed }));
       return;
     }
+    if (phoneChanged) setContactPhone(contact.id, phone);
     router.back();
   };
 
@@ -71,9 +79,35 @@ export default function EditContactSheet() {
           returnKeyType="done"
           onSubmitEditing={save}
           autoFocus
+        />
+        <TextField
+          label={t('phone')}
+          value={phoneText}
+          onChangeText={(text) => {
+            setPhoneText(text);
+            setError(null);
+          }}
+          placeholder={t('phonePlaceholder')}
+          keyboardType="phone-pad"
+          textContentType="telephoneNumber"
+          autoComplete="tel"
+          returnKeyType="done"
+          onSubmitEditing={save}
           last
         />
       </FieldGroup>
+
+      {phone === null ? (
+        <AppText variant="caption" color={colors.danger} accessibilityRole="alert">
+          {t('invalidPhone')}
+        </AppText>
+      ) : (
+        <AppText variant="small" color={colors.textMuted}>
+          {t('phoneHint')}
+        </AppText>
+      )}
+
+      {contact.phone && phoneText.trim() ? <Button label={t('removePhone')} variant="danger" icon="trash" onPress={() => setPhoneText('')} /> : null}
 
       {error ? (
         <AppText variant="caption" color={colors.danger} accessibilityRole="alert">

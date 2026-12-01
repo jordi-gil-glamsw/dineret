@@ -6,10 +6,12 @@ import { describe, it } from 'node:test';
 import {
   adoptKey,
   applyRemote,
+  contactToRow,
   emptyRecords,
   emptySyncMeta,
   markPlainRows,
   movementToRow,
+  rowToContact,
   rowToMovement,
   type LocalData,
 } from '../sync/merge.ts';
@@ -166,6 +168,20 @@ describe('rows', () => {
     const opened = await openRow(codec, 'movements', pulled, USER);
     assert.equal(opened.plain, false);
     assert.deepEqual(rowToMovement(opened.row as never), debt);
+  });
+
+  it('the contact phone is encrypted with the name', async () => {
+    const codec = await provider.codec(provider.randomBytes(DEK_BYTES));
+    const contact: Contact = { ...laia, phone: '34612345678' };
+    const row = contactToRow(contact) as unknown as { id: string } & Record<string, unknown>;
+    const sealed = await sealRow(codec, 'contacts', row, USER);
+    assert.equal(sealed.name, null);
+    assert.equal(sealed.phone, null);
+    assert.ok(!JSON.stringify(sealed).includes('612345678'));
+
+    const opened = await openRow(codec, 'contacts', { ...sealed, updated_at: 'x', deleted_at: null }, USER);
+    assert.deepEqual(rowToContact(opened.row as never), contact);
+    assert.ok('phone' in clearedColumns('contacts', { withReceipt: false }));
   });
 
   it('a payload moved to another row is rejected', async () => {

@@ -74,6 +74,8 @@ type RowMeta = { updated_at: string; deleted_at: string | null };
 export type ContactRow = {
   id: Id;
   name: string;
+  /** Digits with country code (see domain/phone.ts); null = none. Added in migration 0008. */
+  phone?: string | null;
   created_at: string;
 } & RowMeta;
 
@@ -136,7 +138,7 @@ const walletToRow = (w: Wallet | undefined): string | null => (w && w !== 'perso
 const walletFromRow = (w: string | null | undefined): { wallet?: Wallet } => (w === 'familia' ? { wallet: 'familia' } : {});
 
 export function contactToRow(c: Contact): ContactUpsert {
-  return { id: c.id, name: c.name, created_at: c.createdAt };
+  return { id: c.id, name: c.name, phone: c.phone ?? null, created_at: c.createdAt };
 }
 
 /**
@@ -185,7 +187,7 @@ export function expenseToRow(e: GroupExpense): ExpenseUpsert {
 }
 
 export function rowToContact(r: ContactRow): Contact {
-  return { id: r.id, name: r.name, createdAt: r.created_at };
+  return { id: r.id, name: r.name, ...(r.phone ? { phone: r.phone } : {}), createdAt: r.created_at };
 }
 
 export function rowToMovement(r: MovementRow): Movement {

@@ -42,7 +42,8 @@ Per activar els comptes:
    `0005_group_settle_split.sql` de
    `supabase/migrations/`.
    (`0003_receipts.sql` només cal si actives les fotos del tiquet; vegeu més avall.)
-   Després, `0006_wallets.sql` i `0007_encryption.sql` (xifratge d'extrem a extrem; vegeu més avall).
+   Després, `0006_wallets.sql` i `0007_encryption.sql` (xifratge d'extrem a extrem; vegeu més avall),
+   i `0008_contact_phone.sql` (telèfon de cada persona; cal abans de publicar la versió de l'app que el sincronitza).
 3. Copia `.env.example` a `.env.local` i omple'l amb la URL i la *publishable key*
    (*Project Settings → API Keys*). Reinicia `npx expo start`.
 4. **Correu amb codi**: a *Authentication → Email Templates → Magic Link*, posa el codi al missatge,
@@ -128,11 +129,13 @@ Fet:
 - Web d'escriptori (≥ 1024 px): barra lateral, targetes de resum, taula de persones amb cerca
   i panell de detall; en finestres estretes, el mateix disseny que al mòbil amb barra inferior
 - Canviar el nom de les persones; nota a cada moviment
+- Triar una persona de l'agenda del telèfon (nom i telèfon, iOS i Android) i editar-ne el telèfon. A iOS
+  el selector del sistema no demana accés a l'agenda; a Android cal el permís de llegir contactes
 - Foto del tiquet: **feta però desactivada** (fa servir Supabase Storage, pensat per a una versió de
   pagament). Per activar-la, segueix els passos de `src/config/features.ts`: migració 0003, tornar a
   desplegar `delete-account`, el connector `expo-image-picker` a `app.json` i `EXPO_PUBLIC_RECEIPT_PHOTOS=1`
 - Xifratge d'extrem a extrem de les dades sincronitzades, opcional per a cada usuari (**activat en producció**,
-  `EXPO_PUBLIC_ENCRYPTION=1`). Noms, imports, conceptes i notes es xifren al
+  `EXPO_PUBLIC_ENCRYPTION=1`). Noms, telèfons, imports, conceptes i notes es xifren al
   dispositiu (AES-256-GCM) abans d'enviar-los; el servidor només veu ids, dates de sincronització i a quin
   contacte o grup pertany cada fila. La clau es protegeix amb un codi de recuperació que només té l'usuari:
   si el perd i no té cap dispositiu desbloquejat, les dades no es poden recuperar. Codi a `src/crypto/`.

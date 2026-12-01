@@ -13,6 +13,7 @@ import { WalletSwitcher } from '@/components/WalletSwitcher';
 import { balanceOf, settlementProgress, sortNewestFirst } from '@/domain/balances';
 import { formatShortDate, todayISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
+import { formatPhone } from '@/domain/phone';
 import { upcomingDueDates } from '@/domain/reminders';
 import type { Movement } from '@/domain/types';
 import { t } from '@/i18n/messages/person';
@@ -103,9 +104,16 @@ export default function PersonScreen() {
       <View style={styles.hero}>
         <View style={styles.heroHead}>
           <Avatar name={contact.name} size={48} />
-          <AppText variant="captionStrong" color={colors.heroMuted}>
-            {label}
-          </AppText>
+          <View style={styles.heroLabels}>
+            <AppText variant="captionStrong" color={colors.heroMuted}>
+              {label}
+            </AppText>
+            {contact.phone ? (
+              <AppText variant="small" color={colors.heroMuted} selectable>
+                {formatPhone(contact.phone)}
+              </AppText>
+            ) : null}
+          </View>
         </View>
         <AppText
           variant="hero"
@@ -200,6 +208,7 @@ const useStyles = makeStyles((colors) => ({
     gap: 14,
   },
   heroHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heroLabels: { alignItems: 'flex-end', gap: 2 },
   progressLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   due: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   actions: { flexDirection: 'row', gap: space.sm },
