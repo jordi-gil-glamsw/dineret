@@ -45,3 +45,6 @@ example
 
 # Cloudflare wrangler local state
 .wrangler/
+
+# Supabase CLI local state
+supabase/.temp/
