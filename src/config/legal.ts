@@ -7,8 +7,8 @@
  */
 export const legal = {
   /** Person or company responsible for the data (e.g. "Jordi Gil"). */
-  controllerName: '',
+  controllerName: 'GLAM SOFTWARE 2012 S.L.',
   /** Where users can send privacy requests. */
-  contactEmail: '',
+  contactEmail: 'dpo@glamsw.com',
   updatedAt: '2026-12-02',
 } as const;
