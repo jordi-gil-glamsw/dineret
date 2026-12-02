@@ -5,7 +5,7 @@ import { clearAccountData, readLocalData } from '@/store/store';
 import { hasLocalChanges } from '@/sync/merge';
 import { syncNow } from '@/sync/sync';
 
-import { authRedirectUrl } from './oauth';
+import { appleAuthorizationCode, authRedirectUrl } from './oauth';
 
 export { AuthCancelled } from './errors';
 
@@ -64,9 +64,24 @@ export async function signOut({ keepLocalData = false }: { keepLocalData?: boole
   if (!keepLocalData) clearAccountData();
 }
 
-/** Deletes the account and all its data in the cloud (supabase/functions/delete-account). */
+/**
+ * Deletes the account and all its data in the cloud (supabase/functions/delete-account).
+ * For an account linked to Apple, on iOS it first asks Apple for an authorization code so the
+ * function can revoke the app's access to the Apple ID. Throws AuthCancelled if the user closes
+ * Apple's sheet (nothing is deleted). Elsewhere the account is deleted without revoking.
+ */
 export async function deleteAccount(): Promise<void> {
-  const { error } = await client().functions.invoke('delete-account', { method: 'POST' });
+  const { data } = await client().auth.getSession();
+  const user = data.session?.user;
+  const linkedToApple =
+    user?.identities?.some((i) => i.provider === 'apple') ||
+    (user?.app_metadata.providers as string[] | undefined)?.includes('apple');
+  const appleCode = linkedToApple ? await appleAuthorizationCode() : null;
+
+  const { error } = await client().functions.invoke('delete-account', {
+    method: 'POST',
+    body: appleCode ? { appleAuthorizationCode: appleCode } : {},
+  });
   if (error) throw error;
   await signOut();
 }

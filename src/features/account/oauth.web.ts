@@ -7,6 +7,10 @@ export async function isAppleSignInAvailable(): Promise<boolean> {
   return false;
 }
 
+export async function appleAuthorizationCode(): Promise<string | null> {
+  return null;
+}
+
 export async function signInWithApple(): Promise<void> {
   throw new Error(t('notConfigured'));
 }

@@ -15,7 +15,7 @@ import { movementsToCsv } from '@/domain/export';
 import { planReminders } from '@/domain/reminders';
 import { askSignOut } from '@/features/account/askSignOut';
 import { exportBackup, restoreBackup } from '@/features/backup/backup';
-import { authErrorMessage, deleteAccount } from '@/features/account/auth';
+import { AuthCancelled, authErrorMessage, deleteAccount } from '@/features/account/auth';
 import { accountName, cloudEnabled, useSession } from '@/features/account/session';
 import {
   getReminderPermission,
@@ -151,6 +151,8 @@ async function askDeleteAccount() {
   try {
     await deleteAccount();
   } catch (e) {
+    // Closing Apple's sheet cancels the deletion: nothing to report.
+    if (e instanceof AuthCancelled) return;
     notify(t('deleteAccountFailed'), authErrorMessage(e));
   }
 }

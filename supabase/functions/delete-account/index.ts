@@ -3,6 +3,16 @@
 // Deploy: Dashboard → Edge Functions → Deploy a new function → Via Editor (name: delete-account),
 // or `npx supabase functions deploy delete-account`. Keep "Verify JWT" on (the default).
 // The secret key is injected by Supabase at runtime; never ship it in the app.
+//
+// Sign in with Apple: the App Store requires revoking the app's access to the Apple ID when the
+// account is deleted. The iOS app sends a fresh authorization code (appleAuthorizationCode in the
+// body); this function exchanges it for a token and revokes it. Needs these secrets
+// (Edge Functions → Secrets, or `npx supabase secrets set`):
+//   APPLE_TEAM_ID      Team ID (Apple Developer → Membership)
+//   APPLE_KEY_ID       Key ID of a key with Sign in with Apple enabled (Certificates → Keys)
+//   APPLE_PRIVATE_KEY  contents of that key's .p8 file, BEGIN/END lines included
+//   APPLE_CLIENT_ID    the app's bundle ID (com.oviaapp.app)
+// Without them, or if Apple fails, the account is still deleted and the error is logged.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
@@ -29,6 +39,58 @@ function adminKey(): string | undefined {
   return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 }
 
+const APPLE = 'https://appleid.apple.com';
+
+function base64url(bytes: Uint8Array): string {
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** The ES256 JWT Apple takes as client_secret, signed with the .p8 key. Valid for 5 minutes. */
+async function appleClientSecret(teamId: string, keyId: string, clientId: string, pem: string): Promise<string> {
+  const der = Uint8Array.from(
+    atob(pem.replace(/\\n/g, '\n').replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')),
+    (c) => c.charCodeAt(0),
+  );
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const now = Math.floor(Date.now() / 1000);
+  const encode = (o: unknown) => base64url(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = `${encode({ alg: 'ES256', kid: keyId })}.${encode({ iss: teamId, iat: now, exp: now + 300, aud: APPLE, sub: clientId })}`;
+  // Web Crypto returns the raw r‖s signature, which is exactly what JWS ES256 expects.
+  const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(unsigned));
+  return `${unsigned}.${base64url(new Uint8Array(signature))}`;
+}
+
+/** Exchanges the authorization code for a token and revokes it, ending the app's access to the Apple ID. */
+async function revokeApple(code: string): Promise<void> {
+  const teamId = Deno.env.get('APPLE_TEAM_ID');
+  const keyId = Deno.env.get('APPLE_KEY_ID');
+  const pem = Deno.env.get('APPLE_PRIVATE_KEY');
+  const clientId = Deno.env.get('APPLE_CLIENT_ID');
+  if (!teamId || !keyId || !pem || !clientId) throw new Error('Apple secrets not configured');
+
+  const client_secret = await appleClientSecret(teamId, keyId, clientId, pem);
+  const tokenRes = await fetch(`${APPLE}/auth/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, client_secret, code, grant_type: 'authorization_code' }),
+  });
+  if (!tokenRes.ok) throw new Error(`Apple token ${tokenRes.status}: ${await tokenRes.text()}`);
+  const tokens = (await tokenRes.json()) as { refresh_token?: string; access_token?: string };
+
+  const [token, hint] = tokens.refresh_token
+    ? [tokens.refresh_token, 'refresh_token']
+    : [tokens.access_token, 'access_token'];
+  if (!token) throw new Error('Apple returned no token');
+  const revokeRes = await fetch(`${APPLE}/auth/revoke`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, client_secret, token, token_type_hint: hint }),
+  });
+  if (!revokeRes.ok) throw new Error(`Apple revoke ${revokeRes.status}: ${await revokeRes.text()}`);
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
@@ -46,6 +108,16 @@ Deno.serve(async (req) => {
   // Only that user can be deleted.
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) return json({ error: 'unauthorized' }, 401);
+
+  // Revoke Sign in with Apple first; a failure there must not keep the account alive.
+  const body = (await req.json().catch(() => ({}))) as { appleAuthorizationCode?: unknown };
+  if (typeof body.appleAuthorizationCode === 'string' && body.appleAuthorizationCode) {
+    try {
+      await revokeApple(body.appleAuthorizationCode);
+    } catch (e) {
+      console.error('Apple revocation failed:', e instanceof Error ? e.message : e);
+    }
+  }
 
   // Supabase refuses to delete a user who still owns Storage objects: remove their receipt photos first.
   const folder = data.user.id;

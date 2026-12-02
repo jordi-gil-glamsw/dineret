@@ -64,6 +64,11 @@ Per activar els comptes:
 8. **Eliminar el compte** (l'App Store ho exigeix): desplega `supabase/functions/delete-account`.
    Des del panell: *Edge Functions → Deploy a new function → Via Editor*, amb el nom `delete-account`.
    Amb la CLI: `npx supabase functions deploy delete-account`. Deixa activada la verificació de JWT.
+   Per als comptes d'Apple, la funció també revoca l'accés de l'app a l'Apple ID (l'App Store ho exigeix):
+   en eliminar el compte, l'app d'iOS torna a demanar Sign in with Apple i n'envia el codi. Cal una clau amb
+   *Sign in with Apple* a *Apple Developer → Certificates, IDs & Profiles → Keys* i aquests secrets a
+   *Edge Functions → Secrets*: `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (el contingut del `.p8`)
+   i `APPLE_CLIENT_ID` (`com.oviaapp.app`). Sense els secrets, el compte s'esborra igualment però no es revoca.
 
 Com funciona la sincronització (`src/sync/`):
 

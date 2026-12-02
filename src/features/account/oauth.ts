@@ -55,6 +55,22 @@ export async function signInWithApple(): Promise<void> {
   }
 }
 
+/**
+ * A fresh Apple authorization code (valid for 5 minutes), so delete-account can revoke the app's
+ * access to the Apple ID, as the App Store requires. Null where Sign in with Apple isn't available.
+ * Throws AuthCancelled if the user closes Apple's sheet.
+ */
+export async function appleAuthorizationCode(): Promise<string | null> {
+  if (!(await isAppleSignInAvailable())) return null;
+  try {
+    const credential = await AppleAuthentication.signInAsync();
+    return credential.authorizationCode;
+  } catch (e) {
+    if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') throw new AuthCancelled();
+    throw e;
+  }
+}
+
 /** Where Supabase sends the user back after Google or an email link: opens this app. */
 export function authRedirectUrl(): string {
   return Linking.createURL('auth/callback');
