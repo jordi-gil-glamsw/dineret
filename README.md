@@ -78,6 +78,22 @@ Com funciona la sincronització (`src/sync/`):
 - Si un canvi local encara no s'ha enviat, té prioritat sobre el del núvol.
 - En tancar la sessió, les dades s'esborren del dispositiu però es queden al compte.
 
+## Informes d'errors (Sentry)
+
+Sense configurar res, l'app no envia cap informe. Per activar-los (`src/lib/sentry.ts`):
+
+1. Crea un projecte de React Native a [sentry.io](https://sentry.io) (millor a la regió de la UE).
+   A *Settings → Security & Privacy*, activa *Prevent Storing of IP Addresses*.
+2. Posa el DSN del projecte a l'entorn `production` d'EAS com a `EXPO_PUBLIC_SENTRY_DSN`
+   (i a `.env.local` per al web).
+3. Perquè els informes mostrin el codi original, les builds de producció pugen els *source maps*. Afegeix a
+   l'entorn `production` d'EAS: `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_URL` (`https://de.sentry.io/` a la UE)
+   i `SENTRY_AUTH_TOKEN` (secret; *Settings → Auth Tokens*). Sense el token, la build de producció falla en
+   pujar-los; les de `development` i `preview` no en pugen (`SENTRY_DISABLE_AUTO_UPLOAD` a `eas.json`).
+
+Els informes no porten mai dades de l'usuari: ni IP, ni captures, ni el rastre de tocs (les etiquetes
+porten noms i imports) ni el de la consola. Només l'error, la pila, el nom de les pantalles, el dispositiu i la versió.
+
 ## Estructura
 
 ```
@@ -97,6 +113,7 @@ src/
   features/account/    Inici de sessió (Apple, Google, correu amb codi) i sessió
   sync/                Sincronització (regles pures a merge.ts, amb proves)
   lib/supabase.ts      Client de Supabase (null si no hi ha claus)
+  lib/sentry.ts        Informes d'errors (només amb EXPO_PUBLIC_SENTRY_DSN)
   theme/tokens.ts      Colors, tipografia i espaiats del disseny
 supabase/migrations/   Esquema de base de dades amb seguretat per fila
 supabase/functions/    Funció per eliminar el compte

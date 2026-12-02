@@ -38,6 +38,7 @@ export const t = defineMessages({
     sharing1: 'Supabase: base de dades i autenticació del compte.',
     sharing2: 'Apple o Google: només si tries iniciar sessió amb un d’ells.',
     sharing3: 'Expo (EAS): allotjament del web i distribució de l’app.',
+    sharing4: 'Sentry: informes d’errors quan l’app falla. Inclouen l’error, la pantalla on ha passat, el model del dispositiu, el sistema i la versió de l’app; mai les teves dades (noms, telèfons, imports, conceptes o notes) ni la teva adreça IP.',
     sharingNoOne: 'No hi ha cap altre destinatari. Quan comparteixes el resum d’un deute o d’un grup (per exemple per WhatsApp), ho fas tu mateix amb el full de compartir del sistema: Ovia no envia res per compte seu.',
 
     permissionsTitle: 'Permisos del dispositiu',
@@ -99,6 +100,7 @@ export const t = defineMessages({
     sharing1: 'Supabase: base de datos y autenticación de la cuenta.',
     sharing2: 'Apple o Google: solo si eliges iniciar sesión con uno de ellos.',
     sharing3: 'Expo (EAS): alojamiento de la web y distribución de la app.',
+    sharing4: 'Sentry: informes de errores cuando la app falla. Incluyen el error, la pantalla donde ha ocurrido, el modelo del dispositivo, el sistema y la versión de la app; nunca tus datos (nombres, teléfonos, importes, conceptos o notas) ni tu dirección IP.',
     sharingNoOne: 'No hay ningún otro destinatario. Cuando compartes el resumen de una deuda o de un grupo (por ejemplo por WhatsApp), lo haces tú mismo con la hoja de compartir del sistema: Ovia no envía nada por su cuenta.',
 
     permissionsTitle: 'Permisos del dispositivo',
@@ -160,6 +162,7 @@ export const t = defineMessages({
     sharing1: 'Supabase: database and account authentication.',
     sharing2: 'Apple or Google: only if you choose to sign in with one of them.',
     sharing3: 'Expo (EAS): web hosting and app distribution.',
+    sharing4: 'Sentry: error reports when the app crashes. They include the error, the screen where it happened, the device model, the OS and the app version; never your data (names, phone numbers, amounts, descriptions or notes) or your IP address.',
     sharingNoOne: 'There are no other recipients. When you share a summary of a debt or a group (for example on WhatsApp), you do it yourself with the system share sheet: Ovia doesn’t send anything on its own.',
 
     permissionsTitle: 'Device permissions',

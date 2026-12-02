@@ -1,6 +1,12 @@
-const { getDefaultConfig } = require('expo/metro-config');
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 
-const config = getDefaultConfig(__dirname);
+// Sentry's Expo config adds debug IDs to the bundle and source maps, so crash reports show the
+// original code. Web replay and the feedback widget stay out of the web bundle: Ovia uses neither.
+const config = getSentryExpoConfig(__dirname, {
+  includeWebReplay: false,
+  includeWebFeedback: false,
+  optionsFile: false,
+});
 
 // Web export: package assets (Google fonts, Material Symbols, expo-router icons) go to
 // dist/assets/pkgs/ instead of dist/assets/node_modules/, which Cloudflare Pages doesn't upload.

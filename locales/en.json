@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSContactsUsageDescription": "Ovia reads only the name and phone number of the person you pick from your contacts to add them to your debts.",
+    "NSPhotoLibraryUsageDescription": "Ovia uses your photos only to attach a receipt photo to a transaction.",
+    "NSCameraUsageDescription": "Ovia uses the camera only to take a receipt photo for a transaction."
+  }
+}

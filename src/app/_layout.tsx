@@ -1,5 +1,7 @@
 // Must run first: sets the app language from the device before any other module renders text.
 import { useDeviceLocale } from '@/i18n/device';
+// Crash reports start before anything else can fail (no-op without EXPO_PUBLIC_SENTRY_DSN).
+import { initSentry, wrapRoot } from '@/lib/sentry';
 
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque';
@@ -21,6 +23,7 @@ import { LOCALE_TAGS } from '@/i18n/core';
 import { useColors, useScheme } from '@/theme/theme';
 import { fonts, type ColorScheme, type Palette } from '@/theme/tokens';
 
+initSentry();
 SplashScreen.preventAutoHideAsync();
 
 /** The stack's base screen. Without it, a cold start could fall back to /compte. */
@@ -77,7 +80,7 @@ function useIsClient(): boolean {
   return useSyncExternalStore(noSubscribe, () => true, () => false);
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -160,3 +163,5 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+export default wrapRoot(RootLayout);

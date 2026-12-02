@@ -34,6 +34,11 @@
       "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
+    "locales": {
+      "ca": "./locales/ca.json",
+      "es": "./locales/es.json",
+      "en": "./locales/en.json"
+    },
     "plugins": [
       "expo-router",
       [
@@ -56,19 +61,24 @@
           "enableRemoteNotifications": false
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-apple-authentication",
       [
         "expo-contacts",
         {
-          "contactsPermission": "Ovia llegeix només el nom i el telèfon de la persona que triïs de l’agenda per afegir-la als teus deutes."
+          "contactsPermission": "Ovia reads only the name and phone number of the person you pick from your contacts to add them to your debts."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Ovia fa servir les teves fotos només per adjuntar la foto del tiquet a un moviment.",
-          "cameraPermission": "Ovia fa servir la càmera només per fer la foto del tiquet d’un moviment.",
+          "photosPermission": "Ovia uses your photos only to attach a receipt photo to a transaction.",
+          "cameraPermission": "Ovia uses the camera only to take a receipt photo for a transaction.",
           "microphonePermission": false
         }
       ],
@@ -83,7 +93,8 @@
           ]
         }
       ],
-      "expo-image"
+      "expo-image",
+      "@sentry/react-native"
     ],
     "experiments": {
       "typedRoutes": true,
