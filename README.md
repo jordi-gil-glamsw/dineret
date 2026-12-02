@@ -136,7 +136,7 @@ Fet:
   el selector del sistema no demana accés a l'agenda; a Android cal el permís de llegir contactes
 - Foto del tiquet: **feta però desactivada** (fa servir Supabase Storage, pensat per a una versió de
   pagament). Per activar-la, segueix els passos de `src/config/features.ts`: migració 0003, tornar a
-  desplegar `delete-account`, el connector `expo-image-picker` a `app.json` i `EXPO_PUBLIC_RECEIPT_PHOTOS=1`
+  desplegar `delete-account` i `EXPO_PUBLIC_RECEIPT_PHOTOS=1`
 - Xifratge d'extrem a extrem de les dades sincronitzades, opcional per a cada usuari (**activat en producció**,
   `EXPO_PUBLIC_ENCRYPTION=1`). Noms, telèfons, imports, conceptes i notes es xifren al
   dispositiu (AES-256-GCM) abans d'enviar-los; el servidor només veu ids, dates de sincronització i a quin

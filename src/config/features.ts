@@ -4,8 +4,10 @@
  * receiptPhotos: receipt photos on movements. Off by default because photos use Supabase
  * Storage (a paid-plan concern). To turn it on:
  *   1. Run supabase/migrations/0003_receipts.sql and redeploy supabase/functions/delete-account.
- *   2. Add the "expo-image-picker" config plugin back to app.json (camera/photos permission texts).
- *   3. Set EXPO_PUBLIC_RECEIPT_PHOTOS=1 (in .env.local or the EAS environment) and rebuild.
+ *   2. Set EXPO_PUBLIC_RECEIPT_PHOTOS=1 (in .env.local or the EAS environment) and rebuild.
+ * The "expo-image-picker" config plugin stays in app.json even while this is off: the native
+ * module is linked anyway, and App Store Connect flags a binary that references the photo
+ * library or camera without their purpose strings (ITMS-90683).
  *
  * encryption: offers end-to-end encryption of the synced data (Ajustos → Xifratge). Reading
  * encrypted data, and refusing to sync in clear once an account is encrypted, work regardless.
