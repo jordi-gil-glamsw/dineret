@@ -37,7 +37,7 @@ export function useSession(): SessionState {
   );
 }
 
-/** Display name: Google full name if known, otherwise the email. */
+/** Display name: Apple/Google full name if known, otherwise the email. */
 export function accountName(session: Session): string {
   const meta = session.user.user_metadata as { full_name?: string; name?: string } | undefined;
   return meta?.full_name || meta?.name || session.user.email || t('myAccount');

@@ -9,9 +9,10 @@ import { Button } from '@/components/Button';
 import { FieldGroup, TextField } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { SheetHeader } from '@/components/SheetHeader';
+import { AppleButton } from '@/features/account/AppleButton';
 import { GoogleButton } from '@/features/account/GoogleButton';
 import { AuthCancelled, authErrorMessage, sendEmailCode, verifyEmailCode } from '@/features/account/auth';
-import { signInWithGoogle } from '@/features/account/oauth';
+import { signInWithApple, signInWithGoogle } from '@/features/account/oauth';
 import { t } from '@/i18n/messages/account';
 import { completeOnboarding, readState } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
@@ -22,7 +23,7 @@ type Step = 'choose' | 'email' | 'code';
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 const isCode = (s: string) => /^\d{6,10}$/.test(s.trim());
 
-/** Sign in / create account sheet: Google or email with a one-time code. */
+/** Sign in / create account sheet: Apple (iOS), Google, or email with a one-time code. */
 export default function AccountSheet() {
   const colors = useColors();
   const styles = useStyles();
@@ -57,6 +58,7 @@ export default function AccountSheet() {
 
   // On web, Google leaves the page; the session is picked up when the app loads again.
   const google = () => run(signInWithGoogle, Platform.OS === 'web' ? undefined : finish);
+  const apple = () => run(signInWithApple, finish);
   const sendCode = () => run(() => sendEmailCode(email), () => setStep('code'));
   const verify = () => run(() => verifyEmailCode(email, code), finish);
 
@@ -81,6 +83,7 @@ export default function AccountSheet() {
           </View>
 
           <View style={styles.actions}>
+            <AppleButton onPress={apple} disabled={busy} />
             <GoogleButton onPress={google} disabled={busy} />
 
             <View style={styles.divider} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

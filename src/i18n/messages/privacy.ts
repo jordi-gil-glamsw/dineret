@@ -23,7 +23,7 @@ export const t = defineMessages({
     data3: 'Els grups i les despeses compartides.',
     dataNoAccess: 'Ovia no accedeix a la ubicació ni a les teves fotos (les fotos de tiquets no estan actives en aquesta versió). Tampoc llegeix la teva agenda de contactes: només si toques «Des de l’agenda» i hi tries una persona, l’app llegeix el nom i el telèfon d’aquella persona i els desa com si els haguessis escrit tu (xifrats, si tens el xifratge activat). A Android, el sistema demana permís per llegir els contactes, però Ovia només llegeix la persona que triïs i no desa res més de l’agenda.',
     dataAccountIntro: 'Si crees un compte, a més:',
-    dataAccount: 'El teu correu electrònic i, si inicies sessió amb Google, el nom que et comparteixi.',
+    dataAccount: 'El teu correu electrònic i, si inicies sessió amb Apple o Google, el nom que et comparteixin. Amb Apple pots amagar el correu: aleshores rebem una adreça de reenviament d’Apple en lloc de la teva.',
     dataThirdParties: 'Les persones que apuntes poden ser tercers: fes servir Ovia només per a ús personal i apunta només el que necessitis, com ara un nom o un sobrenom.',
 
     storageTitle: 'On es guarden',
@@ -36,7 +36,7 @@ export const t = defineMessages({
     sharingTitle: 'Amb qui es comparteixen',
     sharingIntro: 'Només amb els serveis que fan falta per fer funcionar l’app, que tracten les dades en nom nostre:',
     sharing1: 'Supabase: base de dades i autenticació del compte.',
-    sharing2: 'Google: només si tries iniciar sessió amb Google.',
+    sharing2: 'Apple o Google: només si tries iniciar sessió amb un d’ells.',
     sharing3: 'Expo (EAS): allotjament del web i distribució de l’app.',
     sharingNoOne: 'No hi ha cap altre destinatari. Quan comparteixes el resum d’un deute o d’un grup (per exemple per WhatsApp), ho fas tu mateix amb el full de compartir del sistema: Ovia no envia res per compte seu.',
 
@@ -84,7 +84,7 @@ export const t = defineMessages({
     data3: 'Los grupos y los gastos compartidos.',
     dataNoAccess: 'Ovia no accede a tu ubicación ni a tus fotos (las fotos de tiques no están activas en esta versión). Tampoco lee tu agenda de contactos: solo si tocas «Desde la agenda» y eliges a una persona, la app lee el nombre y el teléfono de esa persona y los guarda como si los hubieras escrito tú (cifrados, si tienes el cifrado activado). En Android, el sistema pide permiso para leer los contactos, pero Ovia solo lee la persona que elijas y no guarda nada más de la agenda.',
     dataAccountIntro: 'Si creas una cuenta, además:',
-    dataAccount: 'Tu correo electrónico y, si inicias sesión con Google, el nombre que te comparta.',
+    dataAccount: 'Tu correo electrónico y, si inicias sesión con Apple o Google, el nombre que te compartan. Con Apple puedes ocultar tu correo: en ese caso recibimos una dirección de reenvío de Apple en lugar de la tuya.',
     dataThirdParties: 'Las personas que apuntas pueden ser terceros: usa Ovia solo para uso personal y apunta solo lo que necesites, como un nombre o un apodo.',
 
     storageTitle: 'Dónde se guardan',
@@ -97,7 +97,7 @@ export const t = defineMessages({
     sharingTitle: 'Con quién se comparten',
     sharingIntro: 'Solo con los servicios necesarios para que la app funcione, que tratan los datos en nuestro nombre:',
     sharing1: 'Supabase: base de datos y autenticación de la cuenta.',
-    sharing2: 'Google: solo si eliges iniciar sesión con Google.',
+    sharing2: 'Apple o Google: solo si eliges iniciar sesión con uno de ellos.',
     sharing3: 'Expo (EAS): alojamiento de la web y distribución de la app.',
     sharingNoOne: 'No hay ningún otro destinatario. Cuando compartes el resumen de una deuda o de un grupo (por ejemplo por WhatsApp), lo haces tú mismo con la hoja de compartir del sistema: Ovia no envía nada por su cuenta.',
 
@@ -145,7 +145,7 @@ export const t = defineMessages({
     data3: 'Groups and shared expenses.',
     dataNoAccess: 'Ovia doesn’t access your location or your photos (receipt photos are not active in this version). It doesn’t read your contacts either: only when you tap “From contacts” and choose a person, the app reads that person’s name and phone number and saves them as if you had typed them (encrypted, if you have encryption on). On Android the system asks for permission to read your contacts, but Ovia only reads the person you choose and saves nothing else from them.',
     dataAccountIntro: 'If you create an account, also:',
-    dataAccount: 'Your email address and, if you sign in with Google, the name it shares with us.',
+    dataAccount: 'Your email address and, if you sign in with Apple or Google, the name they share with us. With Apple you can hide your email: we then receive an Apple relay address instead of yours.',
     dataThirdParties: 'The people you add may be third parties: use Ovia for personal purposes only and add only what you need, such as a name or a nickname.',
 
     storageTitle: 'Where it’s stored',
@@ -158,7 +158,7 @@ export const t = defineMessages({
     sharingTitle: 'Who it’s shared with',
     sharingIntro: 'Only the services needed to run the app, which process the data on our behalf:',
     sharing1: 'Supabase: database and account authentication.',
-    sharing2: 'Google: only if you choose to sign in with Google.',
+    sharing2: 'Apple or Google: only if you choose to sign in with one of them.',
     sharing3: 'Expo (EAS): web hosting and app distribution.',
     sharingNoOne: 'There are no other recipients. When you share a summary of a debt or a group (for example on WhatsApp), you do it yourself with the system share sheet: Ovia doesn’t send anything on its own.',
 

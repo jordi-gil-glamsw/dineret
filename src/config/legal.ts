@@ -10,5 +10,5 @@ export const legal = {
   controllerName: '',
   /** Where users can send privacy requests. */
   contactEmail: '',
-  updatedAt: '2026-12-01',
+  updatedAt: '2026-12-02',
 } as const;
