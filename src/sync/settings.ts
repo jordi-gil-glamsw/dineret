@@ -50,6 +50,7 @@ export function planSettingsSync(
   };
 }
 
+// 'ovia/' prefix: part of the encryption format, never rename it (see kekCodec in crypto/envelope.ts).
 /** Binds the payload to the account: copying it to another account makes it unreadable. */
 const settingsAad = (userId: string) => utf8Encode(`ovia/settings/v1/${userId}`);
 

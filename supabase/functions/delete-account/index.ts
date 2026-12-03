@@ -11,7 +11,7 @@
 //   APPLE_TEAM_ID      Team ID (Apple Developer → Membership)
 //   APPLE_KEY_ID       Key ID of a key with Sign in with Apple enabled (Certificates → Keys)
 //   APPLE_PRIVATE_KEY  contents of that key's .p8 file, BEGIN/END lines included
-//   APPLE_CLIENT_ID    the app's bundle ID (com.oviaapp.app)
+//   APPLE_CLIENT_ID    the app's bundle ID (com.glamsw.pagaret.app)
 // Without them, or if Apple fails, the account is still deleted and the error is logged.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 

@@ -5,7 +5,7 @@ import type { StoredKey } from './keyStore.types';
 
 export type { StoredKey } from './keyStore.types';
 
-const name = (userId: string) => `ovia:dek:${userId}`;
+const name = (userId: string) => `pagaret:dek:${userId}`;
 
 export async function loadKey(userId: string): Promise<StoredKey | null> {
   try {

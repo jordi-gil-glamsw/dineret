@@ -1,6 +1,6 @@
 # Cloudflare Pages project of the web build. Publish with `npm run deploy:cloudflare`.
 # No 404.html in dist/, so Pages serves index.html for every unknown path (SPA fallback):
 # that is what makes /persona/<id>, /grup/<id>… work on a direct visit or a reload.
-name = "ovia"
+name = "pagaret"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-11-01"

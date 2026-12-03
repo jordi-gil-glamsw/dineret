@@ -52,6 +52,7 @@ export const SECRET_COLUMNS: Record<Table, readonly string[]> = {
   ],
 };
 
+// 'ovia/' prefix: part of the encryption format, never rename it (see kekCodec in crypto/envelope.ts).
 /** Binds a payload to its table, row and account: copying it elsewhere makes it unreadable. */
 const rowAad = (table: Table, id: string, userId: string) => utf8Encode(`ovia/row/v1/${table}/${id}/${userId}`);
 

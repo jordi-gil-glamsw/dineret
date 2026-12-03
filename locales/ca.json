@@ -1,7 +1,7 @@
 {
   "ios": {
-    "NSContactsUsageDescription": "Ovia llegeix només el nom i el telèfon de la persona que triïs de l’agenda per afegir-la als teus deutes.",
-    "NSPhotoLibraryUsageDescription": "Ovia fa servir les teves fotos només per adjuntar la foto del tiquet a un moviment.",
-    "NSCameraUsageDescription": "Ovia fa servir la càmera només per fer la foto del tiquet d’un moviment."
+    "NSContactsUsageDescription": "Pagaret llegeix només el nom i el telèfon de la persona que triïs de l’agenda per afegir-la als teus deutes.",
+    "NSPhotoLibraryUsageDescription": "Pagaret fa servir les teves fotos només per adjuntar la foto del tiquet a un moviment.",
+    "NSCameraUsageDescription": "Pagaret fa servir la càmera només per fer la foto del tiquet d’un moviment."
   }
 }

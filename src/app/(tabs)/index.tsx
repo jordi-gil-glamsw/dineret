@@ -41,7 +41,7 @@ function MobileHome() {
 
   return (
     <Screen
-      title="ovia"
+      title="pagaret"
       titleLeading={<AppLogo />}>
       <WalletSwitcher />
 

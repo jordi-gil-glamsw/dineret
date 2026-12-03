@@ -2,9 +2,7 @@
 
 import type { Doc } from './sqliteDoc';
 
-const KEY = 'ovia:state:v1';
-/** Saved before the app was renamed (it was DebtMate): read once, the first write moves it to KEY. */
-const LEGACY_KEY = 'debtmate:state:v1';
+const KEY = 'pagaret:state:v1';
 
 /** The stored JSON the state was last read from or written as, to notice other tabs' writes. */
 let lastRaw: string | null = null;
@@ -28,7 +26,7 @@ function parse(raw: string | null): Doc | null {
 }
 
 export function loadDoc(): Doc | null {
-  const raw = loadRaw(KEY) ?? loadRaw(LEGACY_KEY);
+  const raw = loadRaw(KEY);
   lastRaw = raw;
   return parse(raw);
 }

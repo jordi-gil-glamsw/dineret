@@ -13,7 +13,7 @@ export async function exportBackup(): Promise<void> {
     return;
   }
   const backup = buildBackup({ contacts, recurring, groups, movements, expenses });
-  await shareText(backupToJson(backup), `ovia-${toISODate(new Date())}.json`);
+  await shareText(backupToJson(backup), `pagaret-${toISODate(new Date())}.json`);
 }
 
 const SHOWN_ERRORS = 5;

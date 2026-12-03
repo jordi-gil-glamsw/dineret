@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 
 /** Undefined in `expo start` and in exports not made with scripts/export-web.mjs: checks are off. */
 const CURRENT_BUILD_ID = process.env.EXPO_PUBLIC_WEB_BUILD_ID;
-const RELOADED_FOR_KEY = 'ovia:reloadedForBuild';
+const RELOADED_FOR_KEY = 'pagaret:reloadedForBuild';
 const MIN_CHECK_INTERVAL_MS = 60_000;
 
 let lastCheck = 0;

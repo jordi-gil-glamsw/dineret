@@ -1,7 +1,7 @@
 {
   "ios": {
-    "NSContactsUsageDescription": "Ovia solo lee el nombre y el teléfono de la persona que elijas de la agenda para añadirla a tus deudas.",
-    "NSPhotoLibraryUsageDescription": "Ovia usa tus fotos solo para adjuntar la foto del tique a un movimiento.",
-    "NSCameraUsageDescription": "Ovia usa la cámara solo para hacer la foto del tique de un movimiento."
+    "NSContactsUsageDescription": "Pagaret solo lee el nombre y el teléfono de la persona que elijas de la agenda para añadirla a tus deudas.",
+    "NSPhotoLibraryUsageDescription": "Pagaret usa tus fotos solo para adjuntar la foto del tique a un movimiento.",
+    "NSCameraUsageDescription": "Pagaret usa la cámara solo para hacer la foto del tique de un movimiento."
   }
 }

@@ -1,6 +1,6 @@
 // Crash and error reports (Sentry). Off unless EXPO_PUBLIC_SENTRY_DSN is set at build time.
 //
-// Ovia encrypts the user's data end to end, so reports must never carry it. Everything that could
+// Pagaret encrypts the user's data end to end, so reports must never carry it. Everything that could
 // hold names, amounts, concepts or notes stays off:
 // - no PII (IP address, user), no screenshots, no view hierarchy, no session replay, no tracing;
 // - breadcrumbs keep only navigation and network calls: touch breadcrumbs carry the pressed

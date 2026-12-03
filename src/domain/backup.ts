@@ -4,8 +4,9 @@
  * added, nothing is ever deleted). Restoring the same file twice changes nothing the second time.
  *
  * File shape (version 1):
- *   { format: 'ovia-backup', version: 1, exportedAt, contacts, recurring, groups, movements, expenses }
+ *   { format: 'pagaret-backup', version: 1, exportedAt, contacts, recurring, groups, movements, expenses }
  * (`recurring` was added later in version 1: a file without it is read as having no rules.)
+ * Files exported before the app was renamed say 'ovia-backup' (LEGACY_BACKUP_FORMATS) and are still read.
  * Records are stored exactly as in the app state (with their ids). No sync metadata, no settings.
  *
  * Forward compatibility: unknown top-level keys (e.g. a collection written by a newer
@@ -21,7 +22,9 @@
 import { isISODate } from './dates.ts';
 import type { Contact, Group, GroupExpense, Id, Movement, RecurringRule } from './types.ts';
 
-export const BACKUP_FORMAT = 'ovia-backup';
+export const BACKUP_FORMAT = 'pagaret-backup';
+/** Written by the app under its former name (Ovia): same shape, still accepted on restore. */
+const LEGACY_BACKUP_FORMATS: readonly unknown[] = ['ovia-backup'];
 export const BACKUP_VERSION = 1;
 
 export type BackupRecords = {
@@ -72,7 +75,7 @@ export function backupToJson(backup: Backup): string {
 // ─── Validation ───────────────────────────────────────────────────────────────
 
 export type BackupErrorCode =
-  /** Not JSON, or JSON that isn't an Ovia backup. */
+  /** Not JSON, or JSON that isn't a Pagaret backup. */
   | 'notBackup'
   /** Made by a newer app version. */
   | 'version'
@@ -244,7 +247,7 @@ export function validateBackup(
   data: unknown,
   existing: Pick<BackupRecords, 'contacts' | 'groups'> = { contacts: [], groups: [] },
 ): BackupValidation {
-  if (!isObj(data) || data.format !== BACKUP_FORMAT) return { ok: false, errors: [{ path: '', code: 'notBackup' }] };
+  if (!isObj(data) || (data.format !== BACKUP_FORMAT && !LEGACY_BACKUP_FORMATS.includes(data.format))) return { ok: false, errors: [{ path: '', code: 'notBackup' }] };
   if (typeof data.version !== 'number' || !Number.isInteger(data.version) || data.version < 1) {
     return { ok: false, errors: [{ path: 'version', code: 'invalid' }] };
   }

@@ -1,16 +1,16 @@
 {
   "expo": {
-    "name": "Ovia",
-    "slug": "ovia",
+    "name": "Pagaret",
+    "slug": "pagaret",
     "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ovia",
+    "scheme": "pagaret",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F4F2EC",
     "ios": {
-      "icon": "./assets/ovia.icon",
-      "bundleIdentifier": "com.oviaapp.app",
+      "icon": "./assets/pagaret.icon",
+      "bundleIdentifier": "com.glamsw.pagaret.app",
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "infoPlist": {
@@ -18,7 +18,7 @@
       }
     },
     "android": {
-      "package": "com.oviaapp.app",
+      "package": "com.glamsw.pagaret.app",
       "adaptiveIcon": {
         "backgroundColor": "#0E0F13",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -71,14 +71,14 @@
       [
         "expo-contacts",
         {
-          "contactsPermission": "Ovia reads only the name and phone number of the person you pick from your contacts to add them to your debts."
+          "contactsPermission": "Pagaret reads only the name and phone number of the person you pick from your contacts to add them to your debts."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Ovia uses your photos only to attach a receipt photo to a transaction.",
-          "cameraPermission": "Ovia uses the camera only to take a receipt photo for a transaction.",
+          "photosPermission": "Pagaret uses your photos only to attach a receipt photo to a transaction.",
+          "cameraPermission": "Pagaret uses the camera only to take a receipt photo for a transaction.",
           "microphonePermission": false
         }
       ],
@@ -105,17 +105,11 @@
         "asyncRoutes": {
           "web": true
         }
-      },
-      "eas": {
-        "projectId": "150d0fed-7308-4a10-9bb4-223e131e9f60"
       }
     },
     "owner": "jordi-gil",
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/150d0fed-7308-4a10-9bb4-223e131e9f60"
     }
   }
 }

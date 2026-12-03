@@ -94,6 +94,8 @@ export function formatRecoveryCode(input: string): string | null {
   return bytes ? group(base32Encode(bytes)) : null;
 }
 
+// The 'ovia/' prefix (the app's former name) is part of the encryption format, not branding: changing it
+// makes every key and row already synced unreadable. Keep it in this and the other *Aad strings.
 async function kekCodec(p: CryptoProvider, code: Uint8Array, userId: string): Promise<Codec> {
   const kek = await p.sha256(concatBytes(utf8Encode(`ovia/kek/v1/${userId}/`), code));
   return p.codec(kek);

@@ -1,4 +1,4 @@
--- Ovia · recurring debts (rent, shared subscriptions). Run after 0007_encryption.sql (and 0008),
+-- Pagaret · recurring debts (rent, shared subscriptions). Run after 0007_encryption.sql (and 0008),
 -- BEFORE shipping an app version that syncs recurring rules (the app pulls this table on every sync).
 -- Mirrors RecurringRule in src/domain/types.ts. Only the rule is stored: the debts it creates
 -- are derived in the app (src/domain/recurring.ts), so two devices can never duplicate them.

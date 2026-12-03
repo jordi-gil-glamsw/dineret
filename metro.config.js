@@ -1,7 +1,7 @@
 const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 
 // Sentry's Expo config adds debug IDs to the bundle and source maps, so crash reports show the
-// original code. Web replay and the feedback widget stay out of the web bundle: Ovia uses neither.
+// original code. Web replay and the feedback widget stay out of the web bundle: Pagaret uses neither.
 const config = getSentryExpoConfig(__dirname, {
   includeWebReplay: false,
   includeWebFeedback: false,

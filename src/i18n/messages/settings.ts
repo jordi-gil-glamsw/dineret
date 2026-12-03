@@ -6,7 +6,7 @@ export const t = defineMessages({
     title: 'Ajustos',
     // Reminders
     notificationsOffTitle: 'Notificacions desactivades',
-    notificationsOffMessage: 'Per rebre els recordatoris, permet les notificacions de Ovia als ajustos del dispositiu.',
+    notificationsOffMessage: 'Per rebre els recordatoris, permet les notificacions de Pagaret als ajustos del dispositiu.',
     openSettings: 'Obre els ajustos',
     noPermissionTitle: 'Sense permís',
     noPermissionMessage: 'Permet les notificacions per provar els recordatoris.',
@@ -86,7 +86,7 @@ export const t = defineMessages({
   es: {
     title: 'Ajustes',
     notificationsOffTitle: 'Notificaciones desactivadas',
-    notificationsOffMessage: 'Para recibir los recordatorios, permite las notificaciones de Ovia en los ajustes del dispositivo.',
+    notificationsOffMessage: 'Para recibir los recordatorios, permite las notificaciones de Pagaret en los ajustes del dispositivo.',
     openSettings: 'Abrir ajustes',
     noPermissionTitle: 'Sin permiso',
     noPermissionMessage: 'Permite las notificaciones para probar los recordatorios.',
@@ -159,7 +159,7 @@ export const t = defineMessages({
   en: {
     title: 'Settings',
     notificationsOffTitle: 'Notifications off',
-    notificationsOffMessage: 'To get reminders, allow notifications for Ovia in your device settings.',
+    notificationsOffMessage: 'To get reminders, allow notifications for Pagaret in your device settings.',
     openSettings: 'Open settings',
     noPermissionTitle: 'No permission',
     noPermissionMessage: 'Allow notifications to test reminders.',

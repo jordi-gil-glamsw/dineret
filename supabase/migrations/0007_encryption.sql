@@ -1,4 +1,4 @@
--- Ovia · end-to-end encryption of the synced data. Run after 0006_wallets.sql.
+-- Pagaret · end-to-end encryption of the synced data. Run after 0006_wallets.sql.
 -- Safe to run before shipping the app that uses it: nothing changes for rows written in clear.
 --
 -- The app encrypts each row's data on the device (AES-256-GCM) into `payload` and sends the

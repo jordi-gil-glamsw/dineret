@@ -21,7 +21,7 @@ export default function WelcomeScreen() {
     <View style={[styles.root, { paddingTop: insets.top + space.xl, paddingBottom: safeBottom(insets.bottom, space.xl) }]}>
       <View style={styles.brand}>
         <AppLogo size={30} />
-        <AppText variant="title">ovia</AppText>
+        <AppText variant="title">pagaret</AppText>
       </View>
 
       <View style={styles.hero}>
