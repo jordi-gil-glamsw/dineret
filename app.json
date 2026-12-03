@@ -105,11 +105,17 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "baa1da2e-0d20-4292-9fe7-02420c36b906"
       }
     },
-    "owner": "jordi-gil",
+    "owner": "glam-software",
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/baa1da2e-0d20-4292-9fe7-02420c36b906"
     }
   }
 }
