@@ -125,6 +125,7 @@ export default function PrivacyScreen() {
         <Item>{t('sharing2')}</Item>
         <Item>{t('sharing3')}</Item>
         <Item>{t('sharing4')}</Item>
+        <Item>{t('sharing5')}</Item>
         <P>{t('sharingNoOne')}</P>
       </Section>
 

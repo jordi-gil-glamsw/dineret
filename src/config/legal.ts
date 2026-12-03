@@ -10,5 +10,5 @@ export const legal = {
   controllerName: 'GLAM SOFTWARE 2012 S.L.',
   /** Where users can send privacy requests. */
   contactEmail: 'dpo@glamsw.com',
-  updatedAt: '2026-12-02',
+  updatedAt: '2026-12-03',
 } as const;

@@ -185,8 +185,7 @@ Fet:
   (els deutes fins avui es mantenen); un sol deute es pot esborrar sense tocar la resta, i esborrar la regla
   n'esborra tots els deutes. Recordatori a les 10:00 del dia de cadascun dels propers deutes
 
-- Web publicat a https://jordi-gil-ovia.expo.app (EAS Hosting). Per tornar-lo a publicar: `npm run deploy:web`
-  (cal `.env.local` amb les variables de Supabase, i haver fet `npx eas-cli@latest login`).
+- Web publicat a https://ovia.glamsw.com (Cloudflare Pages; vegeu el punt següent).
   Fa servir `web.output: "single"` (SPA): totes les rutes serveixen el mateix `index.html`, de manera que
   les rutes dinàmiques (`/persona/<id>`, `/grup/<id>`…) funcionen en entrar-hi directament o en recarregar.
   La plantilla és `public/index.html` (manifest, icones i mode standalone per a la pantalla d'inici).

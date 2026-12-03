@@ -37,8 +37,9 @@ export const t = defineMessages({
     sharingIntro: 'Només amb els serveis que fan falta per fer funcionar l’app, que tracten les dades en nom nostre:',
     sharing1: 'Supabase: base de dades i autenticació del compte.',
     sharing2: 'Apple o Google: només si tries iniciar sessió amb un d’ells.',
-    sharing3: 'Expo (EAS): allotjament del web i distribució de l’app.',
+    sharing3: 'Expo (EAS): compilació de l’app i distribució de les seves actualitzacions.',
     sharing4: 'Sentry: informes d’errors quan l’app falla. Inclouen l’error, la pantalla on ha passat, el model del dispositiu, el sistema i la versió de l’app; mai les teves dades (noms, telèfons, imports, conceptes o notes) ni la teva adreça IP.',
+    sharing5: 'Cloudflare: allotjament del web.',
     sharingNoOne: 'No hi ha cap altre destinatari. Quan comparteixes el resum d’un deute o d’un grup (per exemple per WhatsApp), ho fas tu mateix amb el full de compartir del sistema: Ovia no envia res per compte seu.',
 
     permissionsTitle: 'Permisos del dispositiu',
@@ -99,8 +100,9 @@ export const t = defineMessages({
     sharingIntro: 'Solo con los servicios necesarios para que la app funcione, que tratan los datos en nuestro nombre:',
     sharing1: 'Supabase: base de datos y autenticación de la cuenta.',
     sharing2: 'Apple o Google: solo si eliges iniciar sesión con uno de ellos.',
-    sharing3: 'Expo (EAS): alojamiento de la web y distribución de la app.',
+    sharing3: 'Expo (EAS): compilación de la app y distribución de sus actualizaciones.',
     sharing4: 'Sentry: informes de errores cuando la app falla. Incluyen el error, la pantalla donde ha ocurrido, el modelo del dispositivo, el sistema y la versión de la app; nunca tus datos (nombres, teléfonos, importes, conceptos o notas) ni tu dirección IP.',
+    sharing5: 'Cloudflare: alojamiento de la web.',
     sharingNoOne: 'No hay ningún otro destinatario. Cuando compartes el resumen de una deuda o de un grupo (por ejemplo por WhatsApp), lo haces tú mismo con la hoja de compartir del sistema: Ovia no envía nada por su cuenta.',
 
     permissionsTitle: 'Permisos del dispositivo',
@@ -161,8 +163,9 @@ export const t = defineMessages({
     sharingIntro: 'Only the services needed to run the app, which process the data on our behalf:',
     sharing1: 'Supabase: database and account authentication.',
     sharing2: 'Apple or Google: only if you choose to sign in with one of them.',
-    sharing3: 'Expo (EAS): web hosting and app distribution.',
+    sharing3: 'Expo (EAS): building the app and delivering its updates.',
     sharing4: 'Sentry: error reports when the app crashes. They include the error, the screen where it happened, the device model, the OS and the app version; never your data (names, phone numbers, amounts, descriptions or notes) or your IP address.',
+    sharing5: 'Cloudflare: web hosting.',
     sharingNoOne: 'There are no other recipients. When you share a summary of a debt or a group (for example on WhatsApp), you do it yourself with the system share sheet: Ovia doesn’t send anything on its own.',
 
     permissionsTitle: 'Device permissions',
