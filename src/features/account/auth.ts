@@ -1,4 +1,5 @@
 import { forgetEncryptionKey } from '@/crypto/encryption';
+import { getLocale } from '@/i18n/core';
 import { t } from '@/i18n/messages/account';
 import { supabase } from '@/lib/supabase';
 import { clearAccountData, readLocalData } from '@/store/store';
@@ -33,14 +34,20 @@ export async function sendEmailCode(email: string): Promise<void> {
   // The email should carry a code ({{ .Token }}); if a template still sends a link, it opens the app.
   const { error } = await client().auth.signInWithOtp({
     email: email.trim(),
-    options: { shouldCreateUser: true, emailRedirectTo: authRedirectUrl() },
+    // New accounts get the language right away; the hook (supabase/functions/send-email) reads it.
+    options: { shouldCreateUser: true, emailRedirectTo: authRedirectUrl(), data: { locale: getLocale() } },
   });
   if (error) throw error;
 }
 
 export async function verifyEmailCode(email: string, code: string): Promise<void> {
-  const { error } = await client().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
+  const { data, error } = await client().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
   if (error) throw error;
+  // Existing accounts keep the language of their next emails in step with the app's.
+  const locale = getLocale();
+  if (data.user && data.user.user_metadata?.locale !== locale) {
+    await client().auth.updateUser({ data: { locale } }).catch(() => {});
+  }
 }
 
 // ─── Session end ──────────────────────────────────────────────────────────────
