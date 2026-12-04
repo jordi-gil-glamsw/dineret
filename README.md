@@ -47,7 +47,11 @@ Per activar els comptes:
    dispositius i navegadors; sense aquesta taula, l'opció queda a cada dispositiu.
 3. Copia `.env.example` a `.env.local` i omple'l amb la URL i la *publishable key*
    (*Project Settings → API Keys*). Reinicia `npx expo start`.
-4. **Correu amb codi**: a *Authentication → Email Templates → Magic Link*, posa el codi al missatge,
+4. **Correu amb codi**. En producció, els correus d'Auth no surten del servidor de Supabase, que té un límit
+   baix al pla gratuït. Els envia la funció `supabase/functions/send-email` des de la bústia compartida
+   `no-reply@glamsw.com` d'Office 365, amb Microsoft Graph (vegeu [Correu d'Auth amb Microsoft Graph](#correu-dauth-amb-microsoft-graph)).
+   Els textos, en català, castellà o anglès, són a la funció, i les plantilles de Supabase no s'hi fan servir.
+   En un projecte sense la funció, a *Authentication → Email Templates → Magic Link* posa el codi al missatge,
    per exemple `<p>El teu codi de Pagaret: {{ .Token }}</p>`. Sense `{{ .Token }}` arriba un enllaç en lloc d'un codi.
 5. **Adreces de retorn**: a *Authentication → URL Configuration → Redirect URLs*, afegeix
    `pagaret://**`, `exp://**` (per provar amb Expo Go) i l'adreça del web (p. ex. `http://localhost:8081`).
@@ -67,6 +71,50 @@ Per activar els comptes:
    *Sign in with Apple* a *Apple Developer → Certificates, IDs & Profiles → Keys* i aquests secrets a
    *Edge Functions → Secrets*: `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (el contingut del `.p8`)
    i `APPLE_CLIENT_ID` (`com.glamsw.pagaret.app`). Sense els secrets, el compte s'esborra igualment però no es revoca.
+
+### Correu d'Auth amb Microsoft Graph
+
+La funció `send-email` fa de *Send Email hook* de Supabase Auth. Supabase la crida cada vegada que ha d'enviar
+un codi; ella en comprova la signatura i envia el correu amb Microsoft Graph. L'idioma surt de
+`user_metadata.locale`, que l'app desa en enviar i verificar el codi; si no n'hi ha, s'envia en català.
+
+1. **Bústia**: una bústia compartida a Microsoft 365 (`no-reply@glamsw.com`). No necessita llicència.
+2. **Aplicació a Entra ID** (*App registrations*): l'Application (client) ID és
+   `472c7c94-30e3-4675-83eb-8c43f22bd975`. A *Certificates & secrets → Client secrets* hi ha el secret
+   (copia'n la columna *Value*, que només es mostra en crear-lo).
+   **No** se li dona el permís `Mail.Send` a *API permissions*, perquè el permís deixaria enviar com qualsevol
+   bústia de l'empresa.
+3. **Permís limitat a la bústia** amb l'RBAC d'Exchange Online. No té interfície gràfica: es fa amb PowerShell,
+   per exemple des d'[Azure Cloud Shell](https://shell.azure.com), que ja porta el mòdul `ExchangeOnlineManagement`
+   (en un altre ordinador: `Install-Module ExchangeOnlineManagement -Scope CurrentUser`). Executa les ordres d'una en una:
+   ```powershell
+   Connect-ExchangeOnline -Device
+   New-ServicePrincipal -AppId <CLIENT_ID> -ObjectId <OBJECT_ID> -DisplayName "Supabase mailer"
+   New-ManagementScope -Name "Supabase mailbox" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'no-reply@glamsw.com'"
+   New-ManagementRoleAssignment -App <CLIENT_ID> -Role "Application Mail.Send" -CustomResourceScope "Supabase mailbox"
+   Test-ServicePrincipalAuthorization -Identity <CLIENT_ID> -Resource no-reply@glamsw.com   # ha de dir InScope: True
+   ```
+   `<OBJECT_ID>` és l'Object ID de l'*Enterprise application*, no el del registre de l'app: s'hi arriba des de
+   l'enllaç *Managed application in local directory* de la pàgina *Overview* de l'app, o amb
+   `az ad sp show --id <CLIENT_ID> --query id -o tsv`.
+4. **Secrets** de la funció (*Edge Functions → Secrets*, o `npx supabase secrets set`): `MS_TENANT_ID`
+   (Directory (tenant) ID), `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MAIL_FROM` (`no-reply@glamsw.com`) i
+   `SEND_EMAIL_HOOK_SECRET` (el del pas 6, `v1,whsec_…`).
+5. **Desplegament**, amb la verificació de JWT desactivada (Supabase no envia JWT: la seguretat la dona la signatura):
+   `npx supabase functions deploy send-email --no-verify-jwt`.
+6. **Hook**: *Authentication → Auth Hooks → Add a new hook → Send Email hook*, de tipus *HTTPS*, amb la URL
+   `https://<projecte>.supabase.co/functions/v1/send-email`. *Generate secret* dona el `SEND_EMAIL_HOOK_SECRET`.
+   Desplega la funció abans d'activar el hook: amb el hook actiu, si la funció falla no s'envia cap codi.
+
+A tenir en compte:
+
+- **El client secret caduca** (24 mesos com a màxim). Abans de la data, crea'n un de nou a Entra ID i actualitza
+  `MS_CLIENT_SECRET`; si no, el login per correu deixa de funcionar.
+- Exchange Online limita cada bústia a uns 10.000 destinataris al dia i 30 missatges per minut.
+- El límit de correus de Supabase es canvia a *Authentication → Rate Limits*.
+- Si un codi no arriba, mira'n els logs a *Edge Functions → send-email → Logs*.
+- El correu diu que el codi caduca en una hora, el valor per defecte de Supabase. Si es canvia a
+  *Authentication → Sign In / Providers → Email → Email OTP Expiration*, canvia també el text de la funció.
 
 Com funciona la sincronització (`src/sync/`):
 
@@ -197,7 +245,7 @@ src/
   lib/sentry.ts        Informes d'errors (només amb EXPO_PUBLIC_SENTRY_DSN)
   theme/tokens.ts      Colors, tipografia i espaiats del disseny
 supabase/migrations/   Esquema de base de dades amb seguretat per fila
-supabase/functions/    Funció per eliminar el compte
+supabase/functions/    Funcions per eliminar el compte (delete-account) i enviar els correus d'Auth (send-email)
 ```
 
 La web de presentació és un repositori a part (`landing`, germà d'aquest dins de `project.pagaret/repos`). Copia
