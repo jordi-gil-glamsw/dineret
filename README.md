@@ -28,9 +28,7 @@ No cal un Mac:
 
 - **Per provar**: instal·la *Expo Go* a l'iPhone i escaneja el QR de `npx expo start`.
   Face ID no funciona dins d'Expo Go; per provar-lo cal una *development build*.
-- **Per compilar i publicar** (TestFlight / App Store): `npx eas-cli@latest build -p ios`
-  compila al núvol; `npx eas-cli@latest submit -p ios` la puja a App Store Connect.
-  Cal un compte d'Apple Developer (99 $/any). Per Android: `-p android` i un compte de Google Play (25 $, un sol cop).
+- **Per compilar i publicar**: EAS compila al núvol (vegeu [Publicar](#publicar)).
 
 ## Comptes i sincronització (Supabase)
 
@@ -93,6 +91,89 @@ Sense configurar res, l'app no envia cap informe. Per activar-los (`src/lib/sent
 
 Els informes no porten mai dades de l'usuari: ni IP, ni captures, ni el rastre de tocs (les etiquetes
 porten noms i imports) ni el de la consola. Només l'error, la pila, el nom de les pantalles, el dispositiu i la versió.
+
+## Publicar
+
+Les apps es compilen i es publiquen amb EAS (projecte `@glam-software/pagaret`) des dels comptes d'Apple
+Developer i Google Play de l'empresa. Les builds i les actualitzacions agafen les variables de l'entorn
+`production` d'EAS (Supabase, xifratge i Sentry: `npx eas-cli@latest env:list --environment production`);
+el web les agafa de `.env.local`.
+
+### Què cal fer per a cada canvi
+
+| Canvi | Com es publica |
+|---|---|
+| Només codi JS/TS: pantalles, lògica, textos, estils, imatges que s'importen des del codi | [Actualització OTA](#actualitzacions-sense-canvi-de-versió-ota), sense passar per les botigues |
+| Natiu: un paquet amb codi natiu, permisos, plugins, qualsevol canvi d'`app.json`, una versió nova d'Expo | [Versió nova](#versió-nova): puja `version` i torna a compilar i enviar a les botigues |
+| Web | `npm run deploy:cloudflare` cada vegada que canviï el codi (vegeu [Web](#web)) |
+
+`runtimeVersion` segueix `version` d'`app.json`: una actualització OTA només arriba a les builds amb la mateixa
+`version`. Si en dubtes (un canvi natiu enviat per OTA pot tancar l'app en obrir-se), fes una versió nova.
+
+### iOS (App Store)
+
+```bash
+npx eas-cli@latest build -p ios --profile production   # compila al núvol (número de build automàtic)
+npx eas-cli@latest submit -p ios --latest              # puja la darrera build a App Store Connect
+```
+
+La build arriba a TestFlight en uns 10–30 minuts. Prova-la allà i, a App Store Connect, crea la versió,
+tria-hi la build i envia-la a revisió.
+
+La primera vegada: inicia sessió amb l'equip d'Apple de l'empresa (EAS crea l'App ID `com.glamsw.pagaret.app`,
+els certificats i el perfil) i `submit` crea l'app a App Store Connect. Abans d'enviar-la a revisió cal la fitxa
+(captures d'iPhone 6,9" i d'iPad 13", perquè `supportsTablet` és `true`), la privacitat
+(`https://glamsw.com/pagaret/privacitat/`), el suport (`https://glamsw.com/pagaret/suport/`), el qüestionari
+*App Privacy* i un compte de prova per als revisors.
+
+### Android (Google Play)
+
+```bash
+npx eas-cli@latest build -p android --profile production   # genera l'.aab (número de build automàtic)
+npx eas-cli@latest submit -p android --latest              # el puja a Google Play
+```
+
+A Play Console, passa la versió del track on ha arribat (*Internal testing*) a *Production*.
+
+La primera vegada: crea l'app a mà a Play Console i puja-hi el primer `.aab` a mà (descarrega'l des d'expo.dev)
+a *Internal testing*: Google no accepta la primera pujada per API. Perquè `submit` funcioni després, crea un
+compte de servei de Google Cloud amb accés a Play Console i desa'n la clau JSON a EAS amb
+`npx eas-cli@latest credentials -p android` (*Google Service Account*). Cal la fitxa, *Data safety*, la
+classificació de contingut, el públic objectiu, la política de privacitat i el compte de prova (*App access*).
+
+Totes dues plataformes alhora: `-p all` a `build` i a `submit`.
+
+### Versió nova
+
+1. Puja `version` a `app.json` (p. ex. `1.2.0` → `1.3.0`) i fes-ne commit.
+2. Compila i envia iOS i Android com als apartats anteriors.
+3. Les actualitzacions OTA que publiquis a partir d'aquí arriben a la versió nova; les anteriors no.
+
+### Actualitzacions sense canvi de versió (OTA)
+
+Per a canvis només de JS/TS (vegeu la taula), sense passar per la revisió de les botigues:
+
+```bash
+npx eas-cli@latest update --channel production --environment production --message "Què canvia"
+```
+
+- `--environment production` fa servir les variables d'EAS; sense, s'agafarien les de `.env.local`.
+- Arriba a les builds de producció amb la mateixa `version`: l'app la descarrega en obrir-se i l'aplica la
+  vegada següent que s'obre.
+- Per provar-la abans, publica-la al canal `preview` (`--channel preview --environment preview`) i obre-la
+  amb una build de `preview`.
+- Per veure-les: `npx eas-cli@latest update:list`. Per desfer-ne una: `npx eas-cli@latest update:rollback`.
+- El web no es publica així: cal `npm run deploy:cloudflare`.
+
+### Web
+
+```bash
+npm run deploy:cloudflare   # exporta el web amb .env.local i el publica a https://pagaret.glamsw.com
+```
+
+Les pestanyes obertes detecten la versió nova (`version.json`) i es recarreguen soles. La configuració inicial
+de Cloudflare Pages és a [Estat actual](#estat-actual). La landing (`glamsw.com/pagaret/`) és un repositori a
+part, amb el seu README.
 
 ## Estructura
 
