@@ -41,7 +41,7 @@ function MobileHome() {
 
   return (
     <Screen
-      title="pagaret"
+      title="dineret"
       titleLeading={<AppLogo />}>
       <WalletSwitcher />
 

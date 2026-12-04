@@ -3,12 +3,12 @@ import { defineMessages } from '../core.ts';
 /** Privacy policy (src/app/privacitat.tsx). Keep the three languages saying the same thing. */
 export const t = defineMessages({
   ca: {
-    metaTitle: 'Política de privacitat · Pagaret',
-    metaDescription: 'Com tracta Pagaret les teves dades: què desa, on, amb qui es comparteix i com les pots esborrar.',
+    metaTitle: 'Política de privacitat · Dineret',
+    metaDescription: 'Com tracta Dineret les teves dades: què desa, on, amb qui es comparteix i com les pots esborrar.',
     back: 'Torna',
     title: 'Política de privacitat',
     updated: 'Última actualització: {date}',
-    intro: 'Pagaret és una app per apuntar els deutes amb amics i família. Aquesta pàgina explica, sense lletra petita, quines dades fa servir, on es guarden i què en pots fer.',
+    intro: 'Dineret és una app per apuntar els deutes amb amics i família. Aquesta pàgina explica, sense lletra petita, quines dades fa servir, on es guarden i què en pots fer.',
 
     essentialsTitle: 'L’essencial',
     essentials1: 'Les teves dades són teves: no les venem, no les fem servir per a publicitat i no les compartim amb ningú més que els serveis necessaris per fer funcionar l’app.',
@@ -21,10 +21,10 @@ export const t = defineMessages({
     data1: 'Els noms de les persones amb qui tens deutes o comparteixes despeses i, si l’afegeixes, el seu telèfon.',
     data2: 'Els moviments: imports, concepte, data, data límit, nota i forma de pagament.',
     data3: 'Els grups i les despeses compartides.',
-    dataNoAccess: 'Pagaret no accedeix a la ubicació ni a les teves fotos (les fotos de tiquets no estan actives en aquesta versió). Tampoc llegeix la teva agenda de contactes: només si toques «Des de l’agenda» i hi tries una persona, l’app llegeix el nom i el telèfon d’aquella persona i els desa com si els haguessis escrit tu (xifrats, si tens el xifratge activat). A Android, el sistema demana permís per llegir els contactes, però Pagaret només llegeix la persona que triïs i no desa res més de l’agenda.',
+    dataNoAccess: 'Dineret no accedeix a la ubicació ni a les teves fotos (les fotos de tiquets no estan actives en aquesta versió). Tampoc llegeix la teva agenda de contactes: només si toques «Des de l’agenda» i hi tries una persona, l’app llegeix el nom i el telèfon d’aquella persona i els desa com si els haguessis escrit tu (xifrats, si tens el xifratge activat). A Android, el sistema demana permís per llegir els contactes, però Dineret només llegeix la persona que triïs i no desa res més de l’agenda.',
     dataAccountIntro: 'Si crees un compte, a més:',
     dataAccount: 'El teu correu electrònic i, si inicies sessió amb Apple o Google, el nom que et comparteixin. Amb Apple pots amagar el correu: aleshores rebem una adreça de reenviament d’Apple en lloc de la teva.',
-    dataThirdParties: 'Les persones que apuntes poden ser tercers: fes servir Pagaret només per a ús personal i apunta només el que necessitis, com ara un nom o un sobrenom.',
+    dataThirdParties: 'Les persones que apuntes poden ser tercers: fes servir Dineret només per a ús personal i apunta només el que necessitis, com ara un nom o un sobrenom.',
 
     storageTitle: 'On es guarden',
     storageDeviceLead: 'Al teu dispositiu.',
@@ -40,7 +40,7 @@ export const t = defineMessages({
     sharing3: 'Expo (EAS): compilació de l’app i distribució de les seves actualitzacions.',
     sharing4: 'Sentry: informes d’errors quan l’app falla. Inclouen l’error, la pantalla on ha passat, el model del dispositiu, el sistema i la versió de l’app; mai les teves dades (noms, telèfons, imports, conceptes o notes) ni la teva adreça IP.',
     sharing5: 'Cloudflare: allotjament del web.',
-    sharingNoOne: 'No hi ha cap altre destinatari. Quan comparteixes el resum d’un deute o d’un grup (per exemple per WhatsApp), ho fas tu mateix amb el full de compartir del sistema: Pagaret no envia res per compte seu.',
+    sharingNoOne: 'No hi ha cap altre destinatari. Quan comparteixes el resum d’un deute o d’un grup (per exemple per WhatsApp), ho fas tu mateix amb el full de compartir del sistema: Dineret no envia res per compte seu.',
 
     permissionsTitle: 'Permisos del dispositiu',
     permissions1: 'Notificacions: els recordatoris del dia límit són locals; es programen al teu dispositiu i no passen per cap servidor.',
@@ -56,7 +56,7 @@ export const t = defineMessages({
     retention: 'Mentre tinguis les dades a l’app o el compte actiu. Quan elimines el compte, s’esborren les dades del núvol.',
 
     minorsTitle: 'Menors',
-    minors: 'Pagaret no està pensat per a menors de 14 anys i no en recull dades de manera intencionada.',
+    minors: 'Dineret no està pensat per a menors de 14 anys i no en recull dades de manera intencionada.',
 
     changesTitle: 'Canvis en aquesta política',
     changes: 'Si canviem la manera de tractar les dades, actualitzarem aquesta pàgina i la data de dalt. Si el canvi és important, t’ho avisarem a l’app.',
@@ -66,12 +66,12 @@ export const t = defineMessages({
     contactWrite: 'Per exercir els teus drets o per qualsevol dubte, escriu a',
   },
   es: {
-    metaTitle: 'Política de privacidad · Pagaret',
-    metaDescription: 'Cómo trata Pagaret tus datos: qué guarda, dónde, con quién se comparten y cómo puedes borrarlos.',
+    metaTitle: 'Política de privacidad · Dineret',
+    metaDescription: 'Cómo trata Dineret tus datos: qué guarda, dónde, con quién se comparten y cómo puedes borrarlos.',
     back: 'Volver',
     title: 'Política de privacidad',
     updated: 'Última actualización: {date}',
-    intro: 'Pagaret es una app para apuntar las deudas con amigos y familia. Esta página explica, sin letra pequeña, qué datos usa, dónde se guardan y qué puedes hacer con ellos.',
+    intro: 'Dineret es una app para apuntar las deudas con amigos y familia. Esta página explica, sin letra pequeña, qué datos usa, dónde se guardan y qué puedes hacer con ellos.',
 
     essentialsTitle: 'Lo esencial',
     essentials1: 'Tus datos son tuyos: no los vendemos, no los usamos para publicidad y no los compartimos con nadie más que los servicios necesarios para que la app funcione.',
@@ -84,10 +84,10 @@ export const t = defineMessages({
     data1: 'Los nombres de las personas con quienes tienes deudas o compartes gastos y, si lo añades, su teléfono.',
     data2: 'Los movimientos: importes, concepto, fecha, fecha límite, nota y forma de pago.',
     data3: 'Los grupos y los gastos compartidos.',
-    dataNoAccess: 'Pagaret no accede a tu ubicación ni a tus fotos (las fotos de tiques no están activas en esta versión). Tampoco lee tu agenda de contactos: solo si tocas «Desde la agenda» y eliges a una persona, la app lee el nombre y el teléfono de esa persona y los guarda como si los hubieras escrito tú (cifrados, si tienes el cifrado activado). En Android, el sistema pide permiso para leer los contactos, pero Pagaret solo lee la persona que elijas y no guarda nada más de la agenda.',
+    dataNoAccess: 'Dineret no accede a tu ubicación ni a tus fotos (las fotos de tiques no están activas en esta versión). Tampoco lee tu agenda de contactos: solo si tocas «Desde la agenda» y eliges a una persona, la app lee el nombre y el teléfono de esa persona y los guarda como si los hubieras escrito tú (cifrados, si tienes el cifrado activado). En Android, el sistema pide permiso para leer los contactos, pero Dineret solo lee la persona que elijas y no guarda nada más de la agenda.',
     dataAccountIntro: 'Si creas una cuenta, además:',
     dataAccount: 'Tu correo electrónico y, si inicias sesión con Apple o Google, el nombre que te compartan. Con Apple puedes ocultar tu correo: en ese caso recibimos una dirección de reenvío de Apple en lugar de la tuya.',
-    dataThirdParties: 'Las personas que apuntas pueden ser terceros: usa Pagaret solo para uso personal y apunta solo lo que necesites, como un nombre o un apodo.',
+    dataThirdParties: 'Las personas que apuntas pueden ser terceros: usa Dineret solo para uso personal y apunta solo lo que necesites, como un nombre o un apodo.',
 
     storageTitle: 'Dónde se guardan',
     storageDeviceLead: 'En tu dispositivo.',
@@ -103,7 +103,7 @@ export const t = defineMessages({
     sharing3: 'Expo (EAS): compilación de la app y distribución de sus actualizaciones.',
     sharing4: 'Sentry: informes de errores cuando la app falla. Incluyen el error, la pantalla donde ha ocurrido, el modelo del dispositivo, el sistema y la versión de la app; nunca tus datos (nombres, teléfonos, importes, conceptos o notas) ni tu dirección IP.',
     sharing5: 'Cloudflare: alojamiento de la web.',
-    sharingNoOne: 'No hay ningún otro destinatario. Cuando compartes el resumen de una deuda o de un grupo (por ejemplo por WhatsApp), lo haces tú mismo con la hoja de compartir del sistema: Pagaret no envía nada por su cuenta.',
+    sharingNoOne: 'No hay ningún otro destinatario. Cuando compartes el resumen de una deuda o de un grupo (por ejemplo por WhatsApp), lo haces tú mismo con la hoja de compartir del sistema: Dineret no envía nada por su cuenta.',
 
     permissionsTitle: 'Permisos del dispositivo',
     permissions1: 'Notificaciones: los recordatorios de la fecha límite son locales; se programan en tu dispositivo y no pasan por ningún servidor.',
@@ -119,7 +119,7 @@ export const t = defineMessages({
     retention: 'Mientras tengas los datos en la app o la cuenta activa. Cuando eliminas la cuenta, se borran los datos de la nube.',
 
     minorsTitle: 'Menores',
-    minors: 'Pagaret no está pensado para menores de 14 años y no recoge sus datos de forma intencionada.',
+    minors: 'Dineret no está pensado para menores de 14 años y no recoge sus datos de forma intencionada.',
 
     changesTitle: 'Cambios en esta política',
     changes: 'Si cambiamos la forma de tratar los datos, actualizaremos esta página y la fecha de arriba. Si el cambio es importante, te avisaremos en la app.',
@@ -129,12 +129,12 @@ export const t = defineMessages({
     contactWrite: 'Para ejercer tus derechos o para cualquier duda, escribe a',
   },
   en: {
-    metaTitle: 'Privacy policy · Pagaret',
-    metaDescription: 'How Pagaret handles your data: what it stores, where, who it’s shared with and how you can delete it.',
+    metaTitle: 'Privacy policy · Dineret',
+    metaDescription: 'How Dineret handles your data: what it stores, where, who it’s shared with and how you can delete it.',
     back: 'Back',
     title: 'Privacy policy',
     updated: 'Last updated: {date}',
-    intro: 'Pagaret is an app for keeping track of debts with friends and family. This page explains, with no small print, what data it uses, where it’s stored and what you can do with it.',
+    intro: 'Dineret is an app for keeping track of debts with friends and family. This page explains, with no small print, what data it uses, where it’s stored and what you can do with it.',
 
     essentialsTitle: 'The essentials',
     essentials1: 'Your data is yours: we don’t sell it, we don’t use it for advertising and we don’t share it with anyone other than the services needed to run the app.',
@@ -147,10 +147,10 @@ export const t = defineMessages({
     data1: 'The names of the people you have debts or share expenses with and, if you add it, their phone number.',
     data2: 'Entries: amounts, description, date, due date, note and payment method.',
     data3: 'Groups and shared expenses.',
-    dataNoAccess: 'Pagaret doesn’t access your location or your photos (receipt photos are not active in this version). It doesn’t read your contacts either: only when you tap “From contacts” and choose a person, the app reads that person’s name and phone number and saves them as if you had typed them (encrypted, if you have encryption on). On Android the system asks for permission to read your contacts, but Pagaret only reads the person you choose and saves nothing else from them.',
+    dataNoAccess: 'Dineret doesn’t access your location or your photos (receipt photos are not active in this version). It doesn’t read your contacts either: only when you tap “From contacts” and choose a person, the app reads that person’s name and phone number and saves them as if you had typed them (encrypted, if you have encryption on). On Android the system asks for permission to read your contacts, but Dineret only reads the person you choose and saves nothing else from them.',
     dataAccountIntro: 'If you create an account, also:',
     dataAccount: 'Your email address and, if you sign in with Apple or Google, the name they share with us. With Apple you can hide your email: we then receive an Apple relay address instead of yours.',
-    dataThirdParties: 'The people you add may be third parties: use Pagaret for personal purposes only and add only what you need, such as a name or a nickname.',
+    dataThirdParties: 'The people you add may be third parties: use Dineret for personal purposes only and add only what you need, such as a name or a nickname.',
 
     storageTitle: 'Where it’s stored',
     storageDeviceLead: 'On your device.',
@@ -166,7 +166,7 @@ export const t = defineMessages({
     sharing3: 'Expo (EAS): building the app and delivering its updates.',
     sharing4: 'Sentry: error reports when the app crashes. They include the error, the screen where it happened, the device model, the OS and the app version; never your data (names, phone numbers, amounts, descriptions or notes) or your IP address.',
     sharing5: 'Cloudflare: web hosting.',
-    sharingNoOne: 'There are no other recipients. When you share a summary of a debt or a group (for example on WhatsApp), you do it yourself with the system share sheet: Pagaret doesn’t send anything on its own.',
+    sharingNoOne: 'There are no other recipients. When you share a summary of a debt or a group (for example on WhatsApp), you do it yourself with the system share sheet: Dineret doesn’t send anything on its own.',
 
     permissionsTitle: 'Device permissions',
     permissions1: 'Notifications: due-date reminders are local; they’re scheduled on your device and never go through a server.',
@@ -182,7 +182,7 @@ export const t = defineMessages({
     retention: 'For as long as you keep the data in the app or your account is active. When you delete your account, the cloud data is deleted.',
 
     minorsTitle: 'Children',
-    minors: 'Pagaret is not intended for children under 14 and does not knowingly collect their data.',
+    minors: 'Dineret is not intended for children under 14 and does not knowingly collect their data.',
 
     changesTitle: 'Changes to this policy',
     changes: 'If we change how we handle data, we’ll update this page and the date above. If the change is significant, we’ll let you know in the app.',

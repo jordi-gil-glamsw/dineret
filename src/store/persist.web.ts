@@ -2,7 +2,7 @@
 
 import type { Doc } from './sqliteDoc';
 
-const KEY = 'pagaret:state:v1';
+const KEY = 'dineret:state:v1';
 
 /** The stored JSON the state was last read from or written as, to notice other tabs' writes. */
 let lastRaw: string | null = null;

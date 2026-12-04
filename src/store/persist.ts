@@ -10,7 +10,7 @@ let stored: Doc | null = null;
 
 function database(): Db {
   if (db) return db;
-  const sqlite = openDatabaseSync('pagaret.db');
+  const sqlite = openDatabaseSync('dineret.db');
   sqlite.execSync(SCHEMA);
   db = {
     exec: (sql) => sqlite.execSync(sql),

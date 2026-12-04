@@ -1,4 +1,4 @@
-# Pagaret
+# Dineret
 
 App per controlar els deutes amb amics i família: què et deuen, què deus i com es van liquidant.
 Una sola base de codi (Expo / React Native) per a **iOS i Android natius** i **web**.
@@ -52,9 +52,9 @@ Per activar els comptes:
    `no-reply@glamsw.com` d'Office 365, amb Microsoft Graph (vegeu [Correu d'Auth amb Microsoft Graph](#correu-dauth-amb-microsoft-graph)).
    Els textos, en català, castellà o anglès, són a la funció, i les plantilles de Supabase no s'hi fan servir.
    En un projecte sense la funció, a *Authentication → Email Templates → Magic Link* posa el codi al missatge,
-   per exemple `<p>El teu codi de Pagaret: {{ .Token }}</p>`. Sense `{{ .Token }}` arriba un enllaç en lloc d'un codi.
+   per exemple `<p>El teu codi de Dineret: {{ .Token }}</p>`. Sense `{{ .Token }}` arriba un enllaç en lloc d'un codi.
 5. **Adreces de retorn**: a *Authentication → URL Configuration → Redirect URLs*, afegeix
-   `pagaret://**`, `exp://**` (per provar amb Expo Go) i l'adreça del web (p. ex. `http://localhost:8081`).
+   `dineret://**`, `exp://**` (per provar amb Expo Go) i l'adreça del web (p. ex. `http://localhost:8081`).
 6. **Google**: a Google Cloud, crea un client OAuth de tipus *Web application* amb l'URI de redirecció
    `https://<projecte>.supabase.co/auth/v1/callback`. Després posa'n l'ID i el secret a *Authentication → Providers → Google*.
    Mentre la pantalla de consentiment de Google sigui en mode de proves, només hi entren els *Test users*;
@@ -70,7 +70,7 @@ Per activar els comptes:
    en eliminar el compte, l'app d'iOS torna a demanar Sign in with Apple i n'envia el codi. Cal una clau amb
    *Sign in with Apple* a *Apple Developer → Certificates, IDs & Profiles → Keys* i aquests secrets a
    *Edge Functions → Secrets*: `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (el contingut del `.p8`)
-   i `APPLE_CLIENT_ID` (`com.glamsw.pagaret.app`). Sense els secrets, el compte s'esborra igualment però no es revoca.
+   i `APPLE_CLIENT_ID` (`com.glamsw.dineret.app`). Sense els secrets, el compte s'esborra igualment però no es revoca.
 
 ### Correu d'Auth amb Microsoft Graph
 
@@ -142,7 +142,7 @@ porten noms i imports) ni el de la consola. Només l'error, la pila, el nom de l
 
 ## Publicar
 
-Les apps es compilen i es publiquen amb EAS (projecte `@glam-software/pagaret`) des dels comptes d'Apple
+Les apps es compilen i es publiquen amb EAS (projecte `@glam-software/dineret`) des dels comptes d'Apple
 Developer i Google Play de l'empresa. Les builds i les actualitzacions agafen les variables de l'entorn
 `production` d'EAS (Supabase, xifratge i Sentry: `npx eas-cli@latest env:list --environment production`);
 el web les agafa de `.env.local`.
@@ -168,10 +168,10 @@ npx eas-cli@latest submit -p ios --latest              # puja la darrera build a
 La build arriba a TestFlight en uns 10–30 minuts. Prova-la allà i, a App Store Connect, crea la versió,
 tria-hi la build i envia-la a revisió.
 
-La primera vegada: inicia sessió amb l'equip d'Apple de l'empresa (EAS crea l'App ID `com.glamsw.pagaret.app`,
+La primera vegada: inicia sessió amb l'equip d'Apple de l'empresa (EAS crea l'App ID `com.glamsw.dineret.app`,
 els certificats i el perfil) i `submit` crea l'app a App Store Connect. Abans d'enviar-la a revisió cal la fitxa
 (captures d'iPhone 6,9" i d'iPad 13", perquè `supportsTablet` és `true`), la privacitat
-(`https://glamsw.com/pagaret/privacitat/`), el suport (`https://glamsw.com/pagaret/suport/`), el qüestionari
+(`https://glamsw.com/dineret/privacitat/`), el suport (`https://glamsw.com/dineret/suport/`), el qüestionari
 *App Privacy* i un compte de prova per als revisors.
 
 ### Android (Google Play)
@@ -216,11 +216,11 @@ npx eas-cli@latest update --channel production --environment production --messag
 ### Web
 
 ```bash
-npm run deploy:cloudflare   # exporta el web amb .env.local i el publica a https://pagaret.glamsw.com
+npm run deploy:cloudflare   # exporta el web amb .env.local i el publica a https://dineret.glamsw.com
 ```
 
 Les pestanyes obertes detecten la versió nova (`version.json`) i es recarreguen soles. La configuració inicial
-de Cloudflare Pages és a [Estat actual](#estat-actual). La landing (`glamsw.com/pagaret/`) és un repositori a
+de Cloudflare Pages és a [Estat actual](#estat-actual). La landing (`glamsw.com/dineret/`) és un repositori a
 part, amb el seu README.
 
 ## Estructura
@@ -248,7 +248,7 @@ supabase/migrations/   Esquema de base de dades amb seguretat per fila
 supabase/functions/    Funcions per eliminar el compte (delete-account) i enviar els correus d'Auth (send-email)
 ```
 
-La web de presentació és un repositori a part (`landing`, germà d'aquest dins de `project.pagaret/repos`). Copia
+La web de presentació és un repositori a part (`landing`, germà d'aquest dins de `project.dineret/repos`). Copia
 `src/config/legal.ts`, `src/i18n/core.ts` i `src/i18n/messages/privacy.ts`: si els canvies, executa
 `npm run sync:app` a la landing perquè la política del web quedi igual.
 
@@ -314,22 +314,22 @@ Fet:
   (els deutes fins avui es mantenen); un sol deute es pot esborrar sense tocar la resta, i esborrar la regla
   n'esborra tots els deutes. Recordatori a les 10:00 del dia de cadascun dels propers deutes
 
-- Web publicat a https://pagaret.glamsw.com (Cloudflare Pages; vegeu el punt següent).
+- Web publicat a https://dineret.glamsw.com (Cloudflare Pages; vegeu el punt següent).
   Fa servir `web.output: "single"` (SPA): totes les rutes serveixen el mateix `index.html`, de manera que
   les rutes dinàmiques (`/persona/<id>`, `/grup/<id>`…) funcionen en entrar-hi directament o en recarregar.
   La plantilla és `public/index.html` (manifest, icones i mode standalone per a la pantalla d'inici).
   `dist/` es pot publicar a qualsevol hosting estàtic, sempre que reenviï les rutes desconegudes a
   `/index.html`
 
-- Cloudflare Pages (projecte `pagaret`, configurat a `wrangler.toml`): `npm run deploy:cloudflare` exporta i
+- Cloudflare Pages (projecte `dineret`, configurat a `wrangler.toml`): `npm run deploy:cloudflare` exporta i
   publica a producció (cal `.env.local`). Pages ja serveix `index.html` a qualsevol ruta perquè no hi ha
   cap `404.html`; `public/_headers` fixa la memòria cau (bundles immutables, `version.json` sense cache).
   Per provar-ho en local amb l'emulador de Pages: `npm run export:web && npx wrangler@4.170.0 pages dev`.
   Primera vegada:
   1. `npx wrangler@4.170.0 login`
-  2. `npx wrangler@4.170.0 pages project create pagaret --production-branch master`
+  2. `npx wrangler@4.170.0 pages project create dineret --production-branch master`
   3. `npm run deploy:cloudflare`
-  4. Domini propi: Workers & Pages → pagaret → Custom domains (`pagaret.glamsw.com`)
+  4. Domini propi: Workers & Pages → dineret → Custom domains (`dineret.glamsw.com`)
   5. Supabase → Authentication → URL Configuration: afegeix `https://<domini>` a Redirect URLs
      (el login web torna a `window.location.origin`)
 

@@ -49,9 +49,9 @@ const COPY: Record<Locale, {
 }> = {
   ca: {
     subject: {
-      login: 'El teu codi per entrar a Pagaret',
-      email_change: 'Confirma el canvi de correu a Pagaret',
-      reauthentication: 'El teu codi de verificació de Pagaret',
+      login: 'El teu codi per entrar a Dineret',
+      email_change: 'Confirma el canvi de correu a Dineret',
+      reauthentication: 'El teu codi de verificació de Dineret',
     },
     lead: {
       login: 'Escriu aquest codi a l’app per entrar:',
@@ -63,9 +63,9 @@ const COPY: Record<Locale, {
   },
   es: {
     subject: {
-      login: 'Tu código para entrar en Pagaret',
-      email_change: 'Confirma el cambio de correo en Pagaret',
-      reauthentication: 'Tu código de verificación de Pagaret',
+      login: 'Tu código para entrar en Dineret',
+      email_change: 'Confirma el cambio de correo en Dineret',
+      reauthentication: 'Tu código de verificación de Dineret',
     },
     lead: {
       login: 'Escribe este código en la app para entrar:',
@@ -77,9 +77,9 @@ const COPY: Record<Locale, {
   },
   en: {
     subject: {
-      login: 'Your Pagaret sign-in code',
-      email_change: 'Confirm your new email for Pagaret',
-      reauthentication: 'Your Pagaret verification code',
+      login: 'Your Dineret sign-in code',
+      email_change: 'Confirm your new email for Dineret',
+      reauthentication: 'Your Dineret verification code',
     },
     lead: {
       login: 'Enter this code in the app to sign in:',
@@ -118,7 +118,7 @@ function render(to: string, code: string, locale: Locale, action: string): Email
 <html lang="${locale}">
 <body style="margin:0;padding:24px;background:#f5f5f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1917">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px">
-    <p style="margin:0 0 24px;font-size:20px;font-weight:600">Pagaret</p>
+    <p style="margin:0 0 24px;font-size:20px;font-weight:600">Dineret</p>
     <p style="margin:0 0 16px;font-size:16px;line-height:1.5">${copy.lead[kind]}</p>
     <p style="margin:0 0 24px;font-size:32px;font-weight:700;letter-spacing:6px;font-family:ui-monospace,Menlo,Consolas,monospace">${code}</p>
     <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#57534e">${copy.expires}</p>

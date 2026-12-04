@@ -4,9 +4,9 @@
  * added, nothing is ever deleted). Restoring the same file twice changes nothing the second time.
  *
  * File shape (version 1):
- *   { format: 'pagaret-backup', version: 1, exportedAt, contacts, recurring, groups, movements, expenses }
+ *   { format: 'dineret-backup', version: 1, exportedAt, contacts, recurring, groups, movements, expenses }
  * (`recurring` was added later in version 1: a file without it is read as having no rules.)
- * Files exported before the app was renamed say 'ovia-backup' (LEGACY_BACKUP_FORMATS) and are still read.
+ * Files exported under the app's former names say 'ovia-backup' or 'pagaret-backup' (LEGACY_BACKUP_FORMATS) and are still read.
  * Records are stored exactly as in the app state (with their ids). No sync metadata, no settings.
  *
  * Forward compatibility: unknown top-level keys (e.g. a collection written by a newer
@@ -22,9 +22,9 @@
 import { isISODate } from './dates.ts';
 import type { Contact, Group, GroupExpense, Id, Movement, RecurringRule } from './types.ts';
 
-export const BACKUP_FORMAT = 'pagaret-backup';
-/** Written by the app under its former name (Ovia): same shape, still accepted on restore. */
-const LEGACY_BACKUP_FORMATS: readonly unknown[] = ['ovia-backup'];
+export const BACKUP_FORMAT = 'dineret-backup';
+/** Written by the app under its former names (Ovia, Pagaret): same shape, still accepted on restore. */
+const LEGACY_BACKUP_FORMATS: readonly unknown[] = ['ovia-backup', 'pagaret-backup'];
 export const BACKUP_VERSION = 1;
 
 export type BackupRecords = {
@@ -75,7 +75,7 @@ export function backupToJson(backup: Backup): string {
 // ─── Validation ───────────────────────────────────────────────────────────────
 
 export type BackupErrorCode =
-  /** Not JSON, or JSON that isn't a Pagaret backup. */
+  /** Not JSON, or JSON that isn't a Dineret backup. */
   | 'notBackup'
   /** Made by a newer app version. */
   | 'version'

@@ -80,7 +80,7 @@ export default function WebTabsLayout() {
         <View style={styles.sidebar} accessibilityRole="tablist">
           <View style={styles.brandRow}>
             <AppLogo size={30} />
-            <AppText style={styles.brand}>pagaret</AppText>
+            <AppText style={styles.brand}>dineret</AppText>
           </View>
           <View style={styles.sideItems}>{triggers(false)}</View>
         </View>

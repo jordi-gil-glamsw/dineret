@@ -1,16 +1,16 @@
 {
   "expo": {
-    "name": "Pagaret",
-    "slug": "pagaret",
+    "name": "Dineret",
+    "slug": "dineret",
     "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "pagaret",
+    "scheme": "dineret",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F4F2EC",
     "ios": {
-      "icon": "./assets/pagaret.icon",
-      "bundleIdentifier": "com.glamsw.pagaret.app",
+      "icon": "./assets/dineret.icon",
+      "bundleIdentifier": "com.glamsw.dineret.app",
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "infoPlist": {
@@ -18,7 +18,7 @@
       }
     },
     "android": {
-      "package": "com.glamsw.pagaret.app",
+      "package": "com.glamsw.dineret.app",
       "adaptiveIcon": {
         "backgroundColor": "#0E0F13",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -71,14 +71,14 @@
       [
         "expo-contacts",
         {
-          "contactsPermission": "Pagaret reads only the name and phone number of the person you pick from your contacts to add them to your debts."
+          "contactsPermission": "Dineret reads only the name and phone number of the person you pick from your contacts to add them to your debts."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Pagaret uses your photos only to attach a receipt photo to a transaction.",
-          "cameraPermission": "Pagaret uses the camera only to take a receipt photo for a transaction.",
+          "photosPermission": "Dineret uses your photos only to attach a receipt photo to a transaction.",
+          "cameraPermission": "Dineret uses the camera only to take a receipt photo for a transaction.",
           "microphonePermission": false
         }
       ],
@@ -105,17 +105,11 @@
         "asyncRoutes": {
           "web": true
         }
-      },
-      "eas": {
-        "projectId": "baa1da2e-0d20-4292-9fe7-02420c36b906"
       }
     },
     "owner": "glam-software",
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/baa1da2e-0d20-4292-9fe7-02420c36b906"
     }
   }
 }

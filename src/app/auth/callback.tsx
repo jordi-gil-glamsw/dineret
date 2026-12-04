@@ -11,7 +11,7 @@ import { makeStyles, useColors } from '@/theme/theme';
 const TIMEOUT_MS = 4000;
 
 /**
- * Target of pagaret://auth/callback: an email link or the Google redirect opening the app.
+ * Target of dineret://auth/callback: an email link or the Google redirect opening the app.
  * Reads the session from the URL, then goes home (SyncManager takes over from there).
  * On web the Supabase client reads the URL by itself.
  */

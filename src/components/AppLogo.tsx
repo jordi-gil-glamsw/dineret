@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 import { useColors } from '@/theme/theme';
 
 /**
- * The app icon as a small tile, next to the "pagaret" wordmark.
+ * The app icon as a small tile, next to the "dineret" wordmark.
  * The hairline keeps the dark tile visible on the dark theme.
  */
 export function AppLogo({ size = 34 }: { size?: number }) {

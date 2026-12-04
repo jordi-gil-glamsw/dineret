@@ -70,7 +70,7 @@ export default function PrivacyScreen() {
       <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={t('back')} style={styles.back} hitSlop={8}>
         <Icon name="back" size={16} color={colors.accentText} />
         <AppText variant="bodyStrong" color={colors.accentText}>
-          Pagaret
+          Dineret
         </AppText>
       </Pressable>
 

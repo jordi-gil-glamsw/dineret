@@ -262,16 +262,18 @@ const empty: BackupRecords = { contacts: [], recurring: [], groups: [], movement
 const roundTrip = (data: unknown) => JSON.parse(JSON.stringify(data));
 
 describe('backup', () => {
-  it('still reads a backup exported under the former name (ovia-backup)', () => {
-    const backup = buildBackup(records, new Date(NOW));
-    const result = validateBackup({ ...roundTrip(backup), format: 'ovia-backup' });
-    assert.ok(result.ok);
-    assert.deepEqual(result.backup, backup);
-  });
+  for (const format of ['ovia-backup', 'pagaret-backup']) {
+    it(`still reads a backup exported under a former name (${format})`, () => {
+      const backup = buildBackup(records, new Date(NOW));
+      const result = validateBackup({ ...roundTrip(backup), format });
+      assert.ok(result.ok);
+      assert.deepEqual(result.backup, backup);
+    });
+  }
 
   it('round-trips every record exactly', () => {
     const backup = buildBackup(records, new Date(NOW));
-    assert.equal(backup.format, 'pagaret-backup');
+    assert.equal(backup.format, 'dineret-backup');
     assert.equal(backup.version, 1);
     assert.equal(backup.exportedAt, NOW);
     const result = validateBackup(roundTrip(backup));

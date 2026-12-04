@@ -1,4 +1,4 @@
--- Pagaret · settings that follow the account across devices and browsers. Run after 0007_encryption.sql.
+-- Dineret · settings that follow the account across devices and browsers. Run after 0007_encryption.sql.
 -- Mirrors SyncedSettings in src/sync/settings.ts: for now only `wallets` (the personal / family
 -- wallet split, which shows the wallet switcher). The rest of the settings stay per device.
 -- Optional for older app versions: until this runs, the app keeps the setting on each device.

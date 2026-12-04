@@ -13,7 +13,7 @@ const QUALITY = 0.7;
 
 // ─── IndexedDB (photo blobs by file name) ─────────────────────────────────────
 
-const DB_NAME = 'pagaret-receipts';
+const DB_NAME = 'dineret-receipts';
 const STORE = 'photos';
 
 let dbPromise: Promise<IDBDatabase> | null = null;

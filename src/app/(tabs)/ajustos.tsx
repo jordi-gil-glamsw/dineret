@@ -123,7 +123,7 @@ async function exportCsv() {
     notify(t('nothingToExportTitle'), t('nothingToExportMessage'));
     return;
   }
-  await shareText(movementsToCsv(contacts, movements, { withWallet: settings.wallets }), `pagaret-${toISODate(new Date())}.csv`);
+  await shareText(movementsToCsv(contacts, movements, { withWallet: settings.wallets }), `dineret-${toISODate(new Date())}.csv`);
 }
 
 async function askLoadSample() {
@@ -388,7 +388,7 @@ export default function SettingsScreen() {
       </Section>
 
       <AppText variant="small" color={colors.textMuted} style={{ textAlign: 'center' }}>
-        Pagaret {Constants.expoConfig?.version ?? ''}
+        Dineret {Constants.expoConfig?.version ?? ''}
       </AppText>
     </Screen>
   );

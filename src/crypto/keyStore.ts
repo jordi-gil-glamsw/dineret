@@ -6,7 +6,7 @@ import type { StoredKey } from './keyStore.types';
 export type { StoredKey } from './keyStore.types';
 
 // Only alphanumerics, '.', '-' and '_' are allowed in SecureStore keys.
-const name = (userId: string) => `pagaret.dek.${userId}`;
+const name = (userId: string) => `dineret.dek.${userId}`;
 
 export async function loadKey(userId: string): Promise<StoredKey | null> {
   const raw = await SecureStore.getItemAsync(name(userId));

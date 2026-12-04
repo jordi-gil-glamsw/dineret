@@ -1,4 +1,4 @@
--- Pagaret · phone number of each person (picked from the address book or typed in).
+-- Dineret · phone number of each person (picked from the address book or typed in).
 -- Run after 0007_encryption.sql, BEFORE shipping an app version that syncs phones
 -- (the app always sends this column).
 --
