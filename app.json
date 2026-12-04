@@ -105,11 +105,17 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "47b18529-4e01-458a-a1ed-5e8d13e95507"
       }
     },
     "owner": "glam-software",
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/47b18529-4e01-458a-a1ed-5e8d13e95507"
     }
   }
 }
