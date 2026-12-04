@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -34,8 +34,12 @@ export default function AccountSheet() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Read when the sheet opens: opened from Ajustos it just closes, from the welcome screen it goes home.
+  const [openedOnboarded] = useState(() => readState().onboarded);
+
   const finish = () => {
-    if (readState().onboarded) {
+    Keyboard.dismiss();
+    if (openedOnboarded) {
       router.back();
     } else {
       completeOnboarding();

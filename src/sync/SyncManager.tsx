@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { signOut } from '@/features/account/auth';
 import { useSession } from '@/features/account/session';
@@ -58,7 +58,10 @@ export function SyncManager() {
 
   useEffect(() => {
     if (!userId) return;
-    completeOnboarding(); // signing in from the welcome screen (or a web OAuth redirect) skips it
+    // A web OAuth redirect reloads the page signed in: nothing else ends the welcome screen. On native,
+    // the account sheet and auth/callback do it themselves: doing it here too removed the welcome screen
+    // from under the open sheet, and the sheet then stayed on screen after signing in.
+    if (Platform.OS === 'web') completeOnboarding();
     let active = true;
     void (async () => {
       if (await confirmDroppingOtherAccount(userId)) {

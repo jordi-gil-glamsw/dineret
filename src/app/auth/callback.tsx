@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { createSessionFromUrl } from '@/features/account/oauth';
+import { completeOnboarding } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 
 /** Gives up waiting for the link after this long and just goes home. */
@@ -27,8 +28,12 @@ export default function AuthCallback() {
     };
     const timer = setTimeout(finish, TIMEOUT_MS);
     if (url) {
-      // Errors (e.g. the Google flow already used these tokens) are not fatal: just go home.
-      createSessionFromUrl(url).catch(() => {}).finally(finish);
+      // Signed in from an email link: the welcome screen is over. Errors (e.g. the Google flow already
+      // used these tokens, and the account sheet finishes it) are not fatal: just go home.
+      createSessionFromUrl(url)
+        .then(completeOnboarding)
+        .catch(() => {})
+        .finally(finish);
     }
     return () => {
       cancelled = true;
