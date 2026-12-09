@@ -174,6 +174,12 @@ els certificats i el perfil) i `submit` crea l'app a App Store Connect. Abans d'
 (`https://glamsw.com/dineret/privacitat/`), el suport (`https://glamsw.com/dineret/suport/`), el qüestionari
 *App Privacy* i un compte de prova per als revisors.
 
+Xifratge (exportació): `app.json` no declara `ITSAppUsesNonExemptEncryption`, així que App Store Connect pregunta
+pel xifratge a cada build (*TestFlight → la build marcada com a Missing Compliance → Manage*). L'app xifra les
+dades amb AES-256-GCM d'`expo-crypto`, que a iOS fa servir CryptoKit: és xifratge del sistema operatiu d'Apple,
+que no necessita documentació. Si mai es distribueix a França amb un altre xifratge, caldria la declaració
+francesa.
+
 ### Android (Google Play)
 
 ```bash
