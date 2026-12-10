@@ -8,6 +8,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { FieldGroup, TextField } from '@/components/Field';
 import { Icon } from '@/components/Icon';
+import { PoweredByGlam } from '@/components/PoweredByGlam';
 import { SheetHeader } from '@/components/SheetHeader';
 import { AppleButton } from '@/features/account/AppleButton';
 import { GoogleButton } from '@/features/account/GoogleButton';
@@ -69,7 +70,7 @@ export default function AccountSheet() {
   return (
     <ScrollView
       style={styles.root}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.lg }]}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
       <SheetHeader title={t('title')} onCancel={() => router.back()} />
@@ -179,6 +180,8 @@ export default function AccountSheet() {
           {t('privacyNote')}
         </AppText>
       </View>
+
+      <PoweredByGlam variant="stacked" style={styles.glam} />
     </ScrollView>
   );
 }
@@ -198,6 +201,8 @@ const useStyles = makeStyles((colors) => ({
   noteIcon: { marginTop: 1 },
   noteText: { flex: 1 },
   center: { textAlign: 'center' },
+  // 32 below the form (the column gap adds 20); 24 above the bottom edge with the touch area's slack.
+  glam: { alignSelf: 'center', marginTop: space.md },
   codeInput: {
     color: colors.text,
     fontFamily: fonts.display,

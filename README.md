@@ -174,6 +174,9 @@ els certificats i el perfil) i `submit` crea l'app a App Store Connect. Abans d'
 (`https://glamsw.com/dineret/privacitat/`), el suport (`https://glamsw.com/dineret/suport/`), el qüestionari
 *App Privacy* i un compte de prova per als revisors.
 
+Fitxa de les botigues (App Store i Google Play): la descripció acaba amb la línia «Powered by Glam Software. Creada
+a Glam Apps.», en text pla (guia del segell Powered by Glam, v1.7). No poseu el segell a les captures promocionals.
+
 Xifratge (exportació): `app.json` no declara `ITSAppUsesNonExemptEncryption`, així que App Store Connect pregunta
 pel xifratge a cada build (*TestFlight → la build marcada com a Missing Compliance → Manage*). L'app xifra les
 dades amb AES-256-GCM d'`expo-crypto`, que a iOS fa servir CryptoKit: és xifratge del sistema operatiu d'Apple,

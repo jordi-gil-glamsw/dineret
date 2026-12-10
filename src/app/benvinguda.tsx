@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppLogo } from '@/components/AppLogo';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { PoweredByGlam } from '@/components/PoweredByGlam';
 import { cloudEnabled } from '@/features/account/session';
 import { t } from '@/i18n/messages/welcome';
 import { safeBottom } from '@/lib/safeArea';
@@ -12,13 +13,16 @@ import { completeOnboarding, loadSampleData } from '@/store/store';
 import { makeStyles, useColors } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 
+// "Powered by Glam" sits 24 above the safe area; its touch area already adds 8 below the artwork.
+const GLAM_BOTTOM = space.lg;
+
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const styles = useStyles();
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + space.xl, paddingBottom: safeBottom(insets.bottom, space.xl) }]}>
+    <View style={[styles.root, { paddingTop: insets.top + space.xl, paddingBottom: safeBottom(insets.bottom, GLAM_BOTTOM) }]}>
       <View style={styles.brand}>
         <AppLogo size={30} />
         <AppText variant="title">dineret</AppText>
@@ -55,6 +59,8 @@ export default function WelcomeScreen() {
             : t('noteLocal')}
         </AppText>
       </View>
+
+      <PoweredByGlam variant="stacked" style={styles.glam} />
     </View>
   );
 }
@@ -66,4 +72,5 @@ const useStyles = makeStyles((colors) => ({
   lead: { fontSize: 16, lineHeight: 24 },
   actions: { gap: space.sm, width: '100%', maxWidth: 520 },
   note: { textAlign: 'center', marginTop: space.sm },
+  glam: { marginTop: space.xxxl },
 }));

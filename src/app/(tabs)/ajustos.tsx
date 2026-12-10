@@ -6,6 +6,7 @@ import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, 
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { Icon, type IconName } from '@/components/Icon';
+import { PoweredByGlam } from '@/components/PoweredByGlam';
 import { Screen } from '@/components/Screen';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { features } from '@/config/features';
@@ -26,6 +27,7 @@ import {
 } from '@/features/reminders/notifications';
 import { getLocaleTag } from '@/i18n/core';
 import { t as tc } from '@/i18n/messages/common';
+import { t as tGlam } from '@/i18n/messages/glam';
 import { t } from '@/i18n/messages/settings';
 import { confirm, notify, shareText } from '@/lib/dialogs';
 import {
@@ -387,9 +389,15 @@ export default function SettingsScreen() {
         <Row label={t('privacyPolicy')} icon="lock" onPress={() => router.push('/privacitat')} last />
       </Section>
 
-      <AppText variant="small" color={colors.textMuted} style={{ textAlign: 'center' }}>
-        Dineret {Constants.expoConfig?.version ?? ''}
-      </AppText>
+      <View style={styles.about}>
+        <PoweredByGlam variant="inline" />
+        <AppText variant="small" color={colors.textMuted} style={styles.aboutText}>
+          {tGlam('about')}
+        </AppText>
+        <AppText variant="small" color={colors.textMuted} style={styles.aboutText}>
+          Dineret {Constants.expoConfig?.version ?? ''}
+        </AppText>
+      </View>
     </Screen>
   );
 }
@@ -416,5 +424,7 @@ const useStyles = makeStyles((colors) => ({
   groupPadded: { padding: space.sm },
   rowValue: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   footnote: { marginTop: -space.md, marginHorizontal: space.xs },
+  about: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.lg },
+  aboutText: { textAlign: 'center' },
   rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
 }));
