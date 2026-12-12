@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppLogo } from '@/components/AppLogo';
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
+import { PoweredByGlam } from '@/components/PoweredByGlam';
 import { useIsDesktop } from '@/hooks/useIsDesktop';
 import { t as tTabs } from '@/i18n/messages/tabs';
 import { safeBottom } from '@/lib/safeArea';
@@ -83,6 +84,7 @@ export default function WebTabsLayout() {
             <AppText style={styles.brand}>dineret</AppText>
           </View>
           <View style={styles.sideItems}>{triggers(false)}</View>
+          <PoweredByGlam variant="inline" style={styles.glam} />
         </View>
       ) : null}
 
@@ -117,7 +119,9 @@ const useStyles = makeStyles((colors) => ({
   hidden: { display: 'none' },
   sidebar: {
     width: 240,
-    paddingVertical: 28,
+    paddingTop: 28,
+    // "Powered by Glam" sits 24 from the bottom edge (Glam Apps badge guide).
+    paddingBottom: space.xxl - (44 - 16) / 2,
     paddingHorizontal: space.xl,
     gap: 28,
     borderRightWidth: 1,
@@ -126,6 +130,8 @@ const useStyles = makeStyles((colors) => ({
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2, paddingLeft: space.md },
   brand: { fontFamily: fonts.displayBold, fontSize: 26, letterSpacing: -0.5, color: colors.text },
   sideItems: { gap: space.xs },
+  // Pinned to the foot, left edge in line with the menu icons.
+  glam: { marginTop: 'auto', alignSelf: 'flex-start', marginLeft: space.md },
   sideItem: {
     height: 44,
     borderRadius: radius.md - 2,
