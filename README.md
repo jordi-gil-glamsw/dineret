@@ -177,11 +177,11 @@ els certificats i el perfil) i `submit` crea l'app a App Store Connect. Abans d'
 Fitxa de les botigues (App Store i Google Play): la descripció acaba amb la línia «Powered by Glam Software. Creada
 a Glam Apps.», en text pla (guia del segell Powered by Glam, v1.7). No poseu el segell a les captures promocionals.
 
-Xifratge (exportació): `app.json` no declara `ITSAppUsesNonExemptEncryption`, així que App Store Connect pregunta
-pel xifratge a cada build (*TestFlight → la build marcada com a Missing Compliance → Manage*). L'app xifra les
-dades amb AES-256-GCM d'`expo-crypto`, que a iOS fa servir CryptoKit: és xifratge del sistema operatiu d'Apple,
-que no necessita documentació. Si mai es distribueix a França amb un altre xifratge, caldria la declaració
-francesa.
+Xifratge (exportació): `app.json` declara `ITSAppUsesNonExemptEncryption: false`, així que App Store Connect no
+pregunta pel xifratge a cada build. L'app xifra les dades amb AES-256-GCM d'`expo-crypto`, que a iOS fa servir
+CryptoKit: és xifratge del sistema operatiu d'Apple, que no necessita documentació, i l'app només es distribueix
+a Espanya. Cal revisar-ho (treure la clau i respondre a *TestFlight → Missing Compliance → Manage*) si l'app passa
+a portar xifratge propi en lloc de CryptoKit o es distribueix a França, que demana una declaració de xifratge.
 
 ### Android (Google Play)
 
