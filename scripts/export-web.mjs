@@ -17,7 +17,7 @@ console.log(`Web build id: ${buildId}`);
 const result = spawnSync('npx', ['expo', 'export', '--platform', 'web'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
-  env: { ...process.env, EXPO_PUBLIC_WEB_BUILD_ID: buildId },
+  env: { ...process.env, EXPO_PUBLIC_WEB_BUILD_ID: buildId, DINERET_WEB_EXPORT: '1' },
 });
 if (result.status !== 0) process.exit(result.status ?? 1);
 
